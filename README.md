@@ -14,7 +14,7 @@ A static PWA for students, in **French and English** (it follows the phone's lan
 
 ## Run it
 
-From the `Ouqlani_tree` folder: `python -m http.server 8768 --directory "Side projects/lastcrumb"`, then open http://localhost:8768.
+From the `Ouqlani_tree` folder: `python -m http.server 8768 --directory "5-projets/lastcrumb"`, then open http://localhost:8768.
 The service worker does not work if you open `index.html` directly as a file.
 
 ## Where the data comes from (`data.js`)
