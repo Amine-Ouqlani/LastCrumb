@@ -1,0 +1,11 @@
+# Artefacts LaTeX regenerables
+*.log
+*.fls
+*.fdb_latexmk
+*.synctex.gz
+*.synctex(busy)
+# Divers
+desktop.ini
+Thumbs.db
+__pycache__/
+*.pyc
