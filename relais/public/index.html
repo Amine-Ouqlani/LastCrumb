@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex"><meta name="theme-color" content="#1E3A2F">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="LC essai">
+<title>LastCrumb, essai des rappels</title>
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon.svg">
+<style>
+:root{--g:#1E3A2F;--c:#F6F3EB;--t:#B34D28;--k:#1F2421;--w:#FFFDF8}
+*{box-sizing:border-box}body{margin:0;background:var(--c);color:var(--k);font:17px/1.5 system-ui,sans-serif}
+header{background:var(--g);color:var(--c);padding:28px 20px}h1{margin:0;font:700 34px/1.05 Bahnschrift,"Avenir Next Condensed","Roboto Condensed",system-ui,sans-serif}header p{margin:10px 0 0}
+main{padding:20px;max-width:640px}h2{font-size:21px;margin:28px 0 8px}
+button{display:block;width:100%;min-height:52px;margin:0 0 10px;border:2px solid var(--k);border-radius:8px;background:var(--k);color:var(--w);font:600 17px system-ui,sans-serif}
+button.o{background:transparent;color:var(--k)}button:disabled{opacity:.4}
+button:focus-visible{outline:3px solid var(--t);outline-offset:2px}
+#say{background:var(--w);border-radius:8px;padding:14px 16px;margin:0 0 16px}#score{font-size:19px;font-weight:700}
+table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:8px 6px 8px 0;border-bottom:1px solid #d9d2c0;font-size:15px}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<header><h1>Essai des rappels</h1><p>On mesure si les messages arrivent à l’heure, écran verrouillé.</p></header>
+<main>
+  <p id="say" role="status">Vérification du téléphone…</p>
+  <button id="on" hidden>Autoriser les rappels</button>
+  <section id="go" hidden>
+    <h2>Lancer</h2>
+    <button data-plan="one">Un rappel dans 1 minute</button>
+    <button data-plan="ten">La série : 10 rappels en 3 heures</button>
+    <button data-plan="rice" class="o">Un rappel dans 90 minutes</button>
+    <p>Un nouvel essai efface le précédent. Verrouille ensuite ton téléphone et range-le.</p>
+  </section>
+  <section id="res" hidden>
+    <h2>Résultats</h2>
+    <p id="score"></p>
+    <table><thead><tr><th>Prévu</th><th>Reçu</th><th>Retard</th><th>Réponse</th></tr></thead><tbody id="rows"></tbody></table>
+    <p id="relay"></p>
+    <button id="copy" class="o">Copier les résultats</button>
+  </section>
+  <button id="off" class="o" hidden>Tout arrêter et effacer</button>
+</main>
+<script type="module" src="page.js"></script>
+</body>
+</html>

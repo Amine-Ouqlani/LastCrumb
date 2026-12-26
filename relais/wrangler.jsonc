@@ -1,0 +1,16 @@
+{
+  "name": "lastcrumb-essai",
+  "main": "src/relay.js",
+  "compatibility_date": "2026-12-01",
+  "assets": { "directory": "./public", "run_worker_first": ["/api/*"] },
+  "durable_objects": {
+    "bindings": [
+      { "name": "PHONE", "class_name": "Phone" },
+      { "name": "KEYS", "class_name": "Keys" }
+    ]
+  },
+  "exports": {
+    "Phone": { "type": "durable-object", "storage": "sqlite" },
+    "Keys": { "type": "durable-object", "storage": "sqlite" }
+  }
+}
