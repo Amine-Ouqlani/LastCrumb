@@ -1,6 +1,6 @@
 // Offline cache. Increase VERSION when a file changes.
-const VERSION = 'lastcrumb-v4.1';
-const FILES = ['./', 'index.html', 'app.css', 'app.js', 'today.js', 'cook.js', 'fridge.js', 'deals.js', 'week.js', 'ui.js', 'art.js', 'nutri.js', 'food.js', 'data.js', 'manifest.webmanifest', 'icon.svg', 'ru.json', 'fonts/bagel.woff2', 'fonts/figtree.woff2'];
+const VERSION = 'lastcrumb-v4.2';
+const FILES = ['./', 'index.html', 'app.css', 'app.js', 'today.js', 'cook.js', 'fridge.js', 'deals.js', 'week.js', 'ui.js', 'art.js', 'nutri.js', 'food.js', 'data.js', 'manifest.webmanifest', 'icon.svg', 'icon-180.png', 'icon-192.png', 'icon-512.png', 'ru.json', 'fonts/bagel.woff2', 'fonts/figtree.woff2'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(VERSION).then(c => c.addAll(FILES.map(f => new Request(f, { cache: 'reload' }))))); self.skipWaiting(); });
 self.addEventListener('activate', e => e.waitUntil((async () => {
   const old = (await caches.keys()).filter(x => x !== VERSION);
