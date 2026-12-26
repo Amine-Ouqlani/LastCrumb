@@ -10,7 +10,7 @@ const X = {
   tripT: ['Going away?', 'Tu pars ?'], tripL: ['Give the day you come back: the app lists what will not wait for you.', 'Donne ton jour de retour : l’appli liste ce qui ne t’attendra pas.'],
   back: ['I’m back on', 'Je reviens le'], eat: ['Finish before you leave', 'À finir avant de partir'],
   rest: ['Not past its time before you’re back. Look again when you return:', 'Délai pas dépassé avant ton retour. À regarder de nouveau en rentrant :'], none: ['Nothing in your list runs out before then. Open the fridge for ten seconds to check what isn’t listed.', 'Rien dans ta liste n’expire d’ici là. Ouvre le frigo dix secondes pour ce qui n’y est pas noté.'],
-  bad: ['Past its time: throw away now', 'Délai dépassé : à jeter maintenant'],
+  bad: ['Too late: throw away now', 'Délai dépassé : à jeter maintenant'],
   empty: ['Your list is empty. Add what is in your fridge first.', 'Ta liste est vide. Ajoute d’abord ce qu’il y a dans ton frigo.'],
 };
 const x = k => L(X[k]);
@@ -32,7 +32,7 @@ export const guess = name => {
   return (hit(I) || hit(Object.values(D)) || { a: 'pot' }).a;
 };
 export const tracked = () => store.get('track', []).map((x, i) => ({ ...x, i, by: addDays(x.d, x.n), a: x.a || guess(x.t) })).sort((a, b) => a.by < b.by ? -1 : 1);
-export const left = r => { const n = daysBetween(ymd(new Date()), r.by); return n < 0 ? [t('toss'), 'k-dlc', '!', n] : n === 0 ? [t('today'), 'k-dlc', '0', n] : n === 1 ? [t('tomorrow'), 'k-soon', '1', n] : [t('inDays', n), 'k-ok', n, n]; };
+export const left = r => { const n = daysBetween(ymd(new Date()), r.by); return n < 0 ? [t('toss'), 'k-dlc', L(['Bin it', 'À jeter']), n] : n === 0 ? [L(['Tonight', 'Ce soir']), 'k-dlc', L(['Tonight', 'Ce soir']), n] : n === 1 ? [t('tomorrow'), 'k-soon', t('tomorrow'), n] : [t('inDays', n), 'k-ok', t('inDays', n), n]; };
 export const track = (name, k, d, n, a) => { const l = store.get('track', []); l.push({ t: name.slice(0, 40), k, d, n: n || TYPES[k][0], ...(a && { a }) }); store.set('track', l); };
 export const out = (i, key) => { const l = store.get('track', []); l.splice(i, 1); store.set('track', l); const s = store.get('saved', { e: 0, t: 0 }); s[key]++; store.set('saved', s); };
 const fmt = s => parse(s).toLocaleDateString(loc(), { weekday: 'short', day: 'numeric', month: 'short' });
@@ -43,7 +43,7 @@ export function fridge(view, zoneArg) {
     const today = ymd(new Date());
     const rows = tracked();
     const shelf = pos => cold === pos ? 'cold' : 'mid';
-    const lab = pos => cold === pos ? L(Z.cold.n).split(' (')[0] : L([pos === 'top' ? 'Top shelf' : 'Bottom shelf', pos === 'top' ? 'Étagère du haut' : 'Étagère du bas']) + (cold === '?' ? (lang === 'fr' ? ' ?' : '?') : '');
+    const lab = pos => cold === pos ? L(Z.cold.n).split(' (')[0] : L([pos === 'top' ? 'Top shelf' : 'Bottom shelf', pos === 'top' ? 'Étagère du haut' : 'Étagère du bas']) + (cold === '?' ? (lang === 'fr' ? '\u00a0?' : '?') : '');
     const shelves = [['frz', 16, 66, L(Z.frz.n) + ' ★', ['frost', 'bread']], [shelf('top'), 90, 82, lab('top'), cold === 'top' ? ['chicken', 'fish', 'ham'] : ['yogurt', 'cheese']],
       ['mid', 180, 82, L(Z.mid.n), ['pot', 'cheese', 'yogurt']], [shelf('bottom'), 270, 82, lab('bottom'), cold === 'bottom' ? ['chicken', 'fish', 'ham'] : ['stew', 'butter']], ['crisp', 360, 64, L(Z.crisp.n), ['carrot', 'veg', 'salad']]];
     // Opened fresh products belong in the coldest zone: off the map while we don't know where it is.
@@ -51,7 +51,7 @@ export function fridge(view, zoneArg) {
     const onShelf = (id, s) => id === 'cold' ? open : s === 2 ? home : [];
     const svg = `<svg class="fr" viewBox="0 0 330 446" role="group" aria-label="${esc(t('mapT'))}"><rect x="30" y="430" width="40" height="16" rx="4" fill="#2B1238"/><rect x="258" y="430" width="40" height="16" rx="4" fill="#2B1238"/><rect width="330" height="438" rx="28" fill="#fff"/>
       ${shelves.map(([id, y, h, n, a], s) => `<g class="z${id === zone ? ' on' : ''}" data-z="${id}" tabindex="0" role="button" aria-label="${esc(n)}"><rect class="zb" x="16" y="${y}" width="212" height="${h}" rx="10"/><text x="26" y="${y + 18}">${esc(n)}</text>
-        ${onShelf(id, s).length ? onShelf(id, s).map((r, i) => { const [, k, b] = left(r); return at(r.a, 24 + i * 66, y + 26, 52) + `<g class="bdg ${k}"><circle cx="${74 + i * 66}" cy="${y + 34}" r="11"/><text x="${74 + i * 66}" y="${y + 39}" text-anchor="middle">${b}</text></g>`; }).join('') : a.map((k, i) => at(k, 28 + i * 64, y + (h > 70 ? 28 : 21), h > 70 ? 50 : 42)).join('')}</g>`).join('')}
+        ${onShelf(id, s).length ? onShelf(id, s).map((r, i) => { const [, k, b] = left(r); return at(r.a, 35 + i * 69, y + 22, 40) + `<g class="bdg ${k}"><rect x="${22 + i * 69}" y="${y + 61}" width="66" height="18" rx="9"/><text x="${55 + i * 69}" y="${y + 74}" text-anchor="middle">${b}</text></g>`; }).join('') : a.map((k, i) => at(k, 28 + i * 64, y + (h > 70 ? 28 : 21), h > 70 ? 50 : 42)).join('')}</g>`).join('')}
       <g class="z${zone === 'door' ? ' on' : ''}" data-z="door" tabindex="0" role="button" aria-label="${esc(L(Z.door.n))}"><rect class="zb" x="238" y="16" width="76" height="408" rx="10"/><text x="276" y="36" text-anchor="middle">${esc(L(Z.door.n).split(' (')[0])}</text>${['shell', 'butter', 'milk', 'juice'].map((k, i) => at(k, 250, 58 + i * 92, 54)).join('')}</g></svg>`;
     const sv = store.get('saved', { e: 0, t: 0 });
     const map = field(t('mapT'), t('mapL'), svg, `<div class="zone" aria-live="polite"><h3>${esc(L(Z[zone].n))}</h3><p>${esc(L(Z[zone].d))}</p>${zone === 'cold' && cold === '?' ? `<p>${t('coldNote')}</p>` : ''}</div>

@@ -65,7 +65,7 @@ export const F = {
 // Dairy portion sizes (Manger Bouger: 150 ml milk, 30 g cheese, 1 yogurt; fromage blanc = our estimate).
 export const DAIRY = { milk: 150, yogurt: 125, fyogurt: 125, fromblanc: 100, cheese: 30, camembert: 30, mozza: 30, raclette: 30, goat: 30 };
 
-export const DC = { mo: ['Breakfast', 'Petit-déj'], pl: ['Meals', 'Plats'], sa: ['Fast & sandwiches', 'Rapide & sandwichs'], ve: ['Salads & soups', 'Salades & soupes'], en: ['Snacks & drinks', 'En-cas & boissons'] };
+export const DC = { mo: ['Breakfast', 'Petit-déj'], pl: ['Meals', 'Plats'], sa: ['Fast food and sandwiches', 'Fast-food et sandwichs'], ve: ['Salads and soups', 'Salades et soupes'], en: ['Snacks and drinks', 'En-cas et boissons'] };
 
 // Dishes: c category, n name, k keywords, a drawing, p parts [food, g], g groups hidden inside a ready-made dish (g; d in portions), w taste twist.
 const d = (c, a, en, fr, k, p, en2, fr2, g) => ({ c, a, n: [en, fr], k, p, w: [en2, fr2], ...(g && { g }) });
@@ -168,11 +168,11 @@ export const UP = {
     u('rice semolina', 'Add half a can of rinsed chickpeas or kidney beans.', 'Ajoute une demi-boîte de pois chiches ou de haricots rouges rincés.', [['chickpeas', 130]]),
     u('salad taboule soup potato', 'Add half a can of rinsed chickpeas or lentils.', 'Ajoute une demi-boîte de pois chiches ou de lentilles, rincés.', [['lentils', 130]]),
     u('bread softbread wrapb pita', 'Spread three spoons of hummus instead of butter or mayo.', 'Tartine trois cuillères de houmous à la place du beurre ou de la mayo.', [['houmous', 60]]),
-    u('egg sausage', 'Serve it with white beans in tomato sauce.', 'Sers-le avec des haricots blancs à la tomate.', [['bbeans', 200]]),
+    u('egg sausage', 'Have white beans in tomato sauce with it.', 'Ajoute des haricots blancs à la tomate à côté.', [['bbeans', 200]]),
   ],
   fish: [
     u('pasta', 'Next time, flake a can of sardines into it, with lemon and garlic.', 'La prochaine fois, émiette une boîte de sardines dedans, avec citron et ail.', [['sardine', 90]], 1),
-    u('bread softbread wrapb', 'Fill it with sardines or mackerel, lemon and pepper.', 'Garnis-le de sardines ou de maquereau, avec citron et poivre.', [['sardine', 90]], 1),
+    u('bread softbread wrapb', 'Fill it with sardines or mackerel, lemon and pepper.', 'Garnis le pain de sardines ou de maquereau, avec du citron et du poivre.', [['sardine', 90]], 1),
     u('rice', 'Same rice, with canned mackerel or frozen salmon.', 'Même riz, avec du maquereau en boîte ou du saumon surgelé.', [['salmon', 100]], 1),
     u('potato mash fries', 'Same side, with sardines or a frozen fish fillet.', 'Même accompagnement, avec des sardines ou un filet de poisson surgelé.', [['sardine', 90]], 1),
   ],
@@ -180,7 +180,7 @@ export const UP = {
     u('noodles', 'Throw in two handfuls of frozen vegetables with the water.', 'Jette deux poignées de légumes surgelés dans l’eau.', [['veg', 160]]),
     u('pasta ctomato gnocchi ravioli', 'Grate a courgette and a carrot into the sauce.', 'Râpe une courgette et une carotte dans la sauce.', [['courgette', 100], ['carrot', 60]]),
     u('rice semolina', 'Mix in frozen peas and carrots.', 'Mélange avec des petits pois et carottes surgelés.', [['veg', 160]]),
-    u('pizza quiche lasagne hachis croque', 'Eat it with a big salad and tomatoes.', 'Mange-la avec une grande salade et des tomates.', [['salad', 60], ['tomato', 100]]),
+    u('pizza quiche lasagne hachis croque', 'Have a big salad and tomatoes with it.', 'Ajoute une grande salade et des tomates à côté.', [['salad', 60], ['tomato', 100]]),
     u('burger kebab fries panini sushi nem', 'Add a grated carrot, and a fruit for dessert.', 'Ajoute une carotte râpée, et un fruit en dessert.', [['carrot', 100], ['fruit', 130]]),
     u('toast spreadt croissant painchoc brioche coffee', 'Have a fresh fruit with it: banana, clementine, apple.', 'Prends un fruit frais avec : banane, clémentine, pomme.', [['fruit', 130]]),
     u('cereal oats muesli yogurt', 'Slice a banana or an apple into it.', 'Coupe une banane ou une pomme dedans.', [['banana', 120]]),
@@ -201,7 +201,7 @@ export const UP = {
   ],
   dairy: [
     u('soup pasta gnocchi ravioli', 'Grate 30 g of cheese over it.', 'Râpe 30 g de fromage dessus.', [['cheese', 30]]),
-    u('fruit banana compote cookie', 'Have it with a plain yogurt.', 'Prends-le avec un yaourt nature.', [['yogurt', 125]]),
+    u('fruit banana compote cookie', 'Have a plain yogurt with it.', 'Ajoute un yaourt nature.', [['yogurt', 125]]),
     u('rice semolina bread potato', 'Finish the meal with a plain yogurt.', 'Termine le repas avec un yaourt nature.', [['yogurt', 125]]),
   ],
   meat: [
@@ -210,7 +210,7 @@ export const UP = {
     u('beef lamb pork', 'Next time, make it with chicken or chickpeas.', 'La prochaine fois, fais-le avec du poulet ou des pois chiches.', []),
   ],
   charc: [
-    u('ham', 'Alternate with egg, chicken, tuna or hummus.', 'Alterne avec œuf, poulet, thon ou houmous.', []),
+    u('ham', 'Alternate with eggs, chicken, tuna or hummus.', 'Alterne avec des œufs, du poulet, du thon ou du houmous.', []),
     u('lardons', 'Use browned mushrooms and smoked paprika: same smoky taste.', 'Mets des champignons bien dorés et du paprika fumé : le même goût fumé.', [['mushroom', 100]]),
     u('sausage merguez saucisson pizza croque panini quiche', 'Next time, take a version with vegetables, chicken or egg.', 'La prochaine fois, prends une version avec légumes, poulet ou œuf.', []),
   ],

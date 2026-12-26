@@ -1,6 +1,6 @@
 // The LastCrumb – pocket web guide. No framework, no server, no tracking. FR / EN.
 import { S, Z, W, C, I, EV } from './data.js';
-import { $, store, lang, setLang, L, esc, norm, t, col, srcLine, rule, toast, field, art, dish } from './ui.js';
+import { $, store, lang, setLang, L, french, esc, norm, t, col, srcLine, rule, toast, field, art, dish } from './ui.js';
 import { fridge } from './fridge.js';
 import { cook } from './cook.js';
 import { deals } from './deals.js';
@@ -20,12 +20,12 @@ function check(arg) {
       <div class="search"><svg viewBox="0 0 24 24" aria-hidden="true">${LENS}</svg>
       <input type="search" id="q" placeholder="${esc(t('search'))}" aria-label="${esc(t('checkT'))}" autocomplete="off" value="${esc(query)}"></div>${checkTabs('check')}`) + `
     <div class="in">
-    <div class="row" id="cats" role="group" aria-label="${esc(t('menu'))}">${[['all', t('all')], ...Object.entries(C).map(([k, n]) => [k, L(n)])].map(([k, n]) => `<button class="chip" data-c="${k}" aria-pressed="${cat === k}">${esc(n)}</button>`).join('')}</div>
+    <div class="row" id="cats" role="group" aria-label="${x('cats')}">${[['all', t('all')], ...Object.entries(C).map(([k, n]) => [k, L(n)])].map(([k, n]) => `<button class="chip" data-c="${k}" aria-pressed="${cat === k}">${esc(n)}</button>`).join('')}</div>
     <div id="grid" aria-live="polite"></div>
     <h2>${t('decoder')}</h2>
     <div class="labels">
-      <div class="label dlc"><b>DLC</b><div><q>« À consommer jusqu’au »</q><p>${t('dlcBody')}</p></div></div>
-      <div class="label ddm"><b>DDM</b><div><q>« À consommer de préférence avant »</q><p>${t('ddmBody')}</p></div></div>
+      <div class="label dlc"><b>DLC</b><div><q lang="fr">«\u00a0À consommer jusqu’au\u00a0»</q><p>${t('dlcBody')}</p></div></div>
+      <div class="label ddm"><b>DDM</b><div><q lang="fr">«\u00a0À consommer de préférence avant\u00a0»</q><p>${t('ddmBody')}</p></div></div>
     </div>
     <h2>${t('gold')}</h2><div class="rules three">${rule('cool')}${rule('left')}${rule('starch')}</div></div>`;
   const grid = $('#grid'), q = $('#q');
@@ -65,8 +65,8 @@ function wash() {
 // ---------- More: community, sources, about ----------
 const M = {
   soon: ['Being prepared, no date yet', 'En préparation, sans date pour l’instant'],
-  title: ['Everything else', 'Tout le reste'], w1: ['What you eat, and simple ways to improve it. Optional, no reminders.', 'Ce que tu manges, et comment l’améliorer simplement. Facultatif, sans rappel.'], w2: ['Search a food or a leftover, with the official source.', 'Cherche un aliment ou un reste, avec la source officielle.'], w3: ['What to rinse, and what never to rinse.', 'Ce qu’on rince, et ce qu’on ne rince jamais.'],
-  data: ['Your data', 'Tes données'], dataL: ['Everything is on this phone. Save a copy before changing phones.', 'Tout est sur ce téléphone. Garde une copie avant d’en changer.'], exp: ['Save a copy', 'Enregistrer une copie'], imp: ['Restore a copy', 'Restaurer une copie'], impOk: ['Restored', 'Restauré'], impNo: ['This file is not a LastCrumb copy.', 'Ce fichier n’est pas une copie LastCrumb.'], impQ: ['Replace what is on this phone with this copy?', 'Remplacer ce qu’il y a sur ce téléphone par cette copie ?'],
+  cats: ['Categories', 'Catégories'], title: ['Everything else', 'Tout le reste'], w1: ['What you eat, and simple ways to improve it. Optional, no reminders.', 'Ce que tu manges, et comment l’améliorer simplement. Facultatif, sans rappel.'], w2: ['Search a food or a leftover, with the official source.', 'Cherche un aliment ou un reste, avec la source officielle.'], w3: ['What to rinse, and what never to rinse.', 'Ce qu’on rince, et ce qu’on ne rince jamais.'],
+  data: ['Your data', 'Tes données'], dataL: ['Everything is on this phone. Save a copy before changing phones.', 'Tout est sur ce téléphone. Garde une copie avant d’en changer.'], exp: ['Save a copy', 'Faire une copie'], imp: ['Restore', 'Restaurer'], impOk: ['Restored', 'Restauré'], impNo: ['This file is not a LastCrumb copy.', 'Ce fichier n’est pas une copie LastCrumb.'], impQ: ['Replace what is on this phone with this copy?', 'Remplacer ce qu’il y a sur ce téléphone par cette copie ?'],
 };
 const x = k => L(M[k]);
 const KEYS = ['lang', 'track', 'saved', 'log', 'mine', 'recent', 'me', 'shop', 'ing', 'f', 'fav', 'plan', 'ru', 'cold', 'people', 'pot', 'hidek'];
@@ -77,7 +77,7 @@ function more() {
     ${EV.some(e => e.l) ? `<h2>${t('moreT')}</h2><div class="two">${EV.filter(e => e.l).map(e => `<div class="event"><h3>${esc(L(e.t))}</h3><p>${esc(L(e.p))}</p><p class="muted">${esc(L(e.w))}</p><a class="btn" href="${esc(e.l)}" target="_blank" rel="noopener">${t('signup')}</a></div>`).join('')}</div>` : ''}
     <div class="two"><section><h2>${t('give')}</h2><p>${t('giveL')}</p></section><section><h2>${x('data')}</h2><p>${x('dataL')}</p><div class="acts"><button class="btn ghost" id="exp">${x('exp')}</button><label class="btn ghost">${x('imp')}<input type="file" id="imp" accept="application/json,.json" class="vh"></label></div></section></div>
     <details class="method"><summary>${t('sources')}</summary><p class="muted">${t('sourcesL')}</p>
-    <ul class="srcs">${Object.values(S).map(s => `<li><a href="${s.u}" target="_blank" rel="noopener">${esc(s.n)}</a> <span class="tag">${t(['consumer', 'official', 'study'][s.o])}</span>${s.v === 'cited' ? ` <span class="tag warn">${t('toCheck')}</span>` : ''}</li>`).join('')}</ul></details>
+    <ul class="srcs">${Object.values(S).map(s => `<li><a href="${s.u}" target="_blank" rel="noopener">${esc(french(s.n))}</a> <span class="tag">${t(['consumer', 'official', 'study'][s.o])}</span>${s.v === 'cited' ? ` <span class="tag warn">${t('toCheck')}</span>` : ''}</li>`).join('')}</ul></details>
     <h2>${t('about')}</h2><p class="read">${t('aboutL')}</p>${EV.some(e => !e.l) ? `<p class="muted read">${x('soon')}${col()} ${EV.filter(e => !e.l).map(e => esc(L(e.t))).join(', ')}.</p>` : ''}</div>`;
   $('#exp').onclick = () => { const o = { app: 'lastcrumb', v: 4 }; KEYS.forEach(k => { const v = store.get(k, null); if (v !== null) o[k] = v; }); const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(o)], { type: 'application/json' })); a.download = 'lastcrumb.json'; a.click(); };
   $('#imp').onchange = async e => { let o; try { o = JSON.parse(await e.target.files[0].text()); } catch { o = null; } e.target.value = ''; if (o?.app !== 'lastcrumb') return toast(x('impNo')); if (!confirm(x('impQ'))) return; KEYS.forEach(k => k in o ? store.set(k, o[k]) : store.del(k)); location.reload(); };
@@ -98,7 +98,7 @@ function route() {
   const [name, arg, sub] = location.hash.replace(/^#\/?/, '').split('/');
   const r = routes[name] ? name : 'now', look = r === 'wash' ? 'check' : r, tab = ICON[look] ? look : 'more', same = r === 'deals' && last === 'deals'; last = r;
   $('#tabs').innerHTML = Object.keys(ICON).map(k => `<a href="#/${k}" ${k === tab ? 'aria-current="page"' : ''}><svg viewBox="0 0 24 24" aria-hidden="true">${ICON[k]}</svg><span>${t(k)}</span></a>`).join('');
-  document.documentElement.lang = lang; document.body.dataset.v = look; delete document.body.dataset.fam; stopTick();
+  document.documentElement.lang = lang; document.title = L(['The LastCrumb: what’s for dinner tonight?', 'The LastCrumb : on mange quoi ce soir ?']); document.body.dataset.v = look; delete document.body.dataset.fam; stopTick();
   document.querySelectorAll('.lang button').forEach(b => b.setAttribute('aria-pressed', b.dataset.lang === lang));
   $('dialog[open]')?.close();
   routes[r](arg, sub);

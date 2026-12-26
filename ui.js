@@ -10,7 +10,9 @@ export const store = {
 };
 export let lang = store.get('lang', (navigator.language || 'fr').toLowerCase().startsWith('fr') ? 'fr' : 'en');
 export const setLang = v => { lang = v; store.set('lang', v); };
-export const L = x => Array.isArray(x) ? x[lang === 'fr' ? 1 : 0] : x;
+// French puts a non-breaking space inside « » and before : ; ? ! %. English uses “ ”. Done here once for every text.
+export const french = s => s.replace(/«[ \u00a0]?/g, '«\u00a0').replace(/ ([»:;?!%€])/g, '\u00a0$1');
+export const L = x => !Array.isArray(x) ? x : lang === 'fr' ? french(x[1]) : x[0].replace(/«[ \u00a0]?/g, '“').replace(/[ \u00a0]?»/g, '”');
 export const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 export const norm = s => s.toLowerCase().replace(/œ/g, 'oe').normalize('NFD').replace(/[\u0300-\u036f]/g, '');
 export const num = (v, d = 1) => (+v.toFixed(d)).toLocaleString(lang === 'fr' ? 'fr-FR' : 'en-GB');
@@ -20,40 +22,40 @@ const T = {
   checkT: ['Is it still good?', 'Encore bon ?'],
   checkL: ['Search a food or a leftover. Every answer comes with its official source.', 'Cherche un aliment ou un reste. Chaque réponse a sa source officielle.'],
   search: ['Rice, eggs, ham, soup…', 'Riz, œufs, jambon, soupe…'], all: ['All', 'Tout'],
-  none: ['Not in the guide yet. Check the pack: « jusqu’au » is strict, « de préférence » is flexible.', 'Pas encore dans le guide. Regarde l’emballage : « jusqu’au » est strict, « de préférence » est souple.'],
+  none: ['Not in the guide yet. Check the pack: « jusqu’au » (use by) is strict, « de préférence » (best before) is flexible.', 'Pas encore dans le guide. Regarde l’emballage : « jusqu’au » est strict, « de préférence » est souple.'],
   decoder: ['Read the date like a pro', 'Lire la date comme un pro'],
   dlcHead: ['DLC · use-by', 'DLC · date limite'], ddmHead: ['DDM · best-before', 'DDM · date de qualité'],
-  dlcBody: ['Strict. After this date, throw it away, even if it smells fine.', 'Stricte. Après cette date, on jette, même si ça sent bon.'],
-  ddmBody: ['Flexible. Pack intact and well stored? Still fine to eat.', 'Souple. Emballage intact et bien conservé ? Encore bon.'],
+  dlcBody: ['Use by: strict. After this date, throw it away, even if it smells fine.', 'Stricte. Après cette date, on jette, même si ça sent bon.'],
+  ddmBody: ['Best before: flexible. Pack intact and well stored? Still fine to eat.', 'Souple. Emballage intact et bien conservé ? Encore bon.'],
   gold: ['The 3 rules that prevent most problems', 'Les 3 règles qui évitent l’essentiel des problèmes'],
   back: ['← All foods', '← Tous les aliments'], keep: ['Keep', 'Se garde'],
   where: ['Where', 'Où'], inFridge: ['Fridge', 'Frigo'], freezer: ['Freezer', 'Congélo'], washQ: ['Wash?', 'Laver ?'], date: ['Date', 'Date'],
-  wYes: ['Yes, with drinking water', 'Oui, à l\u2019eau potable'], wNo: ['No, never', 'Non, jamais'], wReady: ['Only if not marked « prête à consommer »', 'Seulement si pas « prête à consommer »'],
+  wYes: ['Yes, with drinking water', 'Oui, à l\u2019eau potable'], wNo: ['No, never', 'Non, jamais'], wReady: ['Only if the pack does not say « prête à consommer » (ready to eat)', 'Seulement sans la mention « prête à consommer »'],
   dDLC: ['Use-by (DLC): strict', 'DLC : stricte'], dDDM: ['Best-before (DDM): flexible', 'DDM : souple'], dCheck: ['DLC or DDM: read the pack', 'DLC ou DDM : lis l’emballage'],
-  why: ['Why', 'Pourquoi'], doubt: ['In doubt, throw it out. This guide does not replace the label.', 'Dans le doute, on jette. Ce guide ne remplace pas l’étiquette.'],
+  why: ['Why', 'Pourquoi'], doubt: ['When in doubt, throw it out. This guide does not replace the label.', 'Dans le doute, on jette. Ce guide ne remplace pas l’étiquette.'],
   src: ['Source', 'Source'], official: ['official', 'officiel'], consumer: ['consumer group', 'association de consommateurs'], toCheck: ['to re-check', 'à revérifier'],
   cookT: ['What’s cooking?', 'On cuisine quoi ?'],
   cookL: ['Pick 2 to 4 things you have. Meals take 15 minutes at most and cost about €2 or less.', 'Choisis 2 à 4 choses que tu as. Des repas en 15 minutes maximum, pour environ 2 € ou moins.'],
-  pantry: ['Always assumed: oil, salt, pepper, spices, a stock cube.', 'Toujours supposés : huile, sel, poivre, épices, un cube de bouillon.'],
+  pantry: ['We assume you have oil, salt, pepper, spices and a stock cube.', 'On suppose que tu as de l’huile, du sel, du poivre, des épices et un cube de bouillon.'],
   veg: ['Vegetarian', 'Végétarien'], quick: ['10 min max', '10 min max'], reset: ['Clear', 'Effacer'],
   pick2: ['Choose at least 2 ingredients.', 'Choisis au moins 2 ingrédients.'], max4: ['4 ingredients max', '4 ingrédients max'],
   noRec: ['No recipe matches. Remove a filter or try eggs, pasta or rice.', 'Aucune recette. Enlève un filtre ou essaie œufs, pâtes ou riz.'],
   have: ['You have', 'Tu as'], missing: ['missing', 'manque'], perPortion: ['per portion', 'la portion'],
   groupsL: ['Dots: starch, protein, veg, dairy', 'Pastilles : féculents, protéines, légumes, laitier'],
-  gs: ['Starch', 'Féculents'], gp: ['Protein', 'Protéines'], gv: ['Veg & fruit', 'Légumes & fruits'], gd: ['Dairy', 'Laitier'],
+  gs: ['Starch', 'Féculents'], gp: ['Protein', 'Protéines'], gv: ['Veg and fruit', 'Légumes et fruits'], gd: ['Dairy', 'Produits laitiers'],
   priceNote: ['Prices are estimates per portion (French supermarket, Dec 2026).', 'Prix estimés par portion (supermarché français, déc. 2026).'],
   fridgeT: ['My fridge', 'Mon frigo'],
   trackT: ['What needs eating first', 'Ce qu’il faut manger en premier'],
   trackL: ['Add a leftover or an opened product: the app counts the days for you. It stays on this phone.', 'Ajoute un reste ou un produit ouvert : l’appli compte les jours pour toi. Ça reste sur ce téléphone.'],
   what: ['What', 'Quoi'], type: ['Type', 'Type'], made: ['Cooked or opened on', 'Cuit ou ouvert le'], days: ['Days on the label', 'Jours sur l’étiquette'], add: ['Add', 'Ajouter'],
-  tLeft: ['Leftovers · 3 days', 'Restes · 3 jours'], tStarch: ['Rice, pasta, soup, purée · 48 h', 'Riz, pâtes, soupe, purée · 48 h'], tEgg: ['Raw-egg dish · 24 h', 'Préparation œufs crus · 24 h'], tOpen: ['Opened product · label', 'Produit ouvert · étiquette'],
+  tLeft: ['Leftovers: 3 days', 'Restes : 3 jours'], tStarch: ['Rice, pasta, soup, mash: 48 h', 'Riz, pâtes, soupe, purée : 48 h'], tEgg: ['Raw-egg dish: 24 h', 'Plat aux œufs crus : 24 h'], tOpen: ['Opened product: see label', 'Produit ouvert : voir l’étiquette'],
   ex: ['e.g. chili, rice, ham', 'ex. chili, riz, jambon'],
   emptyTrack: ['Nothing yet. Add tonight’s leftovers to get a reminder of when to eat them.', 'Rien pour l’instant. Ajoute les restes de ce soir pour savoir quand les manger.'],
-  today: ['Today', 'Aujourd’hui'], tomorrow: ['Tomorrow', 'Demain'], inDays: ['{n} days', '{n} jours'], toss: ['Throw away', 'À jeter'], eatBy: ['eat by', 'avant le'], eaten: ['Eaten or thrown away', 'Mangé ou jeté'],
+  today: ['Today', 'Aujourd’hui'], tomorrow: ['Tomorrow', 'Demain'], inDays: ['{n} days', '{n} jours'], toss: ['Throw away', 'À jeter'], eatBy: ['eat by', 'jusqu’au'], eaten: ['Eaten or thrown away', 'Mangé ou jeté'],
   mapT: ['Where things go', 'Où ranger quoi'], mapL: ['Tap a zone. The coldest zone must stay at 0–4 °C.', 'Touche une zone. La zone la plus froide doit rester entre 0 et 4 °C.'],
   coldQ: ['Where is your coldest zone?', 'Où est ta zone la plus froide ?'],
   coldL: ['Top or bottom, depending on the model. Look for the marking inside or in the manual, or leave a thermometer on each shelf overnight.', 'En haut ou en bas, selon le modèle. Cherche le repère à l’intérieur ou dans la notice, ou laisse un thermomètre une nuit sur chaque étagère.'],
-  top: ['Top', 'En haut'], bottom: ['Bottom', 'En bas'], dunno: ['I don’t know yet', 'Je ne sais pas encore'],
+  top: ['Top', 'En haut'], bottom: ['Bottom', 'En bas'], dunno: ['Not sure', 'Je ne sais pas'],
   coldNote: ['Until you know, keep meat, fish and dairy where the manual says, and check with a thermometer.', 'En attendant, range viande, poisson et laitages là où la notice l’indique, et vérifie au thermomètre.'],
   topShelf: ['Top shelf', 'Étagère du haut'], botShelf: ['Bottom shelf', 'Étagère du bas'],
   care: ['Keep it working', 'Bien l’entretenir'],
@@ -98,8 +100,8 @@ const T = {
   noIdeas: ['Nothing to fix this week. Keep going, and vary the dishes.', 'Rien à corriger cette semaine. Continue, et varie les plats.'],
   marksT: ['Did you reach the benchmarks?', 'As-tu atteint les repères ?'], marksL: ['French public health benchmarks for adults.', 'Repères de Santé publique France pour les adultes.'],
   mfv: ['Fruit and vegetables', 'Fruits et légumes'], mleg: ['Pulses', 'Légumes secs'], mwhole: ['Wholegrain starch', 'Féculents complets'], mfish: ['Fish', 'Poisson'], mdairy: ['Dairy', 'Produits laitiers'], mnuts: ['Unsalted nuts', 'Noix et amandes non salées'], mmeat: ['Meat other than poultry', 'Viande hors volaille'], mcharc: ['Cured and processed meat', 'Charcuterie'], mdrink: ['Sweet drinks and juice', 'Boissons sucrées et jus'],
-  ufv: ['portions a day', 'portions par jour'], uleg: ['times this week', 'fois cette semaine'], uwhole: ['time a day', 'fois par jour'], ufish: ['times this week', 'fois cette semaine'], udairy: ['portions a day', 'portions par jour'], unuts: ['handful a day', 'poignée par jour'], umeat: ['g this week', 'g cette semaine'], ucharc: ['g this week', 'g cette semaine'], udrink: ['glass a day', 'verre par jour'],
-  of: ['of', 'sur'], maxi: ['max', 'maximum'], oily: ['Make one of them oily: sardines, mackerel, salmon.', 'Dont un gras : sardine, maquereau, saumon.'],
+  ufv: ['portion a day|portions a day', 'portion par jour|portions par jour'], uleg: ['time this week|times this week', 'fois cette semaine'], uwhole: ['time a day|times a day', 'fois par jour'], ufish: ['time this week|times this week', 'fois cette semaine'], udairy: ['portion a day|portions a day', 'portion par jour|portions par jour'], unuts: ['handful a day|handfuls a day', 'poignée par jour|poignées par jour'], umeat: ['g this week', 'g cette semaine'], ucharc: ['g this week', 'g cette semaine'], udrink: ['glass a day|glasses a day', 'verre par jour|verres par jour'],
+  goal: ['benchmark', 'repère'], maxi: ['maximum', 'maximum'], oily: ['Make one of them oily: sardines, mackerel, salmon.', 'Dont un gras : sardine, maquereau, saumon.'],
   ok: ['Reached', 'Atteint'], okmax: ['Within the limit', 'Respecté'], low: ['Not enough yet', 'Il en manque'], over: ['Above the limit', 'Au-dessus'], wait: ['In progress', 'En cours'],
   needT: ['Do you eat enough?', 'Manges-tu assez ?'], energyT: ['Energy', 'Énergie'], protT: ['Protein', 'Protéines'],
   e_wait: ['Tick at least one complete day to compare.', 'Coche au moins un jour complet pour comparer.'],
@@ -113,31 +115,33 @@ const T = {
   whyNone: ['Add your age, height, weight and activity to see whether you eat enough.', 'Ajoute ton âge, ta taille, ton poids et ton activité pour savoir si tu manges assez.'], fillMe: ['Fill in my profile', 'Remplir mon profil'],
   whyMinor: ['These benchmarks and calculations are for adults, so they are hidden under 18. The ideas for your dishes still work.', 'Ces repères et calculs sont faits pour les adultes : ils sont masqués avant 18 ans. Les idées pour tes plats restent là.'],
   whySenior: ['The calculation covers ages 18 to 59 only.', 'Le calcul ne couvre que 18 à 59 ans.'],
-  tasteT: ['Make it more interesting', 'Rends-le plus intéressant'], repeatN: ['{n} times this week', '{n} fois cette semaine'], tryThis: ['Same base, another dish:', 'Même base, autre plat :'],
+  tasteT: ['Make your dishes more interesting', 'Rends tes plats plus intéressants'], repeatN: ['{n} times this week', '{n} fois cette semaine'], tryThis: ['Same base, another dish:', 'Même base, autre plat :'],
   method: ['How it is calculated', 'Comment c’est calculé'],
   method1: ['Energy and protein of foods: ANSES Ciqual 2025 table. Portion sizes and the content of each dish are our estimates.', 'Énergie et protéines des aliments : table Ciqual 2025 de l’ANSES. Les portions et la composition des plats sont nos estimations.'],
   method2: ['Energy range: Mifflin-St Jeor equation (weight, height, age, sex) times the FAO activity range. Protein: 0.83 g per kg a day.', 'Fourchette d’énergie : formule de Mifflin-St Jeor (poids, taille, âge, sexe) multipliée par la fourchette d’activité de la FAO. Protéines : 0,83 g par kg et par jour.'],
   method3: ['One fruit or veg portion = 80 g. One glass = 200 ml, our estimate. Juice does not count as fruit, potatoes do not count as vegetables.', 'Une portion de fruits ou légumes = 80 g. Un verre = 200 ml, notre estimation. Un jus ne compte pas comme fruit, ni les pommes de terre comme légume.'],
   method4: ['Not medical advice. It does not apply during pregnancy, breastfeeding or illness. If food worries you, talk to the student health service.', 'Pas un avis médical. Ne s’applique pas en cas de grossesse, d’allaitement ou de maladie. Si manger t’inquiète, parles-en au service de santé étudiante.'],
   meT: ['About me', 'Moi'], meL: ['Used only to estimate your needs. It stays on this phone and you can erase it.', 'Sert seulement à estimer tes besoins. Ça reste sur ce téléphone et tu peux l’effacer.'],
-  age: ['Age', 'Âge'], cm: ['Height (cm)', 'Taille (cm)'], kg: ['Weight (kg)', 'Poids (kg)'], sex: ['Calculate for', 'Calculer pour'], sexf: ['A woman', 'Une femme'], sexm: ['A man', 'Un homme'], sexx: ['Both, wider range', 'Les deux, plus large'],
-  act: ['Activity', 'Activité'], actl: ['Mostly sitting', 'Surtout assis'], actm: ['Active, sport most days', 'Actif, sport presque tous les jours'], acth: ['Very intense: physical job or daily training', 'Très intense : travail physique ou entraînement quotidien'],
+  age: ['Age', 'Âge'], cm: ['Height (cm)', 'Taille (cm)'], kg: ['Weight (kg)', 'Poids (kg)'], sex: ['Calculate for', 'Calculer pour'], sexf: ['Woman', 'Femme'], sexm: ['Man', 'Homme'], sexx: ['Both', 'Les deux'], sexL: ['« Both » gives a wider range.', '« Les deux » donne une fourchette plus large.'],
+  act: ['Activity', 'Activité'], actl: ['Sitting', 'Assis'], actm: ['Active', 'Actif'], acth: ['Very intense', 'Très intense'], actL: ['Sitting: most of the day. Active: sport most days. Very intense: physical job or daily training.', 'Assis : presque toute la journée. Actif : du sport presque tous les jours. Très intense : travail physique ou entraînement quotidien.'],
   vegMe: ['I’m vegetarian', 'Je suis végétarien ou végétarienne'], saveMe: ['Save', 'Enregistrer'], saved: ['Saved', 'Enregistré'], badMe: ['Check the age, height and weight', 'Vérifie l’âge, la taille et le poids'],
   erase: ['Erase my meals and profile', 'Effacer mes repas et mon profil'], eraseQ: ['Erase all your meals, your dishes and your profile from this phone?', 'Effacer tous tes repas, tes plats et ton profil de ce téléphone ?'], erased: ['Erased', 'Effacé'],
   toWeek: ['Add to my week', 'Ajouter à ma semaine'], keepLeft: ['Keep the leftovers', 'Garder les restes'], leftOk: ['Added to my fridge', 'Ajouté à mon frigo'], backCook: ['← All recipes', '← Toutes les recettes'], steps: ['Steps', 'Étapes'], ingr2: ['Ingredients', 'Ingrédients'],
-  shopT: ['Shopping list', 'Liste de courses'], shopAdd: ['Add what’s missing to my list', 'Ajouter le manque à ma liste'], shopAll: ['Add to my list', 'Ajouter à ma liste'], shopL: ['Open a recipe and add what you’re missing.', 'Ouvre une recette et ajoute ce qui te manque.'], shopDone: ['Remove ticked items', 'Retirer les articles cochés'],
-  ate: ['Eaten', 'Mangé'], threw: ['Thrown away', 'Jeté'], savedN: ['{n} saved from the bin', '{n} sauvés de la poubelle'], tossN: ['{n} thrown away', '{n} jetés'], study: ['scientific paper', 'étude scientifique'],
+  shopT: ['Shopping list', 'Liste de courses'], shopAdd: ['Add what I’m missing to my list', 'Ajouter ce qui me manque à ma liste'], shopAll: ['Add to my list', 'Ajouter à ma liste'], shopL: ['Open a recipe and add what you’re missing.', 'Ouvre une recette et ajoute ce qui te manque.'], shopDone: ['Remove ticked items', 'Retirer les articles cochés'],
+  ate: ['Eaten', 'Mangé'], threw: ['Thrown away', 'Jeté'], savedN: ['{n} saved from the bin', '{n} sauvé de la poubelle|{n} sauvés de la poubelle'], tossN: ['{n} thrown away', '{n} jeté|{n} jetés'], study: ['scientific paper', 'étude scientifique'],
 };
-export const t = (k, n) => L(T[k]).replace('{n}', n);
-export const col = () => lang === 'fr' ? ' :' : ':';
+// « one|many »: French counts 0 and 1,5 as singular, English only 1.
+export const pick = (s, n) => { const [one, many = one] = s.split('|'); return (lang === 'fr' ? n < 2 : n === 1) ? one : many; };
+export const t = (k, n) => pick(L(T[k]), n).replace('{n}', n);
+export const col = () => lang === 'fr' ? '\u00a0:' : ':';
 
-export const srcLine = keys => `<span class="src">${t('src')}${col()} ${keys.map(k => { const s = S[k]; return `<a href="${s.u}" target="_blank" rel="noopener">${esc(s.n)}</a>${s.v === 'cited' ? ` <span class="tag warn">${t('toCheck')}</span>` : ''}`; }).join(', ')}</span>`;
-export const rule = id => { const r = R[id]; return `<div class="rule"><h3>${esc(L(r.t))}</h3>${r.l ? `<q>${esc(r.l)}</q>` : ''}<p>${esc(L(r.x))}</p>${srcLine(r.s)}</div>`; };
+export const srcLine = keys => `<span class="src">${t('src')}${col()} ${keys.map(k => { const s = S[k]; return `<a href="${s.u}" target="_blank" rel="noopener">${esc(french(s.n))}</a>${s.v === 'cited' ? ` <span class="tag warn">${t('toCheck')}</span>` : ''}`; }).join(', ')}</span>`;
+export const rule = id => { const r = R[id]; return `<div class="rule"><h3>${esc(L(r.t))}</h3>${r.l ? `<q lang="fr">${esc(french(r.l))}</q>` : ''}<p>${esc(L(r.x))}</p>${srcLine(r.s)}</div>`; };
 export function toast(msg) { $('.toast')?.remove(); const d = document.createElement('div'); d.className = 'toast'; d.setAttribute('role', 'status'); d.textContent = msg; ($('dialog[open]') || document.body).append(d); setTimeout(() => d.remove(), 1900); }
 export const seg = (name, opts, cur, label) => `<div class="seg" role="group" aria-label="${esc(label)}" data-seg="${name}">${opts.map(([v, txt]) => `<button type="button" data-v="${v}" aria-pressed="${v === cur}">${esc(txt)}</button>`).join('')}</div>`;
 // Every page opens on a full-width colour field with one large drawing.
 export const field = (h1, lead, pic, more = '', cls = '') => `<section class="field ${cls}"><div class="in hero"><div class="txt"><h1>${h1}</h1>${lead ? `<p class="lead">${lead}</p>` : ''}${more}</div><div class="pic">${pic}</div></div></section>`;
-export const euro = c => `${c.toFixed(2).replace('.', lang === 'fr' ? ',' : '.')} €`;
+export const euro = (c, d = 2) => lang === 'fr' ? `${c.toFixed(d).replace('.', ',')}\u00a0€` : `€${c.toFixed(d)}`;
 export const loc = () => lang === 'fr' ? 'fr-FR' : 'en-GB';
 export const hhmm = ms => new Date(ms).toLocaleTimeString(loc(), { hour: '2-digit', minute: '2-digit' });
 export function sheet(html, cls = '') {

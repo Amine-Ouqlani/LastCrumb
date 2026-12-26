@@ -130,8 +130,10 @@ function result(view) {
   const used = new Set(), sym = { ok: '✓', low: '–', over: '!', wait: '…' };
   const card = x => { const dish = all[x.id], ri = recipeFor(x.gap, me, used); if (ri >= 0) used.add(ri);
     return `<article class="idea">${pic(x.id, dish)}<div><h3>${esc(L(dish.n))}</h3><p>${esc(L(x.up.t))}</p>${gain(x)}${ri >= 0 ? `<a href="#/cook/${ri}">${t('recipeFor')}${col()} ${esc(L(REC[ri].n))}</a>` : ''}</div></article>`; };
+  const unit = (m, v) => t('u' + m.id, v), goal = m => t(m.max ? 'maxi' : 'goal');
+  const amount = m => { const v = +m.v.toFixed(m.target > 20 ? 0 : 1); return m.st === 'wait' && m.per === 'day' ? `${goal(m)[0].toUpperCase()}${goal(m).slice(1)}${col()} ${m.target} ${unit(m, m.target)}` : `${num(v)} ${unit(m, v)}, ${goal(m)}${col()} ${m.target}${m.target > 20 ? '\u00a0g' : ''}`; };
   const mark = m => `<li class="mark"><div class="mh"><b>${t('m' + m.id)}</b><span class="st ${m.st}"><i>${sym[m.st]}</i>${t(m.st === 'ok' && m.max ? 'okmax' : m.st)}</span></div>
-    <div class="mv">${meter(m)}<span>${m.st === 'wait' && m.per === 'day' ? '?' : num(m.v, m.target > 20 ? 0 : 1)} ${t('of')} ${m.target} ${t('u' + m.id)}${m.max ? ` ${t('maxi')}` : ''}</span></div>${m.id === 'fish' && !m.oily ? `<p class="fine">${t('oily')}</p>` : ''}${srcLine([m.src])}</li>`;
+    <div class="mv">${meter(m)}<span>${amount(m)}</span></div>${m.id === 'fish' && !m.oily ? `<p class="fine">${t('oily')}</p>` : ''}${srcLine([m.src])}</li>`;
   view.innerHTML = field(title, r.full ? t(r.full === 1 ? 'resDay' : 'resDays', r.full) : t('resTick'), big(w) + legend(w), `${tabs('result')}${nav(days)}`, 'f-week') + `<div class="in">
     <h2>${t('ideasT')}</h2>${idea.list.length ? `<div class="ideas">${idea.list.map(card).join('')}</div>` : `<p class="empty">${t('noIdeas')}</p>`}
     ${r.marks.length ? `<h2>${t('marksT')}</h2><p class="muted">${t('marksL')}</p><ul class="marks">${r.marks.map(mark).join('')}</ul>` : ''}
@@ -166,8 +168,8 @@ function me(view) {
     <div class="form"><label>${t('age')}<input id="pa" type="number" inputmode="numeric" min="12" max="99" value="${m.age ?? ''}"></label>
     <label>${t('cm')}<input id="pc" type="number" inputmode="numeric" min="120" max="220" value="${m.cm ?? ''}"></label>
     <label>${t('kg')}<input id="pk" type="number" inputmode="decimal" step="0.5" min="30" max="250" value="${m.kg ?? ''}"></label></div>
-    <h3>${t('sex')}</h3>${seg('sex', [['f', t('sexf')], ['m', t('sexm')], ['x', t('sexx')]], m.sex || 'x', t('sex'))}
-    <h3>${t('act')}</h3>${seg('act', [['l', t('actl')], ['m', t('actm')], ['h', t('acth')]], m.act || 'l', t('act'))}
+    <h3>${t('sex')}</h3>${seg('sex', [['f', t('sexf')], ['m', t('sexm')], ['x', t('sexx')]], m.sex || 'x', t('sex'))}<p class="fine">${t('sexL')}</p>
+    <h3>${t('act')}</h3>${seg('act', [['l', t('actl')], ['m', t('actm')], ['h', t('acth')]], m.act || 'l', t('act'))}<p class="fine">${t('actL')}</p>
     <label class="toggle"><input type="checkbox" id="pv" ${m.veg ? 'checked' : ''}>${t('vegMe')}</label>
     <button class="btn">${t('saveMe')}</button></form>
     <p class="muted read">${t('method4')}</p><button class="btn ghost" id="er">${t('erase')}</button></div>`;

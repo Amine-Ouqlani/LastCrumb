@@ -1,5 +1,5 @@
 // The LastCrumb – home: the open fridge, what to finish first, and the pot that is cooling down.
-import { $, store, L, esc, t, toast, art, sheet, head, hhmm, calendar } from './ui.js';
+import { $, store, L, esc, t, toast, art, sheet, head, hhmm, calendar, euro } from './ui.js';
 import { TYPES, tracked, left, track, out } from './fridge.js';
 import { ymd } from './nutri.js';
 import { pool, bigCard, planCard } from './cook.js';
@@ -8,21 +8,21 @@ import { myRu, seasonNow } from './deals.js';
 const MIN = 6e4;
 const X = {
   hNone: ['What are we eating?', 'On mange quoi ?'], hNoneL: ['Your fridge is empty here. Cook something, tap the button, and the app watches the leftovers for you.', 'Ton frigo est vide ici. Cuisine, appuie sur le bouton, et l’appli surveille les restes pour toi.'],
-  hToday: ['Tonight, finish the {n}', 'Ce soir, on finit : {n}'], hTom: ['Finish before tomorrow night: {n}', 'À finir avant demain soir : {n}'], hToss: ['Past its time: {n}', 'Trop tard pour : {n}'], hOk: ['Nothing urgent tonight', 'Rien d’urgent ce soir'],
+  hToday: ['Tonight, finish: {n}', 'Ce soir, on finit : {n}'], hTom: ['Finish before tomorrow night: {n}', 'À finir avant demain soir : {n}'], hToss: ['Too late for: {n}', 'Trop tard pour : {n}'], hOk: ['Nothing urgent tonight', 'Rien d’urgent ce soir'],
   tossL: ['The time is up. Throw it away, even if it smells fine.', 'Le délai est passé. On jette, même si ça sent bon.'],
   cooked: ['I’ve cooked', 'J’ai cuisiné'], pick: ['Pick for me', 'Choisis pour moi'],
   what: ['What did you make?', 'Tu as fait quoi ?'], whatL: ['One tap. It decides how long the leftovers keep. Made with leftovers? Eat it all: we only reheat once.', 'Un seul appui. Ça décide combien de temps les restes se gardent. Fait avec des restes ? Mange tout : on ne réchauffe qu’une fois.'],
   since: ['Off the heat', 'Sorti du feu'], s0: ['just now', 'à l’instant'], s30: ['30 min ago', 'il y a 30 min'], s60: ['1 h ago', 'il y a 1 h'], name: ['Name it (optional)', 'Donne-lui un nom (facultatif)'],
-  k_starch: ['Rice, pasta, soup, purée', 'Riz, pâtes, soupe, purée'], k_left: ['Another cooked dish', 'Un autre plat cuit'], k_egg: ['Something with raw eggs', 'Une préparation aux œufs crus'],
-  potT: ['Leftovers in the fridge before {n}', 'Les restes au frigo avant {n}'], potL: ['Let it cool in a flat, closed box. Never more than 2 hours out.', 'Laisse refroidir en petite portion plate, puis ferme la boîte. Jamais plus de 2 heures dehors.'],
+  k_starch: ['Rice, pasta, soup, mash', 'Riz, pâtes, soupe, purée'], k_left: ['Another cooked dish', 'Un autre plat cuit'], k_egg: ['Something with raw eggs', 'Une préparation aux œufs crus'],
+  potT: ['Leftovers in the fridge before {n}', 'Les restes au frigo avant {n}'], potNow: ['Into the fridge now', 'Au frigo, maintenant'], potL: ['Let it cool in small, flat portions, then close the box. Never more than 2 hours out.', 'Laisse refroidir en petites portions plates, puis ferme la boîte. Jamais plus de 2 heures dehors.'],
   potLate: ['More than 2 hours out: {n}', 'Plus de 2 heures dehors : {n}'], potLateL: ['The 2-hour limit has passed. When in doubt, throw it out.', 'La limite de 2 heures est passée. Dans le doute, on jette.'],
-  inF: ['It’s in the fridge', 'C’est au frigo'], inF2: ['It was in the fridge', 'Il était au frigo'], noL: ['No leftovers', 'Pas de reste'], ring: ['Add to my calendar', 'Me le rappeler'], min: ['min left', 'min restantes'], binned: ['I threw it away', 'Je l’ai jeté'],
-  added: ['Got it. Eat it by {n}.', 'Noté. À manger avant {n}.'], ate: ['Well done, nothing wasted', 'Bravo, rien de perdu'],
+  inF: ['In the fridge', 'C’est au frigo'], inF2: ['It was in the fridge', 'Il était au frigo'], noL: ['No leftovers', 'Pas de reste'], ring: ['Add to my calendar', 'Me le rappeler'], min: ['min left', 'min restantes'], minL: ['min to the limit', 'min avant la limite'], calE: ['Eat: {n}', 'À manger : {n}'], binned: ['I threw it away', 'Je l’ai jeté'],
+  added: ['Got it. Eat it by {n}.', 'Noté. À manger {n} au plus tard.'], ate: ['Well done, nothing wasted', 'Bravo, rien de perdu'],
   idea: ['Tonight’s idea', 'L’idée du soir'], other: ['Another one', 'Une autre'], finish: ['To finish it', 'Pour le finir'],
   still: ['Still good?', 'Encore bon ?'], stillPh: ['Rice, eggs, ham…', 'Riz, œufs, jambon…'], ruT: ['A full meal for €1', 'Un repas complet à 1 €'], ruL: ['For every student, in Crous restaurants. Find yours.', 'Pour tous les étudiants, dans les restos U. Trouve le tien.'],
   ruO: ['Check that it is open.', 'Vérifie qu’il est ouvert.'],
   season: ['In season now', 'De saison en ce moment'],
-  shelf: ['What is in your fridge', 'Ce qu’il y a dans ton frigo'], more: ['+{n} more', '+{n} autres'], openIt: ['See my fridge', 'Voir mon frigo'], days: ['d', 'j'], tod: ['today', 'auj.'], tom: ['tomorrow', 'demain'],
+  shelf: ['What is in your fridge', 'Ce qu’il y a dans ton frigo'], more: ['+{n} more', '+{n} autres'], openIt: ['See my fridge', 'Voir mon frigo'], tod: ['Tonight', 'Ce soir'], tom: ['Tomorrow', 'Demain'],
 };
 const x = (k, n) => L(X[k]).replace('{n}', n);
 const dayName = s => new Date(s + 'T12:00').toLocaleDateString(L(['en-GB', 'fr-FR']), { weekday: 'long' });
@@ -53,7 +53,7 @@ function potCard(p) {
 
 // The lit fridge: up to six leftovers on two shelves, soonest first.
 function openFridge(rows) {
-  const it = rows.slice(0, 6), lab = r => { const [, k, , n] = left(r); return `<i class="day ${k}">${n < 0 ? '!' : n === 0 ? x('tod') : n === 1 ? x('tom') : n + ' ' + x('days')}</i>`; };
+  const it = rows.slice(0, 6), lab = r => { const [, k, , n] = left(r); return `<i class="day ${k}">${n < 0 ? t('toss') : n === 0 ? x('tod') : n === 1 ? x('tom') : t('inDays', n)}</i>`; };
   const cell = r => `<button class="on-shelf" data-i="${r.i}">${art(r.a)}${lab(r)}<span>${esc(r.t)}</span></button>`;
   const prop = a => `<span class="prop">${art(a)}</span>`;
   const row = l => `<div class="shelf">${l.join('')}</div>`;
@@ -80,7 +80,7 @@ export function today(view) {
       <form class="ask-good" id="ask"><h2><label for="aq">${x('still')}</label></h2><div class="search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input type="search" id="aq" placeholder="${x('stillPh')}" autocomplete="off"></div></form>
       ${fin !== undefined && fin !== false ? `<section class="h-a fin"><div class="h2r"><h2>${x('finish')}</h2></div>${bigCard(fin, '', first.k === 'open' ? '' : '/r')}</section>` : ''}
       <section class="h-a" id="idea"></section>
-      <a class="sticker-card ticket" href="#/deals${ru ? '' : '/ru'}"><span class="stub" aria-hidden="true">1 €</span><span><b>${ru ? esc(ru[0]) : x('ruT')}</b><span>${ru ? `${x('ruT')}. ${esc(ru[4])} ${x('ruO')}` : x('ruL')}</span></span></a>
+      <a class="sticker-card ticket" href="#/deals${ru ? '' : '/ru'}"><span class="stub" aria-hidden="true">${euro(1, 0)}</span><span><b>${ru ? esc(ru[0]) : x('ruT')}</b><span>${ru ? `${x('ruT')}. ${esc(ru[4])} ${x('ruO')}` : x('ruL')}</span></span></a>
       ${planCard()}
       <section class="h-w"><h2>${x('season')}</h2><p class="seas">${sea.slice(0, 9).map(s => `<a href="#/deals/season">${esc(L(s))}</a>`).join('')}</p></section></div>`;
   const drawIdea = () => { $('#idea').innerHTML = `<div class="h2r"><h2>${x('idea')}</h2><button class="link" id="next">${x('other')}</button></div>${bigCard(idea)}`; $('#next').onclick = () => { pick(); drawIdea(); $('#next').focus(); }; };
@@ -92,7 +92,7 @@ export function today(view) {
   view.querySelectorAll('.on-shelf').forEach(b => b.onclick = () => {
     const r = rows.find(z => z.i === +b.dataset.i), [s, k, , m] = left(r);
     const d = sheet(`${head(esc(r.t))}<div class="one">${art(r.a)}<p class="num ${k}">${s}</p></div><div class="acts">${m < 0 ? '' : `<button class="btn" data-o="e">${t('ate')}</button>`}<button class="btn ghost" data-o="t">${t('threw')}</button>${m > 0 ? `<button class="link" data-o="cal">${x('ring')}</button>` : ''}</div>`, 'low');
-    d.querySelector('.acts').onclick = e => { const o = e.target.dataset.o; if (!o) return; if (o === 'cal') return calendar(`${t('ate')} ? ${r.t}`, new Date(r.by + 'T18:30').getTime()); out(r.i, o); d.close(); redo(); toast(o === 'e' ? x('ate') : t('threw')); };
+    d.querySelector('.acts').onclick = e => { const o = e.target.dataset.o; if (!o) return; if (o === 'cal') return calendar(x('calE', r.t), new Date(r.by + 'T18:30').getTime()); out(r.i, o); d.close(); redo(); toast(o === 'e' ? x('ate') : t('threw')); };
   });
   if (!pot) return;
   view.querySelector('.potc').onclick = e => {
@@ -106,8 +106,8 @@ export function today(view) {
     const l = $('#left'); if (!l) return stopTick();
     const ms = pot.at + 90 * MIN - Date.now(), hard = pot.at + 120 * MIN - Date.now();
     if (hard <= 0) return redo();
-    l.innerHTML = `${Math.max(0, Math.ceil((ms > 0 ? ms : hard) / MIN))} <small>${x('min')}</small>`; l.classList.toggle('k-dlc', ms <= 0);
-    $('#bar').style.width = Math.min(100, 100 * (Date.now() - pot.at) / (120 * MIN)) + '%';
+    l.innerHTML = `${Math.max(0, Math.ceil((ms > 0 ? ms : hard) / MIN))} <small>${x(ms > 0 ? 'min' : 'minL')}</small>`; l.classList.toggle('k-dlc', ms <= 0); if (ms <= 0) $('.potr h2').textContent = x('potNow');
+    $('#bar').style.transform = `scaleX(${Math.min(1, (Date.now() - pot.at) / (120 * MIN))})`;
   };
   if ($('#left')) { run(); tick = setInterval(run, 10e3); }
 }

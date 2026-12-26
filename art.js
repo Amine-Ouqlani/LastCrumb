@@ -1,5 +1,5 @@
 // The LastCrumb – food drawings, cut-paper style. 64 × 64 units, palette colours only.
-const G = '#17693F', T = '#EE4B2B', S = '#8ED3A6', O = '#F6A821', C = '#FFFFFF', K = '#2B1238', M = '#3C9A65', P = '#FFB4A6', Y = '#FFDA6B', B = '#8A4A2C';
+const G = '#17693F', T = '#EE4B2B', S = '#8DD3AF', O = '#F6A821', C = '#FFFFFF', K = '#2B1238', M = '#3C9A65', P = '#FFB4A6', Y = '#FFDA6B', B = '#8A4A2C';
 const p = (d, f, x = '') => `<path d="${d}" fill="${f}"${x}/>`;
 const c = (x, y, r, f) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${f}"/>`;
 const e = (x, y, a, b, f, r = 0) => `<ellipse cx="${x}" cy="${y}" rx="${a}" ry="${b}" fill="${f}"${r ? ` transform="rotate(${r} ${x} ${y})"` : ''}/>`;

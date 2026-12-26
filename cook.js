@@ -7,14 +7,14 @@ import { offSeason, seasonVeg } from './deals.js';
 
 const X = {
   q: ['Pancakes, dahl, leek…', 'Pancakes, dahl, poireau…'], haveT: ['What do you have?', 'Tu as quoi ?'], haveL: ['Tap everything you have. The closest recipes come first.', 'Touche tout ce que tu as. Les recettes les plus proches passent en premier.'],
-  gear: ['What do you cook with?', 'Tu cuisines avec quoi ?'], g2: ['A hob', 'Une plaque'], g1: ['Microwave or kettle', 'Micro-ondes ou bouilloire'], g0: ['Nothing at all', 'Rien du tout'],
+  gear: ['What do you cook with?', 'Tu cuisines avec quoi ?'], g2: ['Hob', 'Plaque'], g1: ['Microwave', 'Micro-ondes'], g0: ['Nothing', 'Rien'],
   mine: ['Only what I have', 'Seulement ce que j’ai'], fav: ['My favourites', 'Mes favoris'], vegan: ['Vegan', 'Végan'], n1: ['1 recipe', '1 recette'], nn: ['{n} recipes', '{n} recettes'],
   noMine: ['No recipe with only that. Add an ingredient, or untick « Only what I have ».', 'Aucune recette avec seulement ça. Ajoute un ingrédient, ou décoche « Seulement ce que j’ai ».'], noFav: ['No favourite yet. Tap the heart on a recipe.', 'Pas encore de favori. Touche le cœur sur une recette.'], noQ: ['No recipe matches. Remove a filter.', 'Aucune recette ne correspond. Enlève un filtre.'],
   start: ['Start cooking', 'Commencer'], forN: ['For {n}', 'Pour {n}'], people: ['People', 'Personnes'], double: ['Cook for 2 and tomorrow’s meal is done.', 'Fais-en pour 2 : le repas de demain est prêt.'],
   step: ['Step {n}', 'Étape {n}'], next: ['Next', 'Suivant'], prev: ['Back', 'Retour'], done: ['It’s ready', 'C’est prêt'], run: ['Start {n} min', 'Lancer {n} min'], stop: ['Stop', 'Arrêter'], ding: ['Time’s up', 'C’est l’heure'],
   endT: ['Enjoy!', 'Bon appétit !'], endQ: ['Will there be leftovers?', 'Il va rester quelque chose ?'], yes: ['Yes, watch them for me', 'Oui, surveille-les'], no: ['No, all eaten', 'Non, tout mangé'], logIt: ['Add to my week', 'Ajouter à ma semaine'],
   planT: ['Your week', 'Ta semaine'], planL: ['Dinners chosen to share ingredients: an opened can gets finished, not forgotten.', 'Des dîners choisis pour partager les ingrédients : une boîte ouverte est finie, pas oubliée.'], dinners: ['Dinners', 'Dîners'], again: ['Suggest another week', 'Proposer une autre semaine'], swap: ['Swap', 'Changer'],
-  total: ['about {n} for the portions eaten', 'environ {n} pour les portions mangées'], totalL: ['Estimate. The first shop costs more: oil, rice or pasta last for several weeks.', 'Estimation. Les premières courses coûtent plus : huile, riz ou pâtes durent plusieurs semaines.'],
+  total: ['estimated, for the portions eaten', 'environ, pour les portions mangées'], full: ['You have everything', 'Tu as tout'], totalL: ['Estimate. The first shop costs more: oil, rice or pasta last for several weeks.', 'Estimation. Les premières courses coûtent plus : huile, riz ou pâtes durent plusieurs semaines.'],
   half0: ['No opened can left at the end of the week.', 'Aucune boîte entamée à la fin de la semaine.'], half: ['Left open at the end: {n}. Put it in a closed box in the fridge.', 'Il restera entamé : {n}. À mettre au frigo dans une boîte fermée.'],
   toShop: ['Put it all on my list', 'Tout mettre sur ma liste'], shopGo: ['Shopping list', 'Liste de courses'], shareB: ['Share', 'Partager'], planCard: ['Plan my week', 'Prévoir ma semaine'], planCardL: ['3, 5 or 7 dinners and one shopping list.', '3, 5 ou 7 dîners et une seule liste de courses.'], days: ['Day {n}', 'Jour {n}'],
   heart: ['Add to favourites', 'Ajouter aux favoris'], unheart: ['Remove from favourites', 'Retirer des favoris'], cookedW: ['cooked', 'cuit'], one: ['Microwave: one portion at a time. The times are for one.', 'Au micro-ondes : une portion à la fois. Les temps sont pour une seule.'],
@@ -33,7 +33,7 @@ const ANIMAL = new Set(['egg', 'cheese', 'milk', 'yogurt', 'tuna', 'ham', 'sardi
 const vegan = r => !r.i.some(k => ANIMAL.has(k));
 const favs = () => store.get('fav', []);
 export const pool = f => REC.map((_, i) => i).filter(i => (!f.veg || REC[i].veg) && (!f.quick || REC[i].m <= 10) && REC[i].k <= (f.k ?? 2) && !BREAKFAST.has(i));
-const meta = r => `${r.m} min, ≈ ${euro(r.c)}`;
+const meta = r => `${r.m}\u00a0min, ≈\u00a0${euro(r.c)}`;
 // Three sizes of the same thing: a row in a list, a tile in a rail, and the one big picture of a page.
 export const card = (r, i, extra = '', sub = '') => `<a class="rcard" href="#/cook/${i}${sub}">${dish(i)}<span><b>${esc(L(r.n))}</b><span class="meta">${meta(r)}</span>${extra}</span></a>`;
 const tile = i => `<a class="rtile" href="#/cook/${i}">${dish(i)}<b>${esc(L(REC[i].n))}</b><span class="meta">${meta(REC[i])}</span></a>`;
@@ -74,7 +74,7 @@ let q = '';
 function browse() {
   const veg = seasonVeg(), key = r => veg.find(v => r.i[0] === v.k || r.i[1] === v.k), all = REC.map((r, i) => i);
   const S = all.filter(i => key(REC[i]) && !BREAKFAST.has(i)), top = S[Math.floor(Date.now() / 864e5) % S.length];
-  const rail = (k, l) => `<section class="rl"><h2>${x(k)}</h2><div class="rail">${l.filter(i => i !== top).slice(0, 8).map(tile).join('')}</div></section>`;
+  const rail = (k, l) => `<section class="rl"><h2>${x(k)}</h2><div class="rail">${l.filter(i => i !== top).slice(0, 5).map(tile).join('')}</div></section>`;
   return (S.length ? bigCard(top, x('inS', L(key(REC[top]).n).toLowerCase())) : '') + rail('r10', all.filter(i => REC[i].m <= 10 && REC[i].k === 2 && !BREAKFAST.has(i))) + planCard() + rail('r0', all.filter(i => REC[i].k < 2 && !BREAKFAST.has(i)))
     + `<h2 class="allh">${x('all', REC.length)}</h2>${Object.keys(FAMS).map(k => `<section class="fam" data-fam="${k}"><h3>${L(FAMS[k])}</h3><div class="recipes">${all.filter(i => fam(i) === k).map(i => card(REC[i], i)).join('')}</div></section>`).join('')}<p class="muted">${t('priceNote')}</p>`;
 }
@@ -97,7 +97,7 @@ export function cook(view, arg, sub) {
     if (f.mine) l = l.filter(o => o.have === o.r.i.length);
     if (!w.length && !sel.size && !f.veg && !f.vegan && !f.quick && !f.mine && !f.fav && f.k === 2) { $('#out').innerHTML = browse(); return; }
     if (sel.size) l.sort((a, b) => (a.r.i.length - a.have) - (b.r.i.length - b.have) || b.have - a.have || a.r.c - b.r.c);
-    $('#out').innerHTML = l.length ? `<h2>${l.length === 1 ? x('n1') : x('nn', l.length)}</h2><div class="recipes">${l.map(({ r, i, have }) => { const miss = r.i.filter(k => !sel.has(k)); return card(r, i, !have ? '' : `<span class="meta ${miss.length ? 'miss' : 'full'}">${miss.length ? `${t('missing')}${col()} ${miss.map(k => esc(L(ING[k]).toLowerCase())).join(', ')}` : `${t('have')} ${have}/${r.i.length}`}</span>`); }).join('')}</div><p class="muted">${t('priceNote')}</p>${planCard()}` : `<p class="empty">${f.fav && !fv.size ? x('noFav') : f.mine ? x('noMine') : x('noQ')}</p>${planCard()}`;
+    $('#out').innerHTML = l.length ? `<h2>${l.length === 1 ? x('n1') : x('nn', l.length)}</h2><div class="recipes">${l.map(({ r, i, have }) => { const miss = r.i.filter(k => !sel.has(k)); return card(r, i, !have ? '' : `<span class="meta ${miss.length ? 'miss' : 'full'}">${miss.length ? `${t('missing')}${col()} ${miss.map(k => esc(L(ING[k]).toLowerCase())).join(', ')}` : x('full')}</span>`); }).join('')}</div><p class="muted">${t('priceNote')}</p>${planCard()}` : `<p class="empty">${f.fav && !fv.size ? x('noFav') : f.mine ? x('noMine') : x('noQ')}</p>${planCard()}`;
   };
   $('#ings').onclick = e => { const b = e.target.closest('.chip'); if (!b) return; const k = b.dataset.k; sel.has(k) ? sel.delete(k) : sel.add(k); b.setAttribute('aria-pressed', sel.has(k)); draw(); };
   $('#clr').onclick = () => { sel.clear(); $('#ings').querySelectorAll('.chip').forEach(c => c.setAttribute('aria-pressed', 'false')); draw(); };
@@ -195,7 +195,7 @@ function plan(view) {
     const cost = p.list.reduce((a, i) => a + REC[i].c * p.p, 0);
     view.innerHTML = field(x('planT'), x('planL'), `<div class="plates big" aria-hidden="true">${p.list.slice(0, 5).map(i => dish(i, false)).join('')}</div>`, `<div class="opts"><div><h3>${x('dinners')}</h3>${seg('pn', [['3', '3'], ['5', '5'], ['7', '7']], String(p.n), x('dinners'))}</div><div><h3>${x('people')}</h3>${seg('pp', [['1', '1'], ['2', '2'], ['4', '4']], String(p.p), x('people'))}</div></div>`)
         .replace('<h1>', `<a class="back" href="#/cook">${t('backCook')}</a><h1>`) + `<div class="in">
-      <div class="h2r sum"><p><span class="num">${euro(cost)}</span> ${x('total', '').trim()}</p><button class="btn ghost" id="again">${x('again')}</button></div><p class="muted">${x('totalL')}</p>
+      <div class="h2r sum"><p><span class="num">${euro(cost)}</span> ${x('total')}</p><button class="btn ghost" id="again">${x('again')}</button></div><p class="muted">${x('totalL')}</p>
       ${p.list.length < p.n ? `<p class="note">${x('few')}</p>` : ''}
       <ol class="plan n${p.list.length}">${p.list.map((i, d) => `<li><a href="#/cook/${i}">${dish(i)}<span><small>${x('days', d + 1)}</small><b>${esc(L(REC[i].n))}</b><small>${REC[i].m} min</small></span></a><button class="link" data-swap="${d}" aria-label="${x('swap')}${col()} ${esc(L(REC[i].n))}">${x('swap')}</button></li>`).join('')}</ol>
       <p class="tip">${half.length ? x('half', half.map(esc).join(', ')) : x('half0')}</p>

@@ -210,11 +210,12 @@ L'application ne collecte aucune donnée. Ces mesures viendront donc de question
 
 - **Principe :** la lumière du frigo la nuit. Un fond aubergine, un frigo ouvert et éclairé, et une couleur franche par rubrique.
 - **Image forte :** le frigo de l'accueil, avec les vrais restes de l'étudiant sur les étagères.
-- **Couleurs :** aubergine `#2B1238`, blanc froid `#EDF4F3`, beurre `#FFCB3D`, tomate `#D23411`, glace `#BDE4F1`, rose radis `#FFB0C4`, vert `#17693F`.
+- **Couleurs :** aubergine `#2B1238`, fond aubergine très clair `#F7F4F8`, beurre `#FFCB3D`, tomate `#D23411`, glace `#BDE4F1`, rose radis `#FFB0C4`, vert `#17693F`.
 - **Images des plats :** chaque recette a sa propre illustration vue du dessus, dessinée par le code à partir de ses vrais ingrédients (`dish.js`). Pas de photo : rien à télécharger, pas de question de droits, tout marche hors ligne. Les produits du frigo restent dessinés de face (`art.js`).
 - **Une couleur par famille de plats :** la nappe sous l'assiette et la page de la recette. Pâtes en tomate, riz en vert, légumes secs en violet, œufs en bleu, pain en rose, patates et soupes en orange, petit-déjeuner en jaune.
 - **Mise en page :** les listes n'ont pas de cadre, seulement un filet. Les cadres sont réservés aux formulaires, aux alertes et aux grandes images. Trois arrondis (28, 16 et pilule). Les offres ont la forme d'un ticket de repas, le prix sur le talon.
 - **Mouvement :** la lumière du frigo s'allume, l'assiette touchée s'ouvre en page. Rien d'autre ne bouge seul, et tout s'arrête si le téléphone demande moins d'animations.
+- **Lisibilité :** aucun défilement de côté, boutons sur une seule ligne, petits textes en graisse 500 au moins, urgence écrite en mots (« Ce soir », « À jeter »), anneau de focus toujours contrasté. L'aperçu de partage est `apercu.jpg`.
 - **Typographie :** Bagel Fat One pour les titres, Figtree pour le texte (licences libres, fichiers dans l'application).
 - **Navigation :** 5 onglets (Ce soir, Cuisiner, Frigo, Bons plans, Plus). « Ma semaine » est dans Plus, facultative et sans rappel.
 - **Ton :** phrases courtes, tutoiement en français, jamais culpabilisant.
@@ -253,6 +254,14 @@ HTML, CSS et JavaScript, sans framework ni dépendance extérieure.
 À organiser : salle, matériel, budget, partenaires, assurance, règles d'hygiène de l'atelier, gestion des allergènes. *Rien n'est engagé à ce jour.*
 
 ## 12. Vérifications
+
+**Faites sur les finitions, version 6 (ordinateur seulement, 26 décembre 2026)**
+
+- Textes français et anglais relus : guillemets, espaces insécables, pluriels, traductions littérales. Contrôle automatique des 79 adresses de pages dans les deux langues.
+- 80 pages contrôlées comme en version 5, plus 13 pages à 320 px ; les 15 scénarios repassent ; mise à jour depuis la version 5 sans perte de données.
+- Au clavier : l'anneau de focus a un contraste d'au moins 3 pour 1, en clair et en sombre.
+- Animations avec un processeur ralenti 4 fois : 29 à 59 images par seconde en moyenne. Le retour à la liste des recettes garde un à-coup.
+- Pas encore vu sur un vrai téléphone. L'aperçu de partage se vérifie une fois en ligne.
 
 **Faites sur la refonte visuelle, version 5 (ordinateur seulement, 26 décembre 2026)**
 
