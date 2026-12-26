@@ -2,14 +2,14 @@
 
 *Cook smart. Waste zero. Feed each other.*
 
-A static PWA for students, in **French and English** (it follows the phone's language; FR/EN switch at the top). No server, no account, no tracking, works offline. About 71 KB of files, about 25 KB once compressed by the host.
+A static PWA for students, in **French and English** (it follows the phone's language; FR/EN switch at the top). No server, no account, no tracking, works offline. About 172 KB of files, about 64 KB once compressed by the host.
 
 | Tab | What it does |
 |---|---|
-| **Vérifier / Check** | Search 31 foods (French or English words) or filter by category. Each food is a "label" with a big verdict (48 h, 3 jours, DLC…), where to store it, freezer advice, whether to wash it, and the rules with their sources |
-| **Cuisiner / Cook** | Pick 2–4 ingredients, grouped by starch, protein, veg and dairy. Filters: vegetarian, 10 min max. 15 recipes, cost per portion, a balance check |
-| **Mon frigo / My fridge** | A tracker for leftovers and opened products (counts down the days, stays on the phone), plus the interactive mini-fridge map |
-| **Laver / Wash** | What to wash and what never to wash (raw chicken, eggs, ready-to-eat salad), with the reasons |
+| **Vérifier / Check** | Search 31 foods (French or English words) or filter by category: how long it keeps, where to store it, freezer advice, whether to wash it, and the rules with their sources. A second view, « Laver ? », says what to wash and what never to wash |
+| **Cuisiner / Cook** | Pick 2–4 ingredients, get matching recipes out of 21, with cost per portion. Each recipe page can add the dish to the week, put the leftovers in the fridge tracker and fill a shopping list |
+| **Ma semaine / My week** | Meal journal: 79 dishes, the 21 recipes, and « Composer un plat » for anything else, in small, normal or large portions. The plate fills up by food group. « Bilan » gives up to three improvements for dishes really eaten, says which benchmarks are reached, estimates whether the student eats enough (age, height, weight, activity), and suggests twists |
+| **Mon frigo / My fridge** | Interactive fridge map, and a tracker that counts down the days for leftovers and opened products, with eaten / thrown away counters |
 | **Plus / More** | Workshops, food drive, where to get help, every source with its status, about |
 
 ## Run it
@@ -36,8 +36,32 @@ Each safety rule (`R`) cites its source (`S`). Foods (`I`) only point to rules, 
 
 Prices are estimates (French supermarket, Dec 2026).
 
+## Nutrition (`food.js`, `nutri.js`)
+
+| Value | Source | Checked? |
+|---|---|---|
+| Energy and protein of 115 foods | ANSES, Ciqual 2025 table | **Read directly** on ciqual.anses.fr (Dec 2026) |
+| Weekly and daily benchmarks (fruit and veg, pulses, wholegrains, fish, dairy, nuts, meat, cured meat, sugary drinks) | Manger Bouger, Santé publique France | **Read directly** |
+| Activity levels 1.40 to 2.40 | FAO/WHO/UNU 2004, table 5.3 | **Read directly** |
+| Resting energy | Mifflin-St Jeor 1990 | Abstract and secondary sources: to verify |
+| Protein 0.83 g per kg a day | ANSES | Page blocked by its anti-bot check: to verify by hand |
+
+**Our own estimates, not official figures:** grams per portion, what each dish contains, small and large portions, a 200 ml glass.
+
+Choices made on purpose:
+
+- Daily results use only the days ticked « J'ai tout noté ». A weekly minimum is judged once the week is over, with meals logged on at least 5 days. A maximum is flagged as soon as it is passed.
+- Energy is a range. The app only says « probably not enough »; above the range it stays neutral. No BMI, no target weight, no weight-loss advice. Calories can be hidden.
+- Low weight for the height: the app never says that energy or protein is reached, and a note points to the student health service. Under 18: no benchmarks and no calculation, only ideas. Over 59: no calculation.
+- Vegetarians never get meat or fish ideas.
+
+## Files
+
+`app.js` (router, Check, Cook, Fridge, More), `week.js` (journal, results, profile), `nutri.js` (calculation only, no page code), `food.js` (foods, dishes, upgrades), `data.js` (hygiene rules, recipes, sources), `ui.js` (helpers and all texts), `art.js` (drawings), `sw.js` (offline).
+Everything the student enters stays in the browser's `localStorage`, under keys starting with `lc.`.
+
 ## Before publishing
 
-1. Open the 4 « To verify » sources in a browser and check the wording.
+1. Open the « To verify » sources in a browser and check the wording.
 2. Fill in `EV` (dates, places, sign-up links).
 3. Increase `VERSION` in `sw.js` every time a file changes.
