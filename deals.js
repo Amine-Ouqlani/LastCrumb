@@ -28,6 +28,7 @@ export const SEASON = [
 ];
 const month = () => new Date().getMonth() + 1;
 export const seasonNow = () => SEASON.filter(s => s.m.includes(month())).map(s => s.n);
+export const seasonVeg = () => SEASON.filter(s => s.k && s.k !== 'spinach' && s.m.includes(month()));
 export const offSeason = () => new Set(SEASON.filter(s => s.k && s.k !== 'spinach' && !s.m.includes(month())).map(s => s.k));   // our spinach is frozen
 export const myRu = () => store.get('ru', null);
 
@@ -47,7 +48,7 @@ const x = (k, n) => L(X[k]).replace('{n}', n);
 const date = s => new Date(s + 'T12:00').toLocaleDateString(lang === 'fr' ? 'fr-FR' : 'en-GB');
 const ext = (u, txt, cls = '') => `<a ${cls && `class="${cls}"`} href="${esc(u)}" target="_blank" rel="noopener">${esc(txt)}</a>`;
 export const live = (list, today = ymd(new Date())) => list.filter(o => !o.end || o.end >= today);
-const offer = o => `<article class="offer"><span class="tagp">${esc(L(o.p))}</span><h3>${esc(o.n)}${o.sure ? '' : ` <span class="tag warn">${x('toChk')}</span>`}</h3><p>${esc(L(o.o))}</p><p class="muted">${esc(L(o.w))}${o.h ? ' ' + esc(L(o.h)) : ''}</p>${ext(o.u, x('go'), 'btn sm ghost')}<span class="src">${x('srcW')}${col()} ${ext(o.s[1], o.s[0])}, ${x(o.sure ? 'chk' : 'seen', date(CHECKED))}</span></article>`;
+const offer = o => `<article class="offer ticket"><span class="stub">${esc(L(o.p))}</span><div><h3>${esc(o.n)}${o.sure ? '' : ` <span class="tag warn">${x('toChk')}</span>`}</h3><p>${esc(L(o.o))}</p><p class="muted">${esc(L(o.w))}${o.h ? ' ' + esc(L(o.h)) : ''}</p>${ext(o.u, x('go'), 'btn sm ghost')}<span class="src">${x('srcW')}${col()} ${ext(o.s[1], o.s[0])}, ${x(o.sure ? 'chk' : 'seen', date(CHECKED))}</span></div></article>`;
 
 let RU, geo = null, rq = '', scope = 'r';
 const load = async () => RU ||= (await (await fetch('ru.json')).json()).r;
@@ -89,7 +90,7 @@ function seasonBox() {
 export function deals(view, arg) {
   const G = g => { const l = live(OFFERS).filter(o => o.g === g); return l.length ? `<div class="offers">${l.map(offer).join('')}</div>` : ''; };
   view.innerHTML = field(x('title'), '', `<div class="euro" aria-hidden="true"><b>1 €</b></div>`, `<nav class="jump" aria-label="${x('title')}">${['ru', 'waste', 'aid', 'shop', 'season'].map(k => `<a href="#/deals/${k}">${x('j_' + k)}</a>`).join('')}</nav>`, 'f-deals') + `<div class="in">
-    <section id="d-ru"><h2>${x('euroT')}</h2><p class="hint">${x('euroL')}</p><ul class="care">${['c1', 'c2', 'c3', 'c4'].map(k => `<li>${x(k)}</li>`).join('')}</ul><span class="src">${x('srcW')}${col()} ${ext('https://www.service-public.gouv.fr/particuliers/actualites/A18811', 'Service-public.gouv.fr')}, ${x('chk', date(CHECKED))}</span>
+    <section id="d-ru"><div><h2>${x('euroT')}</h2><p class="hint">${x('euroL')}</p><ul class="care">${['c1', 'c2', 'c3', 'c4'].map(k => `<li>${x(k)}</li>`).join('')}</ul><span class="src">${x('srcW')}${col()} ${ext('https://www.service-public.gouv.fr/particuliers/actualites/A18811', 'Service-public.gouv.fr')}, ${x('chk', date(CHECKED))}</span></div>
       <div class="rubox plain"><h3><label for="rq">${x('find')}</label></h3><form id="ruf" class="ruf"><input type="search" id="rq" placeholder="${x('ph')}" autocomplete="off" value="${esc(rq)}"><button type="button" class="btn" id="geo">${x('near')}</button></form><p class="fine">${x('nearL')}</p>${seg('scope', [['r', x('onlyR')], ['a', x('allR')]], scope, x('find'))}<div id="ruout" aria-live="polite"></div><span class="src">${x('srcW')}${col()} ${ext('https://data.enseignementsup-recherche.gouv.fr/explore/dataset/fr_crous_restauration_france_entiere/', L(['CNOUS open data, Licence Ouverte 2.0', 'Données ouvertes du CNOUS, Licence Ouverte 2.0']))}</span></div></section>
     <section id="d-waste"><h2>${x('waste')}</h2>${G('waste')}</section>
     <section id="d-aid"><h2>${x('aid')}</h2><p>${x('aidL')} <span class="src">${x('srcW')}${col()} ${ext('https://www.enseignementsup-recherche.gouv.fr/sites/default/files/2026-09/OVE%20-%20Cahiers%20de%20l%27OVE%20-%20juillet%202026%20-%20Bien-e%CC%82tre%20et%20sante%CC%81%20des%20e%CC%81tudiants_0.pdf', L(['OVE, July 2026, p. 71', 'OVE, juillet 2026, p. 71']))}</span></p>${G('aid')}</section>

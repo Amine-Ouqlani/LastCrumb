@@ -2,11 +2,12 @@
 import { REC } from './data.js';
 import { F, D, DC, INGF } from './food.js';
 import { SLOTS, ymd, addDays, weekOf, parse, meals, daySum, count, plate, isVeg, week as results, ideas, similar } from './nutri.js';
-import { $, store, lang, L, esc, norm, num, t, col, srcLine, toast, seg, field, art, plateSvg, PLATE, sheet, head, loc } from './ui.js';
+import { $, store, lang, L, esc, norm, num, t, col, srcLine, toast, seg, field, art, dish, plateSvg, PLATE, sheet, head, loc } from './ui.js';
 
 // Recipes can be logged like any dish (one portion, plus a spoon of oil).
 const RP = REC.map(r => ({ ...r, p: [...r.i.map(k => INGF[k]), ['oil', 10]], a: r.a, k: '' }));
 const REC_D = Object.fromEntries(RP.map((r, i) => ['r' + i, { ...r, c: 'rec' }]));
+const pic = (id, x) => /^r\d+$/.test(id) ? dish(+id.slice(1)) : art(x.a);   // our recipes have their own picture
 const dishes = () => ({ ...D, ...REC_D, ...store.get('mine', {}) });
 const getLog = () => store.get('log', {});
 const today = () => ymd(new Date());
@@ -36,7 +37,7 @@ function journal(view) {
   const all = dishes(), log = getLog(), days = weekOf(cur), now = today(), day = log[cur];
   const w = plate(daySum(day, all)), prev = log[addDays(cur, -1)];
   const strip = `<div class="strip" role="group" aria-label="${esc(t('week'))}">${days.map(k => { const d = parse(k); return `<button data-d="${k}" aria-pressed="${k === cur}" ${k > now ? 'disabled' : ''} aria-label="${d.toLocaleDateString(loc(), { weekday: 'long', day: 'numeric', month: 'long' })}">${plateSvg(plate(daySum(log[k], all)))}<span>${d.toLocaleDateString(loc(), { weekday: 'short' }).replace('.', '')}</span>${log[k]?.ok ? '<i class="tick">✓</i>' : ''}</button>`; }).join('')}</div>`;
-  const row = (s, m, i) => { const x = all[m.d]; if (!x) return ''; return `<li>${art(x.a)}<span class="nm"><b>${esc(L(x.n))}</b>
+  const row = (s, m, i) => { const x = all[m.d]; if (!x) return ''; return `<li>${pic(m.d, x)}<span class="nm"><b>${esc(L(x.n))}</b>
     <span class="seg mini" role="group" aria-label="${t('sizes')}" data-s="${s}" data-i="${i}">${['s', 'n', 'l'].map(q => `<button type="button" data-q="${q}" aria-pressed="${m.q === q}">${t('z' + q)}</button>`).join('')}</span></span>
     <button class="x" data-del="${s}" data-i="${i}" aria-label="${t('del')}${col()} ${esc(L(x.n))}">×</button></li>`; };
   view.innerHTML = field(t('week'), Object.keys(log).length ? '' : t('weekL'), big(w) + legend(w), `${tabs('')}${nav(days)}${strip}`, 'f-week') + `
@@ -71,7 +72,7 @@ function picker(slot, done) {
     const q = norm($('#dq').value.trim()).split(/\s+/).filter(Boolean);
     const ids = q.length ? Object.keys(all).filter(k => { const s = norm([].concat(all[k].n).join(' ') + ' ' + (all[k].k || '')); return q.every(w => s.includes(w)); }) : c === 'recent' ? rec : c === 'mine' ? Object.keys(mine) : Object.keys(all).filter(k => all[k].c === c);
     const list = me.veg ? [...ids.filter(k => isVeg(all[k])), ...ids.filter(k => !isVeg(all[k]))] : ids;
-    $('#dg').innerHTML = list.length ? list.map(k => `<button class="tile c-${all[k].c}" data-id="${k}">${art(all[k].a)}<b>${esc(L(all[k].n))}</b></button>`).join('') : `<p class="empty">${t('noDish')}</p>`;
+    $('#dg').innerHTML = list.length ? list.map(k => `<button class="tile c-${all[k].c}" data-id="${k}">${pic(k, all[k])}<b>${esc(L(all[k].n))}</b></button>`).join('') : `<p class="empty">${t('noDish')}</p>`;
     $('#dc').querySelectorAll('.chip').forEach(b => b.setAttribute('aria-pressed', !q.length && b.dataset.c === c));
   };
   $('#dq').oninput = draw;
@@ -128,7 +129,7 @@ function result(view) {
   const w = plate(r.all), title = reached > 1 ? t('resN', reached) : reached ? t('resOne') : t('resIdeas');
   const used = new Set(), sym = { ok: '✓', low: '–', over: '!', wait: '…' };
   const card = x => { const dish = all[x.id], ri = recipeFor(x.gap, me, used); if (ri >= 0) used.add(ri);
-    return `<article class="idea">${art(dish.a)}<div><h3>${esc(L(dish.n))}</h3><p>${esc(L(x.up.t))}</p>${gain(x)}${ri >= 0 ? `<a href="#/cook/${ri}">${t('recipeFor')}${col()} ${esc(L(REC[ri].n))}</a>` : ''}</div></article>`; };
+    return `<article class="idea">${pic(x.id, dish)}<div><h3>${esc(L(dish.n))}</h3><p>${esc(L(x.up.t))}</p>${gain(x)}${ri >= 0 ? `<a href="#/cook/${ri}">${t('recipeFor')}${col()} ${esc(L(REC[ri].n))}</a>` : ''}</div></article>`; };
   const mark = m => `<li class="mark"><div class="mh"><b>${t('m' + m.id)}</b><span class="st ${m.st}"><i>${sym[m.st]}</i>${t(m.st === 'ok' && m.max ? 'okmax' : m.st)}</span></div>
     <div class="mv">${meter(m)}<span>${m.st === 'wait' && m.per === 'day' ? '?' : num(m.v, m.target > 20 ? 0 : 1)} ${t('of')} ${m.target} ${t('u' + m.id)}${m.max ? ` ${t('maxi')}` : ''}</span></div>${m.id === 'fish' && !m.oily ? `<p class="fine">${t('oily')}</p>` : ''}${srcLine([m.src])}</li>`;
   view.innerHTML = field(title, r.full ? t(r.full === 1 ? 'resDay' : 'resDays', r.full) : t('resTick'), big(w) + legend(w), `${tabs('result')}${nav(days)}`, 'f-week') + `<div class="in">
@@ -155,7 +156,7 @@ function taste(idea, all, me) {
   const list = [...new Set([...Object.keys(rep), ...idea.eaten])].filter(id => all[id].w || rep[id]).slice(0, 4);
   if (!list.length) return '';
   return `<h2>${t('tasteT')}</h2><ul class="taste">${list.map(id => { const x = all[id], i = rep[id] ? similar(x, RP.map(r => !me.veg || r.veg ? r : { p: [] })) : -1;
-    return `<li>${art(x.a)}<div><h3>${esc(L(x.n))}${rep[id] ? ` <span class="tag">${t('repeatN', rep[id])}</span>` : ''}</h3>${x.w ? `<p>${esc(L(x.w))}</p>` : ''}${i >= 0 && 'r' + i !== id ? `<p>${t('tryThis')} <a href="#/cook/${i}">${esc(L(REC[i].n))}</a></p>` : ''}</div></li>`; }).join('')}</ul>`;
+    return `<li>${pic(id, x)}<div><h3>${esc(L(x.n))}${rep[id] ? ` <span class="tag">${t('repeatN', rep[id])}</span>` : ''}</h3>${x.w ? `<p>${esc(L(x.w))}</p>` : ''}${i >= 0 && 'r' + i !== id ? `<p>${t('tryThis')} <a href="#/cook/${i}">${esc(L(REC[i].n))}</a></p>` : ''}</div></li>`; }).join('')}</ul>`;
 }
 
 // ---------- profile ----------

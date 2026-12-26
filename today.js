@@ -1,15 +1,14 @@
 // The LastCrumb – home: the open fridge, what to finish first, and the pot that is cooling down.
-import { REC } from './data.js';
-import { $, store, L, esc, t, toast, art, sheet, head, euro, hhmm, calendar } from './ui.js';
+import { $, store, L, esc, t, toast, art, sheet, head, hhmm, calendar } from './ui.js';
 import { TYPES, tracked, left, track, out } from './fridge.js';
 import { ymd } from './nutri.js';
-import { pool, card } from './cook.js';
+import { pool, bigCard, planCard } from './cook.js';
 import { myRu, seasonNow } from './deals.js';
 
 const MIN = 6e4;
 const X = {
   hNone: ['What are we eating?', 'On mange quoi ?'], hNoneL: ['Your fridge is empty here. Cook something, tap the button, and the app watches the leftovers for you.', 'Ton frigo est vide ici. Cuisine, appuie sur le bouton, et l’appli surveille les restes pour toi.'],
-  hToday: ['Tonight, finish the {n}', 'Ce soir, on finit : {n}'], hTom: ['Finish before tomorrow night: {n}', 'À finir avant demain soir : {n}'], hToss: ['Past its time: {n}', 'Trop tard pour : {n}'], hOk: ['Nothing urgent tonight', 'Rien d’urgent ce soir'],
+  hToday: ['Tonight, finish the {n}', 'Ce soir, on finit : {n}'], hTom: ['Finish before tomorrow night: {n}', 'À finir avant demain soir : {n}'], hToss: ['Past its time: {n}', 'Trop tard pour : {n}'], hOk: ['Nothing urgent tonight', 'Rien d’urgent ce soir'],
   tossL: ['The time is up. Throw it away, even if it smells fine.', 'Le délai est passé. On jette, même si ça sent bon.'],
   cooked: ['I’ve cooked', 'J’ai cuisiné'], pick: ['Pick for me', 'Choisis pour moi'],
   what: ['What did you make?', 'Tu as fait quoi ?'], whatL: ['One tap. It decides how long the leftovers keep. Made with leftovers? Eat it all: we only reheat once.', 'Un seul appui. Ça décide combien de temps les restes se gardent. Fait avec des restes ? Mange tout : on ne réchauffe qu’une fois.'],
@@ -22,7 +21,7 @@ const X = {
   idea: ['Tonight’s idea', 'L’idée du soir'], other: ['Another one', 'Une autre'], finish: ['To finish it', 'Pour le finir'],
   still: ['Still good?', 'Encore bon ?'], stillPh: ['Rice, eggs, ham…', 'Riz, œufs, jambon…'], ruT: ['A full meal for €1', 'Un repas complet à 1 €'], ruL: ['For every student, in Crous restaurants. Find yours.', 'Pour tous les étudiants, dans les restos U. Trouve le tien.'],
   ruO: ['Check that it is open.', 'Vérifie qu’il est ouvert.'],
-  season: ['In season now', 'De saison en ce moment'], planT: ['The whole week, planned', 'Ta semaine, déjà prévue'], planL: ['Dinners that share ingredients, so no half can is left behind.', 'Des dîners qui partagent les ingrédients, pour ne laisser aucune demi-boîte.'],
+  season: ['In season now', 'De saison en ce moment'],
   shelf: ['What is in your fridge', 'Ce qu’il y a dans ton frigo'], more: ['+{n} more', '+{n} autres'], openIt: ['See my fridge', 'Voir mon frigo'], days: ['d', 'j'], tod: ['today', 'auj.'], tom: ['tomorrow', 'demain'],
 };
 const x = (k, n) => L(X[k]).replace('{n}', n);
@@ -73,18 +72,18 @@ export function today(view) {
   const pick = () => { let i; do i = list[Math.floor(Math.random() * list.length)]; while (list.length > 1 && i === idea); return idea = i; };
   if (!list.includes(idea)) pick();
   const fin = first && n >= 0 && FINISH[first.a]?.find(i => list.includes(i)), sea = seasonNow(), ru = myRu();
-  view.innerHTML = `<section class="field f-now"><div class="in hero"><div class="txt"><h1>${x(h, `<span>${esc(first?.t || '')}</span>`)}</h1>
+  view.innerHTML = `<section class="field f-now ${pot ? 'has-pot' : ''}">${pot ? `<div class="in">${potCard(pot)}</div>` : ''}<div class="in hero"><div class="txt"><h1>${x(h, `<span>${esc(first?.t || '')}</span>`)}</h1>
       ${h === 'hNone' ? `<p class="lead">${x('hNoneL')}</p>` : h === 'hToss' ? `<p class="lead">${x('tossL')}</p>` : ''}
       <div class="acts"><button class="btn big" id="did">${x('cooked')}</button>${first && n <= 1 ? `<button class="btn line" data-out="${n < 0 ? 't' : 'e'}">${t(n < 0 ? 'threw' : 'ate')}</button>` : ''}</div></div>
       <div class="pic">${openFridge(rows)}</div></div></section>
-    <div class="in home">${pot ? potCard(pot) : ''}
+    <div class="in home">
       <form class="ask-good" id="ask"><h2><label for="aq">${x('still')}</label></h2><div class="search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input type="search" id="aq" placeholder="${x('stillPh')}" autocomplete="off"></div></form>
-      ${fin !== undefined && fin !== false ? `<section class="h-a fin"><h2>${x('finish')}</h2>${card(REC[fin], fin, '', first.k === 'open' ? '' : '/r')}</section>` : ''}
+      ${fin !== undefined && fin !== false ? `<section class="h-a fin"><div class="h2r"><h2>${x('finish')}</h2></div>${bigCard(fin, '', first.k === 'open' ? '' : '/r')}</section>` : ''}
       <section class="h-a" id="idea"></section>
-      <a class="sticker-card" href="#/deals${ru ? '' : '/ru'}"><span class="sticker" aria-hidden="true">1 €</span><span><b>${ru ? esc(ru[0]) : x('ruT')}</b><span>${ru ? `${x('ruT')}. ${esc(ru[4])} ${x('ruO')}` : x('ruL')}</span></span></a>
-      <a class="plan-card" href="#/cook/plan">${art('bag')}<span><b>${x('planT')}</b><span>${x('planL')}</span></span></a>
+      <a class="sticker-card ticket" href="#/deals${ru ? '' : '/ru'}"><span class="stub" aria-hidden="true">1 €</span><span><b>${ru ? esc(ru[0]) : x('ruT')}</b><span>${ru ? `${x('ruT')}. ${esc(ru[4])} ${x('ruO')}` : x('ruL')}</span></span></a>
+      ${planCard()}
       <section class="h-w"><h2>${x('season')}</h2><p class="seas">${sea.slice(0, 9).map(s => `<a href="#/deals/season">${esc(L(s))}</a>`).join('')}</p></section></div>`;
-  const drawIdea = () => { const r = REC[idea]; $('#idea').innerHTML = `<div class="h2r"><h2>${x('idea')}</h2><button class="link" id="next">${x('other')}</button></div><a class="idea-card" href="#/cook/${idea}">${art(r.a)}<span><b>${esc(L(r.n))}</b><span>${r.m} min, ≈ ${euro(r.c)}</span></span></a>`; $('#next').onclick = () => { pick(); drawIdea(); $('#next').focus(); }; };
+  const drawIdea = () => { $('#idea').innerHTML = `<div class="h2r"><h2>${x('idea')}</h2><button class="link" id="next">${x('other')}</button></div>${bigCard(idea)}`; $('#next').onclick = () => { pick(); drawIdea(); $('#next').focus(); }; };
   drawIdea();
   const redo = () => today(view);
   $('#did').onclick = () => cookedSheet(redo);

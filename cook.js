@@ -1,9 +1,9 @@
 // The LastCrumb – cook: recipes from what you have, portions, step-by-step mode, week plan, shopping list.
 import { ING, REC, UNIT } from './data.js';
-import { $, store, lang, L, esc, norm, t, col, toast, seg, field, art, euro, share, head, sheet } from './ui.js';
+import { $, store, lang, L, esc, norm, t, col, toast, seg, field, art, euro, share, head, sheet, dish, fam, FAMS } from './ui.js';
 import { logRecipe } from './week.js';
 import { setPot } from './today.js';
-import { offSeason } from './deals.js';
+import { offSeason, seasonVeg } from './deals.js';
 
 const X = {
   q: ['Pancakes, dahl, leek…', 'Pancakes, dahl, poireau…'], haveT: ['What do you have?', 'Tu as quoi ?'], haveL: ['Tap everything you have. The closest recipes come first.', 'Touche tout ce que tu as. Les recettes les plus proches passent en premier.'],
@@ -19,6 +19,7 @@ const X = {
   toShop: ['Put it all on my list', 'Tout mettre sur ma liste'], shopGo: ['Shopping list', 'Liste de courses'], shareB: ['Share', 'Partager'], planCard: ['Plan my week', 'Prévoir ma semaine'], planCardL: ['3, 5 or 7 dinners and one shopping list.', '3, 5 ou 7 dîners et une seule liste de courses.'], days: ['Day {n}', 'Jour {n}'],
   heart: ['Add to favourites', 'Ajouter aux favoris'], unheart: ['Remove from favourites', 'Retirer des favoris'], cookedW: ['cooked', 'cuit'], one: ['Microwave: one portion at a time. The times are for one.', 'Au micro-ondes : une portion à la fois. Les temps sont pour une seule.'],
   oldT: ['Made with leftovers: eat it all now. We only reheat once.', 'Fait avec des restes : mange tout maintenant. On ne réchauffe qu’une fois.'], oldQ: ['Made with leftovers? Then eat it all now: we only reheat once.', 'Fait avec des restes ? Alors mange tout maintenant : on ne réchauffe qu’une fois.'], close: ['Finish', 'Terminer'],
+  r10: ['Ready in 10 minutes', 'Prêt en 10 minutes'], r0: ['No hob needed', 'Sans plaque de cuisson'], all: ['All {n} recipes', 'Les {n} recettes'], inS: ['In season: {n}', 'De saison : {n}'],
   few: ['Not enough recipes with these filters.', 'Pas assez de recettes avec ces filtres.'],
 };
 const x = (k, n) => L(X[k]).replace('{n}', n);
@@ -32,7 +33,15 @@ const ANIMAL = new Set(['egg', 'cheese', 'milk', 'yogurt', 'tuna', 'ham', 'sardi
 const vegan = r => !r.i.some(k => ANIMAL.has(k));
 const favs = () => store.get('fav', []);
 export const pool = f => REC.map((_, i) => i).filter(i => (!f.veg || REC[i].veg) && (!f.quick || REC[i].m <= 10) && REC[i].k <= (f.k ?? 2) && !BREAKFAST.has(i));
-export const card = (r, i, extra = '', sub = '') => `<a class="rcard" href="#/cook/${i}${sub}">${art(r.a)}<span><b>${esc(L(r.n))}</b><span class="meta">${r.m} min, ≈ ${euro(r.c)}</span>${extra}</span></a>`;
+const meta = r => `${r.m} min, ≈ ${euro(r.c)}`;
+// Three sizes of the same thing: a row in a list, a tile in a rail, and the one big picture of a page.
+export const card = (r, i, extra = '', sub = '') => `<a class="rcard" href="#/cook/${i}${sub}">${dish(i)}<span><b>${esc(L(r.n))}</b><span class="meta">${meta(r)}</span>${extra}</span></a>`;
+const tile = i => `<a class="rtile" href="#/cook/${i}">${dish(i)}<b>${esc(L(REC[i].n))}</b><span class="meta">${meta(REC[i])}</span></a>`;
+export const bigCard = (i, note = '', sub = '') => `<a class="big-dish" data-fam="${fam(i)}" href="#/cook/${i}${sub}">${dish(i)}<span class="bt"><b>${esc(L(REC[i].n))}</b><span>${meta(REC[i])}</span>${note ? `<span>${note}</span>` : ''}</span></a>`;
+export function planCard() {
+  const l = (store.get('plan', {}).list || []).filter(i => REC[i]);
+  return `<a class="plan-card" href="#/cook/plan"><span class="plates">${(l.length > 2 ? l : [5, 12, 8, 22, 32]).slice(0, 5).map(i => dish(i, false)).join('')}</span><span><b>${x('planCard')}</b><span>${x('planCardL')}</span></span></a>`;
+}
 
 // ---------- amounts ----------
 const nb = v => { const w = Math.floor(v), h = v - w >= .5; return (w || !h ? w : '') + (h ? '½' : ''); };
@@ -47,7 +56,7 @@ export const addShop = list => { const l = store.get('shop', []); list.forEach((
 const buy = q => ['can', 'pack', ''].includes(q[1]) ? [Math.ceil(q[0]), q[1]] : q;
 function shopCard() {
   const list = store.get('shop', []).map((z, i) => ({ ...z, i })).filter(z => ING[z.k]);
-  return `<section class="shop" id="shop"><div class="h2r"><h2>${t('shopT')}</h2>${list.length ? `<button class="link" id="shopsh">${x('shareB')}</button>` : ''}</div>${list.length ? ['v', 'p', 's', 'd'].map(g => { const l = list.filter(z => ING[z.k][2] === g); return l.length ? `<h3><i class="dot g-${g}"></i> ${t('g' + g)}</h3><ul class="ticks">${l.map(z => `<li><label><input type="checkbox" data-i="${z.i}" ${z.ok ? 'checked' : ''}><span>${esc(L(ING[z.k]))}${z.q ? ` <small>${amount(buy(z.q))}</small>` : ''}</span></label></li>`).join('')}</ul>` : ''; }).join('') + (list.some(z => z.ok) ? `<button class="btn ghost" id="shopclr">${t('shopDone')}</button>` : '') : `<p class="muted">${t('shopL')}</p>`}</section>`;
+  return `<section class="shop" id="shop" ${list.length ? '' : 'hidden'}><div class="h2r"><h2>${t('shopT')}</h2>${list.length ? `<button class="link" id="shopsh">${x('shareB')}</button>` : ''}</div>${list.length ? ['v', 'p', 's', 'd'].map(g => { const l = list.filter(z => ING[z.k][2] === g); return l.length ? `<h3><i class="dot g-${g}"></i> ${t('g' + g)}</h3><ul class="ticks">${l.map(z => `<li><label><input type="checkbox" data-i="${z.i}" ${z.ok ? 'checked' : ''}><span>${esc(L(ING[z.k]))}${z.q ? ` <small>${amount(buy(z.q))}</small>` : ''}</span></label></li>`).join('')}</ul>` : ''; }).join('') + (list.some(z => z.ok) ? `<button class="btn ghost" id="shopclr">${t('shopDone')}</button>` : '') : ''}</section>`;
 }
 function wireShop() {
   const el = $('#shop'); if (!el) return;
@@ -61,17 +70,24 @@ function wireShop() {
 
 // ---------- list ----------
 let q = '';
+// With no filter, the page is a menu: one dish in season, two short rails, then everything by family.
+function browse() {
+  const veg = seasonVeg(), key = r => veg.find(v => r.i[0] === v.k || r.i[1] === v.k), all = REC.map((r, i) => i);
+  const S = all.filter(i => key(REC[i]) && !BREAKFAST.has(i)), top = S[Math.floor(Date.now() / 864e5) % S.length];
+  const rail = (k, l) => `<section class="rl"><h2>${x(k)}</h2><div class="rail">${l.filter(i => i !== top).slice(0, 8).map(tile).join('')}</div></section>`;
+  return (S.length ? bigCard(top, x('inS', L(key(REC[top]).n).toLowerCase())) : '') + rail('r10', all.filter(i => REC[i].m <= 10 && REC[i].k === 2 && !BREAKFAST.has(i))) + planCard() + rail('r0', all.filter(i => REC[i].k < 2 && !BREAKFAST.has(i)))
+    + `<h2 class="allh">${x('all', REC.length)}</h2>${Object.keys(FAMS).map(k => `<section class="fam" data-fam="${k}"><h3>${L(FAMS[k])}</h3><div class="recipes">${all.filter(i => fam(i) === k).map(i => card(REC[i], i)).join('')}</div></section>`).join('')}<p class="muted">${t('priceNote')}</p>`;
+}
 export function cook(view, arg, sub) {
   if (arg === 'plan') return plan(view);
   if (arg && REC[+arg]) return recipe(view, +arg, sub === 'r');
   const sel = new Set(store.get('ing', []).filter(k => ING[k])), f = { veg: false, quick: false, k: 2, mine: false, fav: false, ...store.get('f', {}) };
   const tog = (id, k, txt) => `<label class="chip tg"><input type="checkbox" id="${id}" ${f[k] ? 'checked' : ''}>${txt}</label>`;
-  view.innerHTML = field(t('cookT'), '', art('pasta'), `<div class="search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input type="search" id="cq" placeholder="${x('q')}" aria-label="${t('recipes')}" autocomplete="off" value="${esc(q)}"></div>
-      <h3 id="gearT">${x('gear')}</h3>${seg('gear', [['2', x('g2')], ['1', x('g1')], ['0', x('g0')]], String(f.k), x('gear'))}`) + `<div class="in">
+  view.innerHTML = field(t('cookT'), '', dish(5, false), `<div class="search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input type="search" id="cq" placeholder="${x('q')}" aria-label="${t('recipes')}" autocomplete="off" value="${esc(q)}"></div>
+      <h3 id="gearT">${x('gear')}</h3>${seg('gear', [['2', x('g2')], ['1', x('g1')], ['0', x('g0')]], String(f.k), x('gear'))}`) + `<div class="in cook-list">
     <details class="have" ${sel.size ? 'open' : ''}><summary><b>${x('haveT')}</b><span class="muted" id="hn"></span></summary><p class="muted">${x('haveL')} ${t('pantry')}</p>
     <div class="ings" id="ings">${['v', 'p', 's', 'd'].map(g => `<div class="ing"><span class="glabel"><i class="dot g-${g}"></i>${t('g' + g)}</span><div class="row wrap" role="group" aria-label="${esc(t('g' + g))}">${Object.entries(ING).filter(([, v]) => v[2] === g).map(([k, v]) => `<button class="chip" data-k="${k}" aria-pressed="${sel.has(k)}">${esc(L(v))}</button>`).join('')}</div></div>`).join('')}</div><button class="link" id="clr">${t('reset')}</button></details>
     <div class="row togs">${tog('fm', 'mine', x('mine'))}${tog('fq', 'quick', t('quick'))}${tog('fv', 'veg', t('veg'))}${tog('fg', 'vegan', x('vegan'))}${tog('ff', 'fav', x('fav'))}</div>
-    <a class="plan-card" href="#/cook/plan">${art('bag')}<span><b>${x('planCard')}</b><span>${x('planCardL')}</span></span></a>
     <div id="out" aria-live="polite"></div>
     ${shopCard()}</div>`;
   const draw = () => {
@@ -79,8 +95,9 @@ export function cook(view, arg, sub) {
     const w = norm(q.trim()).split(/\s+/).filter(Boolean), fv = new Set(favs());
     let l = REC.map((r, i) => ({ r, i, have: r.i.filter(k => sel.has(k)).length })).filter(({ r, i }) => (!f.veg || r.veg) && (!f.vegan || vegan(r)) && (!f.quick || r.m <= 10) && r.k <= f.k && (!f.fav || fv.has(i)) && w.every(z => norm(r.n.join(' ') + ' ' + r.i.map(k => ING[k].slice(0, 2).join(' ')).join(' ')).includes(z)));
     if (f.mine) l = l.filter(o => o.have === o.r.i.length);
+    if (!w.length && !sel.size && !f.veg && !f.vegan && !f.quick && !f.mine && !f.fav && f.k === 2) { $('#out').innerHTML = browse(); return; }
     if (sel.size) l.sort((a, b) => (a.r.i.length - a.have) - (b.r.i.length - b.have) || b.have - a.have || a.r.c - b.r.c);
-    $('#out').innerHTML = l.length ? `<h2>${l.length === 1 ? x('n1') : x('nn', l.length)}</h2><div class="recipes">${l.map(({ r, i, have }) => { const miss = r.i.filter(k => !sel.has(k)); return card(r, i, !have ? '' : `<span class="meta ${miss.length ? 'miss' : 'full'}">${miss.length ? `${t('missing')}${col()} ${miss.map(k => esc(L(ING[k]).toLowerCase())).join(', ')}` : `${t('have')} ${have}/${r.i.length}`}</span>`); }).join('')}</div><p class="muted">${t('priceNote')}</p>` : `<p class="empty">${f.fav && !fv.size ? x('noFav') : f.mine ? x('noMine') : x('noQ')}</p>`;
+    $('#out').innerHTML = l.length ? `<h2>${l.length === 1 ? x('n1') : x('nn', l.length)}</h2><div class="recipes">${l.map(({ r, i, have }) => { const miss = r.i.filter(k => !sel.has(k)); return card(r, i, !have ? '' : `<span class="meta ${miss.length ? 'miss' : 'full'}">${miss.length ? `${t('missing')}${col()} ${miss.map(k => esc(L(ING[k]).toLowerCase())).join(', ')}` : `${t('have')} ${have}/${r.i.length}`}</span>`); }).join('')}</div><p class="muted">${t('priceNote')}</p>${planCard()}` : `<p class="empty">${f.fav && !fv.size ? x('noFav') : f.mine ? x('noMine') : x('noQ')}</p>${planCard()}`;
   };
   $('#ings').onclick = e => { const b = e.target.closest('.chip'); if (!b) return; const k = b.dataset.k; sel.has(k) ? sel.delete(k) : sel.add(k); b.setAttribute('aria-pressed', sel.has(k)); draw(); };
   $('#clr').onclick = () => { sel.clear(); $('#ings').querySelectorAll('.chip').forEach(c => c.setAttribute('aria-pressed', 'false')); draw(); };
@@ -96,9 +113,9 @@ function recipe(view, i, reuse) {
   const kind = r.i.some(k => ['rice', 'pasta', 'couscous', 'noodles'].includes(k)) || ['soup', 'mash'].includes(r.a) ? 'starch' : 'left';
   const render = () => {
     const on = favs().includes(i);
-    view.innerHTML = field(esc(L(r.n)), `${r.m} min, ≈ ${euro(r.c)} ${t('perPortion')}`, art(r.a), `<div class="acts"><button class="btn light" id="go">${x('start')}</button><button class="heart" id="fav" aria-pressed="${on}" aria-label="${x(on ? 'unheart' : 'heart')}">${HEART}</button></div>`)
-      .replace('<h1>', `<a class="back" href="#/cook">${t('backCook')}</a><h1>`) + `
-      <div class="in two"><section class="plain"><div class="h2r"><h2>${t('ingr2')}</h2>${seg('ppl', [['1', '1'], ['2', '2'], ['4', '4']], String(p), x('people'))}</div>
+    view.innerHTML = `<section class="field f-dish"><div class="dscene">${dish(i)}</div><div class="dtxt"><a class="back" href="#/cook">${t('backCook')}</a><h1>${esc(L(r.n))}</h1><p class="lead">${meta(r)} ${t('perPortion')}</p>
+      <div class="acts"><button class="btn light" id="go">${x('start')}</button><button class="heart" id="fav" aria-pressed="${on}" aria-label="${x(on ? 'unheart' : 'heart')}">${HEART}</button></div></div></section>
+      <div class="in recipe"><section class="plain parts-box"><div class="h2r"><h2>${t('ingr2')}</h2>${seg('ppl', [['1', '1'], ['2', '2'], ['4', '4']], String(p), x('people'))}</div>
         <ul class="parts">${r.i.map(k => `<li><i class="dot g-${ING[k][2]}"></i>${esc(L(ING[k]))}<b>${amount(r.q[k], p)}${k === 'rice' && COOKED.has(i) ? ' ' + x('cookedW') : ''}</b></li>`).join('')}</ul>${reuse || OLD.has(i) ? `<p class="tip">${x('oldT')}</p>` : p === 1 ? `<p class="tip">${x('double')}</p>` : ''}${p > 1 && micro(r) ? `<p class="tip">${x('one')}</p>` : ''}
         <button class="btn ghost" id="rs">${t(r.i.some(k => sel.has(k)) ? 'shopAdd' : 'shopAll')}</button><p class="muted">${t('pantry')}</p></section>
       <section><h2>${t('steps')}</h2><ol class="steps">${r.s.map(s => `<li>${esc(scale(L(s), p))}</li>`).join('')}</ol><button class="link" id="rw">${t('toWeek')}</button></section></div><div class="in">${shopCard()}</div>`;
@@ -109,6 +126,7 @@ function recipe(view, i, reuse) {
     $('#rs').onclick = () => { const miss = r.i.filter(k => !sel.has(k)); addShop((miss.length ? miss : r.i).map(k => { const b = buyQ(i, k); return [k, [b[0] * p, b[1]]]; })); $('#shop').outerHTML = shopCard(); wireShop(); toast(t('added')); };
     wireShop();
   };
+  document.body.dataset.fam = fam(i);
   render();
 }
 
@@ -128,7 +146,7 @@ function go(i, p, kind, old) {
       <div class="gprog" aria-hidden="true">${r.s.map((_, k) => `<i class="${k < s ? 'past' : k === s ? 'cur' : ''}"></i>`).join('')}</div>
       ${s < N ? `<div class="gbody" tabindex="-1"><h2>${x('step', `${s + 1}/${N}`)}</h2><p class="gtxt">${esc(txt)}</p>${p > 1 && /micro/i.test(txt) ? `<p>${x('one')}</p>` : ''}<div class="acts">${mins.map(m => `<button class="btn timer" data-t="${s}-${m}" data-m="${m}"></button>`).join('')}</div></div>
       <footer class="gfoot"><button class="btn line" id="gp" ${s ? '' : 'disabled'}>${x('prev')}</button><button class="btn light" id="gn">${x(s === N - 1 ? 'done' : 'next')}</button></footer>`
-      : `<div class="gbody end" tabindex="-1">${art(r.a)}<h2>${x('endT')}</h2><p class="gtxt">${x(old ? 'oldT' : 'endQ')}</p><div class="acts col">${old ? '' : `<button class="btn light" id="gy">${x('yes')}</button>`}<button class="btn ${old ? 'light' : 'line'}" id="gz">${x(old ? 'close' : 'no')}</button>${old ? '' : `<p>${x('oldQ')}</p>`}<button class="link" id="gw">${x('logIt')}</button></div></div>`}`;
+      : `<div class="gbody end" tabindex="-1">${dish(i, false)}<h2>${x('endT')}</h2><p class="gtxt">${x(old ? 'oldT' : 'endQ')}</p><div class="acts col">${old ? '' : `<button class="btn light" id="gy">${x('yes')}</button>`}<button class="btn ${old ? 'light' : 'line'}" id="gz">${x(old ? 'close' : 'no')}</button>${old ? '' : `<p>${x('oldQ')}</p>`}<button class="link" id="gw">${x('logIt')}</button></div></div>`}`;
     if (s < N) { $('#gp').onclick = () => { s--; draw(); }; $('#gn').onclick = () => { s++; draw(); }; } else {
       if (!old) $('#gy').onclick = () => { setPot(L(r.n), kind, r.a); d.close(); location.hash = '#/now'; };
       $('#gz').onclick = () => d.close();
@@ -175,11 +193,11 @@ function plan(view) {
     set();
     const need = sum(p.list.flatMap(i => Object.keys(REC[i].q).map(k => { const [a, u] = buyQ(i, k); return [k, [a * p.p, u]]; }))), half = Object.entries(need).filter(([, q]) => q[1] === 'can' && q[0] % 1).map(([k]) => L(ING[k]).toLowerCase());
     const cost = p.list.reduce((a, i) => a + REC[i].c * p.p, 0);
-    view.innerHTML = field(x('planT'), x('planL'), art('bag'), `<div class="opts"><div><h3>${x('dinners')}</h3>${seg('pn', [['3', '3'], ['5', '5'], ['7', '7']], String(p.n), x('dinners'))}</div><div><h3>${x('people')}</h3>${seg('pp', [['1', '1'], ['2', '2'], ['4', '4']], String(p.p), x('people'))}</div></div>`)
+    view.innerHTML = field(x('planT'), x('planL'), `<div class="plates big" aria-hidden="true">${p.list.slice(0, 5).map(i => dish(i, false)).join('')}</div>`, `<div class="opts"><div><h3>${x('dinners')}</h3>${seg('pn', [['3', '3'], ['5', '5'], ['7', '7']], String(p.n), x('dinners'))}</div><div><h3>${x('people')}</h3>${seg('pp', [['1', '1'], ['2', '2'], ['4', '4']], String(p.p), x('people'))}</div></div>`)
         .replace('<h1>', `<a class="back" href="#/cook">${t('backCook')}</a><h1>`) + `<div class="in">
       <div class="h2r sum"><p><span class="num">${euro(cost)}</span> ${x('total', '').trim()}</p><button class="btn ghost" id="again">${x('again')}</button></div><p class="muted">${x('totalL')}</p>
       ${p.list.length < p.n ? `<p class="note">${x('few')}</p>` : ''}
-      <ol class="plan">${p.list.map((i, d) => `<li><a href="#/cook/${i}">${art(REC[i].a)}<span><small>${x('days', d + 1)}</small><b>${esc(L(REC[i].n))}</b><small>${REC[i].m} min</small></span></a><button class="link" data-swap="${d}" aria-label="${x('swap')}${col()} ${esc(L(REC[i].n))}">${x('swap')}</button></li>`).join('')}</ol>
+      <ol class="plan n${p.list.length}">${p.list.map((i, d) => `<li><a href="#/cook/${i}">${dish(i)}<span><small>${x('days', d + 1)}</small><b>${esc(L(REC[i].n))}</b><small>${REC[i].m} min</small></span></a><button class="link" data-swap="${d}" aria-label="${x('swap')}${col()} ${esc(L(REC[i].n))}">${x('swap')}</button></li>`).join('')}</ol>
       <p class="tip">${half.length ? x('half', half.map(esc).join(', ')) : x('half0')}</p>
       <button class="btn" id="all">${x('toShop')}</button>${shopCard()}</div>`;
     view.querySelectorAll('[data-seg]').forEach(g => { g.onclick = e => { const b = e.target.closest('button'); if (!b) return; if (g.dataset.seg === 'pn') { p.n = +b.dataset.v; make(); } else p.p = +b.dataset.v; const s = g.dataset.seg; render(); $(`[data-seg=${s}] [aria-pressed=true]`).focus(); }; });

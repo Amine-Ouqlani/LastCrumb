@@ -2,7 +2,7 @@
 
 *Cook smart. Waste zero. Feed each other.*
 
-A static PWA for students, in **French and English** (it follows the phone's language; FR/EN switch at the top). No server, no account, no tracking, works offline. About 450 KB of files, about 180 KB once compressed, a third of it the list of Crous places.
+A static PWA for students, in **French and English** (it follows the phone's language; FR/EN switch at the top). No server, no account, no tracking, works offline. About 510 KB of files, about 215 KB once compressed, about a fifth of it the list of Crous places.
 
 | Tab | What it does |
 |---|---|
@@ -10,7 +10,7 @@ A static PWA for students, in **French and English** (it follows the phone's lan
 | **Cuisiner / Cook** | 37 recipes, filtered by equipment (hob, microwave, nothing), time, vegetarian, vegan, favourites, or only what you have. Portions for 1, 2 or 4, step-by-step mode with timers, a week plan of 3, 5 or 7 dinners that finishes opened cans, one shopping list with amounts |
 | **Frigo / Fridge** | What needs eating first, with eaten / thrown away. « Tu pars ? » lists what will not wait. Fridge map |
 | **Bons plans / Deals** | €1 meal, 961 Crous places by name or distance, unsold food, food aid, student discounts, produce in season |
-| **Plus / More** | « Ma semaine » (optional journal), « Encore bon ? » (31 foods), « Laver ? », workshops, backup file, sources |
+| **Plus / More** | « Ma semaine » (optional journal), « Encore bon ? » (31 foods), « Laver ? », backup file, sources |
 
 ## Run it
 
@@ -65,12 +65,12 @@ Choices made on purpose:
 
 ## Files
 
-`app.js` (router, Check, More), `today.js` (home, countdown), `cook.js` (recipes, step-by-step, plan, list), `fridge.js` (tracker, map), `deals.js` (offers, Crous, seasons), `week.js` (journal, results, profile), `nutri.js` (calculation only, no page code), `food.js` (foods, dishes, upgrades), `data.js` (hygiene rules, recipes, sources), `ui.js` (helpers and all texts), `art.js` (drawings), `sw.js` (offline), `fonts/` (Bagel Fat One and Figtree, SIL Open Font License), `relais/` (prototype for push reminders, not connected to the app).
+`app.js` (router, Check, More), `today.js` (home, countdown), `cook.js` (recipes, step-by-step, plan, list), `fridge.js` (tracker, map), `deals.js` (offers, Crous, seasons), `week.js` (journal, results, profile), `nutri.js` (calculation only, no page code), `food.js` (foods, dishes, upgrades), `data.js` (hygiene rules, recipes, sources), `ui.js` (helpers and all texts), `art.js` (products, drawn from the side), `dish.js` (the 37 recipes seen from above, drawn in code from their real ingredients: a new recipe needs one line in `T`), `sw.js` (offline), `fonts/` (Bagel Fat One and Figtree, SIL Open Font License), `relais/` (prototype for push reminders, not connected to the app).
 Everything the student enters stays in the browser's `localStorage`, under keys starting with `lc.`.
 
 ## Before publishing
 
 1. Open the « To verify » sources in a browser and check the wording.
-2. Fill in `EV` (dates, places, sign-up links).
+2. Fill in `EV` (dates, places, sign-up links). An event gets its card only once its link `l` is filled; without a link it is just named under « À propos ».
 3. Check every offer in `deals.js` again and update `CHECKED`.
 4. Increase `VERSION` in `sw.js` every time a file changes.

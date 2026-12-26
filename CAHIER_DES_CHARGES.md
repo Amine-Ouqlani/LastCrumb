@@ -211,6 +211,10 @@ L'application ne collecte aucune donnée. Ces mesures viendront donc de question
 - **Principe :** la lumière du frigo la nuit. Un fond aubergine, un frigo ouvert et éclairé, et une couleur franche par rubrique.
 - **Image forte :** le frigo de l'accueil, avec les vrais restes de l'étudiant sur les étagères.
 - **Couleurs :** aubergine `#2B1238`, blanc froid `#EDF4F3`, beurre `#FFCB3D`, tomate `#D23411`, glace `#BDE4F1`, rose radis `#FFB0C4`, vert `#17693F`.
+- **Images des plats :** chaque recette a sa propre illustration vue du dessus, dessinée par le code à partir de ses vrais ingrédients (`dish.js`). Pas de photo : rien à télécharger, pas de question de droits, tout marche hors ligne. Les produits du frigo restent dessinés de face (`art.js`).
+- **Une couleur par famille de plats :** la nappe sous l'assiette et la page de la recette. Pâtes en tomate, riz en vert, légumes secs en violet, œufs en bleu, pain en rose, patates et soupes en orange, petit-déjeuner en jaune.
+- **Mise en page :** les listes n'ont pas de cadre, seulement un filet. Les cadres sont réservés aux formulaires, aux alertes et aux grandes images. Trois arrondis (28, 16 et pilule). Les offres ont la forme d'un ticket de repas, le prix sur le talon.
+- **Mouvement :** la lumière du frigo s'allume, l'assiette touchée s'ouvre en page. Rien d'autre ne bouge seul, et tout s'arrête si le téléphone demande moins d'animations.
 - **Typographie :** Bagel Fat One pour les titres, Figtree pour le texte (licences libres, fichiers dans l'application).
 - **Navigation :** 5 onglets (Ce soir, Cuisiner, Frigo, Bons plans, Plus). « Ma semaine » est dans Plus, facultative et sans rappel.
 - **Ton :** phrases courtes, tutoiement en français, jamais culpabilisant.
@@ -232,7 +236,7 @@ HTML, CSS et JavaScript, sans framework ni dépendance extérieure.
 | `nutri.js` | calculs seuls, testables sans navigateur |
 | `food.js` | aliments, plats, améliorations |
 | `data.js` | règles d'hygiène, recettes, événements, sources |
-| `ui.js`, `art.js` | textes et outils communs, dessins |
+| `ui.js`, `art.js`, `dish.js` | textes et outils communs, dessins des produits, illustrations des 37 plats |
 | `sw.js`, `manifest.webmanifest` | hors ligne et installation sur le téléphone |
 
 **Données enregistrées :** langue, ingrédients choisis, liste de courses, suivi du frigo, repas, plats composés, profil, favoris, dîners prévus et resto U choisi. Tout est dans le `localStorage` du navigateur. Vider les données du navigateur efface tout, et rien n'est synchronisé entre deux appareils.
@@ -249,6 +253,12 @@ HTML, CSS et JavaScript, sans framework ni dépendance extérieure.
 À organiser : salle, matériel, budget, partenaires, assurance, règles d'hygiène de l'atelier, gestion des allergènes. *Rien n'est engagé à ce jour.*
 
 ## 12. Vérifications
+
+**Faites sur la refonte visuelle, version 5 (ordinateur seulement, 26 décembre 2026)**
+
+- 80 pages contrôlées (360, 820 et 1280 px, français et anglais) : aucun débordement, aucun texte superposé, aucune image manquante, aucune erreur.
+- Les 15 scénarios de la version 4 repassent, animations actives ; contraste en clair et en sombre ; mise à jour depuis la version 4.2 en ligne sans perte de données ; hors ligne.
+- Pas encore vu sur un vrai téléphone.
 
 **Faites sur la version 4 (ordinateur seulement)**
 
@@ -286,7 +296,8 @@ HTML, CSS et JavaScript, sans framework ni dépendance extérieure.
 
 | Livrable | État |
 |---|---|
-| Application web, version 4 | ✅ dans le dépôt local, pas encore publiée |
+| Application web, version 4 | ✅ en ligne sur GitHub Pages |
+| Refonte visuelle, version 5 | ✅ en ligne sur GitHub Pages |
 | README technique | ✅ |
 | Cahier des charges | ✅ ce document |
 | Carte de recettes à QR code | ⬜ |

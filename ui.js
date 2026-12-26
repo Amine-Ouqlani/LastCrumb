@@ -1,6 +1,7 @@
 // The LastCrumb – shared helpers and interface text ([en, fr]).
 import { S, R } from './data.js';
 export { art, plateSvg, PLATE } from './art.js';
+export { dish, fam, FAMS } from './dish.js';
 export const $ = (s, r = document) => r.querySelector(s);
 export const store = {
   get: (k, d) => { try { return JSON.parse(localStorage.getItem('lc.' + k)) ?? d; } catch { return d; } },
