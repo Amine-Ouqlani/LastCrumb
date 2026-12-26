@@ -3,6 +3,8 @@
 // o: 1 official body, 0 consumer group, 2 scientific paper.
 // v: 'read' = page read directly (Dec 2026); 'cited' = known through other sites quoting it, check before publishing.
 
+import { MORE } from './recipes.js';
+
 const MB = 'https://www.mangerbouger.fr/l-essentiel/les-recommandations-sur-l-alimentation-l-activite-physique-et-la-sedentarite';
 export const S = {
   guide: { n: 'Santé.fr – Petit guide de la conservation des aliments et règles d’hygiène', u: 'https://www.sante.fr/petit-guide-de-la-conservation-des-aliments-et-regles-dhygiene', o: 1, v: 'read' },
@@ -127,13 +129,20 @@ export const ING = {
   couscous: ['Couscous', 'Semoule', 's'], noodles: ['Instant noodles', 'Nouilles instantanées', 's'], tortilla: ['Tortilla wraps', 'Galettes de blé', 's'],
   houmous: ['Hummus', 'Houmous', 'p'], tofu: ['Tofu', 'Tofu', 'p'], peanut: ['Peanut butter', 'Beurre de cacahuète', 'p'],
   corn: ['Canned corn', 'Maïs en boîte', 'v'], mixveg: ['Frozen vegetables', 'Légumes surgelés', 'v'], leek: ['Leek', 'Poireau', 'v'], cabbage: ['Cabbage', 'Chou', 'v'],
+  // since version 7
+  garlic: ['Garlic', 'Ail', 'v'], ftomato: ['Tomatoes', 'Tomates', 'v'], pepper: ['Pepper', 'Poivron', 'v'], mushroom: ['Mushrooms', 'Champignons', 'v'], broccoli: ['Frozen broccoli', 'Brocoli surgelé', 'v'], peas: ['Frozen peas', 'Petits pois surgelés', 'v'], greenb: ['Frozen green beans', 'Haricots verts surgelés', 'v'], cucumber: ['Cucumber', 'Concombre', 'v'], salad: ['Salad leaves', 'Salade', 'v'], aubergine: ['Aubergine', 'Aubergine', 'v'], pumpkin: ['Squash', 'Courge', 'v'], cauli: ['Cauliflower', 'Chou-fleur', 'v'], beet: ['Cooked beetroot', 'Betterave cuite', 'v'], avocado: ['Avocado', 'Avocat', 'v'], apple: ['Apple', 'Pomme', 'v'], banana: ['Banana', 'Banane', 'v'],
+  chicken: ['Chicken breast', 'Filet de poulet', 'p'], mince: ['Minced beef', 'Bœuf haché', 'p'], sausage: ['Frankfurters', 'Saucisses knack', 'p'], lardons: ['Lardons', 'Lardons', 'p'], fish: ['Frozen white fish', 'Poisson blanc surgelé', 'p'], salmon: ['Salmon', 'Saumon', 'p'], shrimp: ['Cooked prawns', 'Crevettes cuites', 'p'], mackerel: ['Canned mackerel', 'Maquereau en boîte', 'p'], wbeans: ['White beans', 'Haricots blancs', 'p'],
+  sweetpot: ['Sweet potato', 'Patate douce', 's'], gnocchi: ['Gnocchi', 'Gnocchis', 's'], bulgur: ['Bulgur', 'Boulgour', 's'], polenta: ['Polenta', 'Polenta', 's'], ricenood: ['Rice noodles', 'Nouilles de riz', 's'], pita: ['Pita bread', 'Pain pita', 's'], flour: ['Flour', 'Farine', 's'],
+  cream: ['Light cream', 'Crème légère', 'd'], feta: ['Feta', 'Feta', 'd'], mozza: ['Mozzarella', 'Mozzarella', 'd'], goat: ['Goat’s cheese', 'Chèvre', 'd'], butter: ['Butter', 'Beurre', 'd'],
+  coco: ['Coconut milk', 'Lait de coco', 'x'], pesto: ['Pesto', 'Pesto', 'x'], olive: ['Olives', 'Olives', 'x'], nuts: ['Unsalted nuts', 'Noix non salées', 'x'], raisin: ['Raisins', 'Raisins secs', 'x'], honey: ['Honey', 'Miel', 'x'], sugar: ['Sugar', 'Sucre', 'x'], choc: ['Dark chocolate', 'Chocolat noir', 'x'], cocoa: ['Unsweetened cocoa', 'Cacao non sucré', 'x'],
 };
+export const GROUPS = ['v', 'p', 's', 'd', 'x'];   // vegetables and fruit, protein, starch, dairy, cupboard
 
 // Amounts for one person: [number, unit]. Units: g, ml, '' (pieces), or a word from UNIT.
 export const UNIT = { can: ['can', 'boîte', 'cans', 'boîtes'], slice: ['slice', 'tranche', 'slices', 'tranches'], spoon: ['spoon', 'cuillère', 'spoons', 'cuillères'], pack: ['pack', 'paquet', 'packs', 'paquets'], portion: ['frozen portion', 'galet', 'frozen portions', 'galets'] };
 
 // Recipes: n name, i ingredients, m minutes, c estimated € per portion (Dec 2026), veg vegetarian, s steps.
-// k: 0 no cooking, 1 microwave or kettle, 2 one hob. q: amounts for one person.
+// k: 0 no cooking, 1 microwave or kettle, 2 one hob. q: amounts for one person. Recipes 37 and up: recipes.js.
 export const REC = [
   { a: 'rice', n: ['Egg fried rice', 'Riz sauté aux œufs'], i: ['rice', 'egg', 'carrot', 'onion'], m: 12, c: 0.9, k: 2, q: { rice:[200,'g'],egg:[2,''],carrot:[1,''],onion:[.5,''] }, veg: 1, s: [['Use rice cooked less than 48 h ago, kept in the fridge.', 'Prends du riz cuit il y a moins de 48 h, gardé au frigo.'], ['Fry diced onion and grated carrot in 1 tbsp oil, 3 min.', 'Fais revenir oignon en dés et carotte râpée dans 1 c. à s. d’huile, 3 min.'], ['Add the rice; stir-fry until steaming hot all through.', 'Ajoute le riz ; saute jusqu’à ce qu’il soit brûlant à cœur.'], ['Push aside, scramble 2 eggs, mix. Soy sauce if you have it.', 'Pousse sur le côté, brouille 2 œufs, mélange. Sauce soja si tu en as.']] },
   { a: 'bolo', n: ['Lentil bolognese pasta', 'Pâtes bolognaise aux lentilles'], i: ['pasta', 'lentils', 'tomato', 'onion'], m: 15, c: 1.1, k: 2, q: { pasta:[100,'g'],lentils:[.5,'can'],tomato:[.5,'can'],onion:[.5,''] }, veg: 1, s: [['Boil 100 g pasta.', 'Fais cuire 100 g de pâtes.'], ['Fry the onion, add ½ can tomatoes and ½ can cooked lentils (or 50 g red lentils + water).', 'Fais revenir l’oignon, ajoute ½ boîte de tomates et ½ boîte de lentilles (ou 50 g de lentilles corail + eau).'], ['Simmer 10 min with salt, pepper, herbs.', 'Laisse mijoter 10 min avec sel, poivre, herbes.'], ['Mix with the pasta.', 'Mélange avec les pâtes.']] },
@@ -173,8 +182,12 @@ export const REC = [
   { a: 'couscous', n: ['Tuna and corn couscous', 'Semoule thon maïs'], i: ['couscous', 'tuna', 'corn'], m: 8, c: 1.4, k: 1, q: { couscous:[80,'g'],tuna:[.5,'can'],corn:[.5,'can'] }, s: [['Cover 80 g couscous with 100 ml boiling water. Put a plate on top, 5 min.', 'Couvre 80 g de semoule avec 100 ml d’eau bouillante. Pose une assiette dessus, 5 min.'], ['Fluff with a fork, add the drained tuna and corn.', 'Égraine à la fourchette, ajoute le thon et le maïs égouttés.'], ['Dress with oil, lemon and pepper.', 'Assaisonne avec huile, citron et poivre.']] },
   { a: 'stew', n: ['Tofu and vegetable rice', 'Riz au tofu et légumes'], i: ['tofu', 'mixveg', 'rice'], m: 15, c: 1.6, k: 2, q: { tofu:[100,'g'],mixveg:[150,'g'],rice:[70,'g'] }, veg: 1, s: [['Boil the rice for the time on the pack.', 'Fais bouillir le riz, le temps indiqué sur le paquet.'], ['Dice the tofu, brown it 5 min in 1 tbsp oil.', 'Coupe le tofu en dés, fais-le dorer 5 min dans 1 c. à s. d’huile.'], ['Add the frozen vegetables, 6 min over high heat. Soy sauce or curry at the end.', 'Ajoute les légumes surgelés, 6 min à feu vif. Sauce soja ou curry à la fin.']] },
   { a: 'cereal', n: ['Microwave porridge', 'Porridge au micro-ondes'], i: ['oats', 'milk', 'fruit'], m: 4, c: 0.7, k: 1, q: { oats:[50,'g'],milk:[200,'ml'],fruit:[1,''] }, veg: 1, s: [['In a big bowl: 50 g oats and 200 ml milk.', 'Dans un grand bol : 50 g de flocons et 200 ml de lait.'], ['Microwave 2 min, stir. If needed, 1 min more.', 'Micro-ondes 2 min, remue. Si besoin, encore 1 min.'], ['Top with the sliced fruit, and cinnamon if you have some.', 'Ajoute le fruit coupé, et de la cannelle si tu en as.']] },
+  ...MORE,
 ];
-
+// Flags of the first 37 (the new ones carry theirs): c starts from cooked rice, s sweet, b keeps well in a box, z freezes well.
+const FLAG = { cooked: [0, 10, 12, 31], sweet: [17, 19, 36], box: [1, 3, 6, 13, 16, 20, 22, 27, 28, 29, 34, 35], ice: [1, 3, 6, 16, 28, 29] };
+for (const k in FLAG) FLAG[k].forEach(i => { REC[i][k] = 1; });
+Object.entries({ 2: 'tn', 4: 'es', 6: 'in', 12: 'lb', 26: 'mx', 28: 'in' }).forEach(([i, c]) => { REC[i].land = c; });   // the country that inspired it
 // Community – sample entries: edit before publishing.
 export const EV = [
   { t: ['€1.50 Student Kitchen workshop', 'Atelier « Cuisine étudiante à 1,50 € »'], w: ['Date to be announced', 'Date à venir'], p: ['1 hour · knife basics, fridge, a meal to take home', '1 heure · bases du couteau, frigo, un repas à emporter'], l: '' },

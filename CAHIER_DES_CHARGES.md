@@ -5,8 +5,8 @@
 | | |
 |---|---|
 | Projet | Projet d'engagement citoyen, par des étudiants, pour des étudiants |
-| Version de l'application | 4 |
-| Date du document | 26 décembre 2026 |
+| Version de l'application | 7 |
+| Date du document | 27 décembre 2026 |
 | Porteur | Ahmed Amine Ouqlani ; reste de l'équipe : *à compléter* |
 | Encadrant, échéances, date de rendu | *à compléter* |
 
@@ -83,20 +83,27 @@ L'application ne collecte aucune donnée. Ces mesures viendront donc de question
 
 | N° | Exigence | Critère d'acceptation | État |
 |---|---|---|---|
-| F6 | Proposer des recettes avec ce qu'on a | « Seulement ce que j'ai », parmi 31 ingrédients ; tri selon les ingrédients déjà là | ✅ |
-| F7 | Rester rapide et peu cher | 37 recettes, 15 min maximum, 0,70 à 1,60 € par portion (prix estimés) | ✅ |
-| F8 | Filtrer | Matériel (plaque, micro-ondes, rien), 10 minutes maximum (17 recettes), végétarien (30), végan, favoris | ✅ |
+| F6 | Proposer des recettes avec ce qu'on a | « Seulement ce que j'ai », parmi 77 ingrédients ; tri selon les ingrédients déjà là | ✅ |
+| F7 | Rester rapide et peu cher | 176 recettes, dont 140 en 20 min ou moins (35 min maximum) ; 0,40 à 2,60 € par portion, 2 € ou moins pour 169 d'entre elles (prix estimés) | ✅ |
+| F8 | Filtrer | Matériel (plaque, micro-ondes, rien), 10 minutes maximum (48 recettes), végétarien (108), végan, sans porc, favoris ; 8 collections (fin de mois, veille d'examen, protéines, fibres, à emporter…) | ✅ |
 | F9 | Détailler chaque recette | Une page avec ingrédients et étapes numérotées | ✅ |
 | F10 | Préparer les courses | Une liste à cocher avec les quantités, rangée par rayon, à partager | ✅ |
 | F29 | Cuisiner pas à pas | Une étape par écran, minuteurs, écran allumé si le téléphone le permet | ✅ |
-| F30 | Adapter les portions | 1, 2 ou 4 : les quantités changent aussi dans les étapes | ✅ |
+| F30 | Adapter les portions | De 1 à 4 : les quantités changent aussi dans les étapes | ✅ |
 | F31 | Prévoir la semaine | 3, 5 ou 7 dîners qui partagent les ingrédients pour finir les boîtes ouvertes | ✅ |
+
+| F38 | Donner les informations nutritionnelles | Énergie, protéines, glucides, lipides, fibres et allergènes de chaque recette, ingrédient par ingrédient ; table de 141 aliments et 79 plats avec recherche ; calories masquables partout | ✅ |
+| F39 | Préparer ses repas de la semaine (meal prep) | 5 midis, ou midis et soirs ; équilibre, prix ou protéines ; coût, nutrition, sessions de cuisine et liste de courses | ✅ |
+| F40 | Ne jamais dépasser les durées de conservation dans ce plan | 48 heures (féculents, soupes, purées) ou 3 jours ; au-delà, congélateur ★★★★ seulement | ✅ testé sur des milliers de semaines tirées au sort, et avec une 2ᵉ session cuisinée jusqu'à 2 jours trop tôt ou trop tard |
+| F41 | Suivre les boîtes | Un compte à rebours par session, puis chaque boîte dans le suivi ; « ce soir, sors du congélateur » la veille | ✅ |
+| F42 | Finir ce qui est ouvert | Sur une recette, d'autres recettes qui utilisent la même boîte ou brique entamée | ✅ |
+| F43 | Donner envie de varier | Passeport de cuisine : 30 pays, tamponnés quand un plat est cuisiné jusqu'au bout | ✅ |
 
 ### 5.3 Ma semaine
 
 | N° | Exigence | Critère d'acceptation | État |
 |---|---|---|---|
-| F11 | Noter tous les plats de la semaine | 4 moments par jour ; 79 plats et les 37 recettes ; portion petite, normale ou grande | ✅ |
+| F11 | Noter tous les plats de la semaine | 4 moments par jour ; 79 plats et les 176 recettes ; portion petite, normale ou grande | ✅ |
 | F12 | Noter un plat absent de la liste | « Composer un plat » à partir de ses ingrédients | ✅ |
 | F13 | Voir l'équilibre d'un coup d'œil | Une assiette par jour, remplie par groupe d'aliments ; semaines passées consultables | ✅ |
 | F14 | Dire si les repères sont atteints | Repères du § 6.2, avec un état clair et la source | ✅ |
@@ -136,7 +143,8 @@ L'application ne collecte aucune donnée. Ces mesures viendront donc de question
 
 ### 6.1 Données de départ
 
-- Un plat est une liste d'aliments en grammes. Énergie et protéines viennent de la **table Ciqual 2025 de l'ANSES** (115 aliments).
+- Un plat est une liste d'aliments en grammes. Énergie, protéines, glucides, lipides et fibres viennent de la **table Ciqual 2025 de l'ANSES** (141 aliments, valeurs relues une par une).
+- Le poids d'une pièce, d'une boîte ou d'une cuillère, et celui d'un aliment sec une fois cuit, sont des estimations de l'équipe. Le sel n'est pas affiché : il dépend de la main et du cube de bouillon.
 - **Les grammes par portion et la composition des plats sont des estimations de l'équipe**, pas des chiffres officiels. Petite portion : × 0,7. Grande portion : × 1,4. Un verre : 200 ml.
 
 ### 6.2 Repères (Manger Bouger, Santé publique France, pour les adultes)
@@ -177,14 +185,14 @@ L'application ne collecte aucune donnée. Ces mesures viendront donc de question
 | N1 | Gratuité | Site statique, hébergeable gratuitement | ✅ |
 | N2 | Vie privée | Aucun compte, aucun cookie de suivi ; tout reste dans le navigateur | ✅ |
 | N3 | Hors ligne | L'application s'ouvre sans réseau après une première visite | ✅ |
-| N4 | Légèreté | Objectif de départ : moins de 50 Ko | 🟡 environ 450 Ko, 180 Ko compressés |
+| N4 | Légèreté | Objectif de départ : moins de 50 Ko | 🟡 environ 680 Ko, 270 Ko compressés |
 | N5 | Téléphone d'abord | Aucun débordement à 360 px de large ; affichage ordinateur soigné | ✅ |
 | N6 | Bilingue | Tous les textes en français et en anglais | ✅ |
 | N7 | Lisibilité | Aucun texte sous 13 px, modes clair et sombre | ✅ |
 | N8 | Accessibilité | Audit complet (contrastes, clavier, lecteur d'écran) | 🟡 contrastes mesurés ; clavier et lecteur d'écran à faire |
 | N9 | Vrais téléphones | Essai sur Android et iPhone | ⬜ |
 
-**Écart sur N4 :** la liste des lieux Crous (156 Ko), les deux polices (43 Ko), le journal et les dessins ont fait grossir l'application. L'équipe doit choisir entre relever l'objectif et réduire le contenu.
+**Écart sur N4 :** la liste des lieux Crous (156 Ko), les deux polices (43 Ko), le journal, les 176 recettes et les dessins ont fait grossir l'application. L'équipe doit choisir entre relever l'objectif et réduire le contenu.
 
 ## 8. Contenus et sources
 
@@ -230,6 +238,10 @@ HTML, CSS et JavaScript, sans framework ni dépendance extérieure.
 | `app.js` | navigation, Encore bon ?, Plus |
 | `today.js` | accueil, compte à rebours |
 | `cook.js` | recettes, pas à pas, semaine de dîners, courses |
+| `recipes.js` | recettes 37 à 175, une ligne chacune, et prix à l'unité |
+| `portion.js`, `nutrition.js` | grammes, nutrition, allergènes ; affichage |
+| `boxes.js`, `prep.js` | meal prep : calcul avec les durées limites ; page |
+| `world.js` | passeport de cuisine |
 | `fridge.js` | suivi des restes, plan du frigo, départ |
 | `deals.js`, `ru.json` | bons plans, lieux Crous, saisons |
 | `relais/` | prototype des notifications, pas encore relié |
@@ -237,10 +249,10 @@ HTML, CSS et JavaScript, sans framework ni dépendance extérieure.
 | `nutri.js` | calculs seuls, testables sans navigateur |
 | `food.js` | aliments, plats, améliorations |
 | `data.js` | règles d'hygiène, recettes, événements, sources |
-| `ui.js`, `art.js`, `dish.js` | textes et outils communs, dessins des produits, illustrations des 37 plats |
+| `ui.js`, `art.js`, `dish.js` | textes et outils communs, dessins des produits, illustrations des 176 plats, dans l'assiette et en boîte |
 | `sw.js`, `manifest.webmanifest` | hors ligne et installation sur le téléphone |
 
-**Données enregistrées :** langue, ingrédients choisis, liste de courses, suivi du frigo, repas, plats composés, profil, favoris, dîners prévus et resto U choisi. Tout est dans le `localStorage` du navigateur. Vider les données du navigateur efface tout, et rien n'est synchronisé entre deux appareils.
+**Données enregistrées :** langue, ingrédients choisis, liste de courses, suivi du frigo, repas, plats composés, profil, favoris, dîners prévus, semaine en boîtes, boîtes au congélateur, plats déjà cuisinés et resto U choisi. Tout est dans le `localStorage` du navigateur. Vider les données du navigateur efface tout, et rien n'est synchronisé entre deux appareils.
 
 ## 11. Actions sur le campus
 
@@ -254,6 +266,15 @@ HTML, CSS et JavaScript, sans framework ni dépendance extérieure.
 À organiser : salle, matériel, budget, partenaires, assurance, règles d'hygiène de l'atelier, gestion des allergènes. *Rien n'est engagé à ce jour.*
 
 ## 12. Vérifications
+
+**Faites sur la version 7 (ordinateur seulement, 27 décembre 2026)**
+
+- Les 176 recettes contrôlées automatiquement : valeurs identiques à la table Ciqual, cohérence de l'énergie, prix, cuisson de la viande et des œufs, mêmes nombres en français et en anglais, dessin présent.
+- 5 040 semaines de meal prep tirées au sort (végétarien, végan, sans porc, sans plaque, avec et sans congélateur) : aucune boîte mangée après sa limite.
+- 13 scénarios nouveaux (session, 2ᵉ session décalée, rangement, congélateur, boîte du jour, retard de plus de 2 heures, recette du plan, collections, aliments) et les 15 anciens.
+- Pages à 320, 360, 820 et 1280 px, français et anglais ; mise à jour depuis la version 6 sans perte de données ; hors ligne.
+- Page des recettes avec un processeur ralenti 4 fois : environ 0,1 s, contre près d'1 s avant.
+- Les recettes n'ont pas été cuisinées par l'équipe, et rien n'a encore été vu sur un vrai téléphone.
 
 **Faites sur les finitions, version 6 (ordinateur seulement, 26 décembre 2026)**
 
@@ -296,6 +317,7 @@ HTML, CSS et JavaScript, sans framework ni dépendance extérieure.
 |---|---|---|
 | Règle d'hygiène fausse ou périmée | Intoxication | Sources officielles, relecture avant publication, « dans le doute, on jette » |
 | Bilan pris pour un avis médical | Inquiétude, restriction alimentaire | Règles du § 6.4, avertissement, renvoi vers le service de santé étudiante |
+| Recette nouvelle ratée ou prix faux | Perte de confiance | Recettes à cuisiner par l'équipe, prix annoncés comme estimés |
 | Portions mal estimées | Bilan inexact | Fourchettes, estimations annoncées dans l'application |
 | Journal trop long à remplir | Abandon | Plats récents, copie de la veille, profil facultatif |
 | Offre périmée ou resto U fermé | Déplacement inutile, perte de confiance | Date de vérification affichée, date de fin, relecture à chaque rentrée |
@@ -306,7 +328,8 @@ HTML, CSS et JavaScript, sans framework ni dépendance extérieure.
 | Livrable | État |
 |---|---|
 | Application web, version 4 | ✅ en ligne sur GitHub Pages |
-| Refonte visuelle, version 5 | ✅ en ligne sur GitHub Pages |
+| Refonte visuelle, versions 5 et 6 | ✅ en ligne sur GitHub Pages |
+| Recettes, nutrition et meal prep, version 7 | ✅ en ligne sur GitHub Pages |
 | README technique | ✅ |
 | Cahier des charges | ✅ ce document |
 | Carte de recettes à QR code | ⬜ |
@@ -315,9 +338,10 @@ HTML, CSS et JavaScript, sans framework ni dépendance extérieure.
 
 ## 15. Reste à faire, par ordre de priorité
 
-1. Relire les 8 sources du § 8 et régler le point faible ; vérifier les deux remises de supermarché.
-2. Essayer l'application sur de vrais téléphones, puis avec quelques étudiants.
-3. Publier l'application : le QR code a besoin de son adresse définitive.
-4. Créer la carte de recettes et le déroulé de l'atelier.
-5. Fixer les dates et les lieux, puis les ajouter dans l'application.
-6. Compléter ce document : équipe, encadrant, échéances, cibles et budget.
+1. Cuisiner quelques recettes nouvelles et comparer les prix à de vrais tickets de caisse.
+2. Relire les 8 sources du § 8 et régler le point faible ; vérifier les deux remises de supermarché.
+3. Essayer l'application sur de vrais téléphones, puis avec quelques étudiants.
+4. Publier l'application : le QR code a besoin de son adresse définitive.
+5. Créer la carte de recettes et le déroulé de l'atelier.
+6. Fixer les dates et les lieux, puis les ajouter dans l'application.
+7. Compléter ce document : équipe, encadrant, échéances, cibles et budget.

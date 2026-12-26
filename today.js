@@ -1,8 +1,11 @@
 // The LastCrumb – home: the open fridge, what to finish first, and the pot that is cooling down.
-import { $, store, L, esc, t, toast, art, sheet, head, hhmm, calendar, euro } from './ui.js';
-import { TYPES, tracked, left, track, out } from './fridge.js';
-import { ymd } from './nutri.js';
-import { pool, bigCard, planCard } from './cook.js';
+import { $, store, L, esc, t, col, toast, art, sheet, head, hhmm, calendar, euro } from './ui.js';
+import { REC } from './data.js';
+import { boxDish } from './dish.js';
+import { TYPES, tracked, left, track, out, frozen, thaw } from './fridge.js';
+import { ymd, addDays } from './nutri.js';
+import { pool, bigCard } from './cook.js';
+import { prepCard, coldBox } from './prep.js';
 import { myRu, seasonNow } from './deals.js';
 
 const MIN = 6e4;
@@ -19,6 +22,8 @@ const X = {
   inF: ['In the fridge', 'C’est au frigo'], inF2: ['It was in the fridge', 'Il était au frigo'], noL: ['No leftovers', 'Pas de reste'], ring: ['Add to my calendar', 'Me le rappeler'], min: ['min left', 'min restantes'], minL: ['min to the limit', 'min avant la limite'], calE: ['Eat: {n}', 'À manger : {n}'], binned: ['I threw it away', 'Je l’ai jeté'],
   added: ['Got it. Eat it by {n}.', 'Noté. À manger {n} au plus tard.'], ate: ['Well done, nothing wasted', 'Bravo, rien de perdu'],
   idea: ['Tonight’s idea', 'L’idée du soir'], other: ['Another one', 'Une autre'], finish: ['To finish it', 'Pour le finir'],
+  inFr: ['fridge', 'au frigo'], inFz: ['freezer', 'au congélateur'], putB: ['The boxes are put away', 'Les boîtes sont rangées'], bxAdd: ['Got it. Your boxes are in « My fridge ».', 'Noté. Tes boîtes sont dans « Mon frigo ».'],
+  bxNoon: ['Your box for lunch', 'Ta boîte de ce midi'], bxEve: ['Your box for tonight', 'Ta boîte de ce soir'], bxL: ['Reheat it once, until steaming hot.', 'Réchauffe-la une seule fois, jusqu’à ce que ce soit brûlant.'], bxC: ['Eat it cold, straight from the fridge.', 'Elle se mange froide, en sortant du frigo.'], bxOut: ['Tonight, take out of the freezer: {n}', 'Ce soir, sors du congélateur : {n}'], bxOutL: ['It thaws in the fridge overnight, for tomorrow.', 'Elle décongèle au frigo cette nuit, pour demain.'], bxDone: ['It’s in the fridge', 'Elle est au frigo'],
   still: ['Still good?', 'Encore bon ?'], stillPh: ['Rice, eggs, ham…', 'Riz, œufs, jambon…'], ruT: ['A full meal for €1', 'Un repas complet à 1 €'], ruL: ['For every student, in Crous restaurants. Find yours.', 'Pour tous les étudiants, dans les restos U. Trouve le tien.'],
   ruO: ['Check that it is open.', 'Vérifie qu’il est ouvert.'],
   season: ['In season now', 'De saison en ce moment'],
@@ -48,7 +53,7 @@ function potCard(p) {
   const end = p.at + 90 * MIN, late = Date.now() > p.at + 120 * MIN;
   if (late) return `<div class="potc late"><h2>${x('potLate', esc(p.t))}</h2><p>${x('potLateL')}</p><div class="acts"><button class="btn" data-pot="bin">${x('binned')}</button><button class="btn ghost" data-pot="in">${x('inF2')}</button></div></div>`;
   return `<div class="potc"><div class="potr"><h2>${x('potT', hhmm(end))}</h2><p class="num" id="left"></p></div><div class="potb"><i id="bar"></i></div>
-    <p><b>${esc(p.t)}.</b> ${x('potL')}</p><div class="acts"><button class="btn" data-pot="in">${x('inF')}</button><button class="btn ghost" data-pot="no">${x('noL')}</button><button class="link" data-pot="cal">${x('ring')}</button></div></div>`;
+    ${p.boxes ? `<p>${x('potL')}</p><ul class="boxl">${p.boxes.map(b => `<li>${boxDish(b.i)}<span><b>${esc(b.t)}</b> ${x(b.fz ? 'inFz' : 'inFr')}</span></li>`).join('')}</ul>` : `<p><b>${esc(p.t)}.</b> ${x('potL')}</p>`}<div class="acts"><button class="btn" data-pot="in">${x(p.boxes ? 'putB' : 'inF')}</button>${p.boxes ? '' : `<button class="btn ghost" data-pot="no">${x('noL')}</button>`}<button class="link" data-pot="cal">${x('ring')}</button></div></div>`;
 }
 
 // The lit fridge: up to six leftovers on two shelves, soonest first.
@@ -62,6 +67,20 @@ function openFridge(rows) {
     <div class="drawer">${rows.length > 6 ? `<a href="#/fridge">${x('more', rows.length - 6)}</a>` : `<a href="#/fridge">${x('openIt')}</a>`}</div></div>`;
 }
 
+// The box planned for today, and the one to take out of the freezer for tomorrow.
+function boxToday(rows) {
+  const d = ymd(new Date()), h = new Date().getHours(), mine = rows.filter(r => r.box && r.on === d && r.by >= d && REC[r.rec]).sort((a, b) => a.eve - b.eve), b = mine.find(r => h < 16 || r.eve) || mine[0], o = frozen().filter(r => r.on <= addDays(d, 1));
+  const card = (r, ti, tx, act) => `<div class="boxday">${REC[r.rec] ? boxDish(r.rec) : ''}<div><h2>${ti}</h2><p>${tx}</p>${act}</div></div>`;
+  return (b ? card(b, `${x(b.eve ? 'bxEve' : 'bxNoon')}${col()} ${esc(b.t)}`, x(coldBox(b.rec) ? 'bxC' : 'bxL'), `<button class="btn" data-out="e" data-n="${b.i}">${t('ate')}</button>`) : '') + o.slice(0, 2).map(r => card(r, x('bxOut', esc(r.t)), x('bxOutL'), `<button class="btn" data-thaw="${r.i}">${x('bxDone')}</button>`)).join('');
+}
+// To finish something: the first recipes were chosen by hand; for a raw product, every recipe that uses it, a different one each day.
+const day = () => Math.floor(Date.now() / 864e5);
+const RAW = { bread: 'bread', potato: 'potato', carrot: 'carrot', egg: 'egg', ham: 'ham', milk: 'milk', cheese: 'cheese', yogurt: 'yogurt', chicken: 'chicken', fish: 'fish', tomato: 'ftomato', salad: 'salad', shrimp: 'shrimp' };
+const toFinish = (r, list) => {
+  if (r.box) return;
+  const l = /^ricec?$/.test(r.a) ? list.filter(i => REC[i].cooked && i !== 12) : r.k === 'open' && RAW[r.a] ? list.filter(i => REC[i].i.includes(RAW[r.a])) : (FINISH[r.a] || []).filter(i => list.includes(i));
+  return l[day() % l.length];
+};
 const FINISH = { rice: [0, 31, 10], ricec: [0, 31, 10], bread: [7, 2], potato: [11, 4], carrot: [3, 13, 23], egg: [4, 8, 21], ham: [14], milk: [36, 7], cheese: [24, 26], yogurt: [18, 13] };
 let idea = -1;
 export function today(view) {
@@ -71,24 +90,25 @@ export function today(view) {
   const list = pool(store.get('f', {}));
   const pick = () => { let i; do i = list[Math.floor(Math.random() * list.length)]; while (list.length > 1 && i === idea); return idea = i; };
   if (!list.includes(idea)) pick();
-  const fin = first && n >= 0 && FINISH[first.a]?.find(i => list.includes(i)), sea = seasonNow(), ru = myRu();
+  const fin = first && n >= 0 ? toFinish(first, list) : undefined, sea = seasonNow(), ru = myRu();
   view.innerHTML = `<section class="field f-now ${pot ? 'has-pot' : ''}">${pot ? `<div class="in">${potCard(pot)}</div>` : ''}<div class="in hero"><div class="txt"><h1>${x(h, `<span>${esc(first?.t || '')}</span>`)}</h1>
       ${h === 'hNone' ? `<p class="lead">${x('hNoneL')}</p>` : h === 'hToss' ? `<p class="lead">${x('tossL')}</p>` : ''}
       <div class="acts"><button class="btn big" id="did">${x('cooked')}</button>${first && n <= 1 ? `<button class="btn line" data-out="${n < 0 ? 't' : 'e'}">${t(n < 0 ? 'threw' : 'ate')}</button>` : ''}</div></div>
       <div class="pic">${openFridge(rows)}</div></div></section>
-    <div class="in home">
+    <div class="in home">${boxToday(rows)}
       <form class="ask-good" id="ask"><h2><label for="aq">${x('still')}</label></h2><div class="search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input type="search" id="aq" placeholder="${x('stillPh')}" autocomplete="off"></div></form>
-      ${fin !== undefined && fin !== false ? `<section class="h-a fin"><div class="h2r"><h2>${x('finish')}</h2></div>${bigCard(fin, '', first.k === 'open' ? '' : '/r')}</section>` : ''}
+      ${fin !== undefined ? `<section class="h-a fin"><div class="h2r"><h2>${x('finish')}</h2></div>${bigCard(fin, '', first.k === 'open' ? '' : '/r')}</section>` : ''}
       <section class="h-a" id="idea"></section>
       <a class="sticker-card ticket" href="#/deals${ru ? '' : '/ru'}"><span class="stub" aria-hidden="true">${euro(1, 0)}</span><span><b>${ru ? esc(ru[0]) : x('ruT')}</b><span>${ru ? `${x('ruT')}. ${esc(ru[4])} ${x('ruO')}` : x('ruL')}</span></span></a>
-      ${planCard()}
+      ${prepCard()}
       <section class="h-w"><h2>${x('season')}</h2><p class="seas">${sea.slice(0, 9).map(s => `<a href="#/deals/season">${esc(L(s))}</a>`).join('')}</p></section></div>`;
   const drawIdea = () => { $('#idea').innerHTML = `<div class="h2r"><h2>${x('idea')}</h2><button class="link" id="next">${x('other')}</button></div>${bigCard(idea)}`; $('#next').onclick = () => { pick(); drawIdea(); $('#next').focus(); }; };
   drawIdea();
   const redo = () => today(view);
   $('#did').onclick = () => cookedSheet(redo);
   $('#ask').onsubmit = e => { e.preventDefault(); store.set('q', $('#aq').value); location.hash = '#/check'; };
-  $('[data-out]')?.addEventListener('click', e => { const k = e.target.dataset.out; out(first.i, k); redo(); toast(k === 'e' ? x('ate') : t('threw')); });
+  view.querySelectorAll('[data-thaw]').forEach(b => { b.onclick = () => { thaw(+b.dataset.thaw); redo(); }; });
+  view.querySelectorAll('[data-out]').forEach(b => b.onclick = e => { const k = e.target.dataset.out; out(+(e.target.dataset.n ?? first.i), k); redo(); toast(k === 'e' ? x('ate') : t('threw')); });
   view.querySelectorAll('.on-shelf').forEach(b => b.onclick = () => {
     const r = rows.find(z => z.i === +b.dataset.i), [s, k, , m] = left(r);
     const d = sheet(`${head(esc(r.t))}<div class="one">${art(r.a)}<p class="num ${k}">${s}</p></div><div class="acts">${m < 0 ? '' : `<button class="btn" data-o="e">${t('ate')}</button>`}<button class="btn ghost" data-o="t">${t('threw')}</button>${m > 0 ? `<button class="link" data-o="cal">${x('ring')}</button>` : ''}</div>`, 'low');
@@ -98,8 +118,9 @@ export function today(view) {
   view.querySelector('.potc').onclick = e => {
     const o = e.target.dataset.pot; if (!o) return;
     if (o === 'cal') return calendar(x('potT', hhmm(pot.at + 90 * MIN)), pot.at + 90 * MIN, x('potL'));
-    if (o === 'in') { track(pot.t, pot.k, ymd(new Date(pot.at)), 0, pot.a); const r = tracked().find(z => z.t === pot.t.slice(0, 40)); toast(x('added', dayName(r.by))); }
-    if (o === 'bin') { const s = store.get('saved', { e: 0, t: 0 }); s.t++; store.set('saved', s); }
+    if (o === 'in' && pot.boxes) { const d = ymd(new Date(pot.at)); pot.boxes.forEach(b => { const a = REC[b.i]?.a || 'pot'; if (b.fz) store.set('frz', [...store.get('frz', []), { t: b.t.slice(0, 40), a, rec: b.i, d, on: b.on, eve: b.eve }]); else track(b.t, b.k, d, 0, a, { rec: b.i, box: 1, ...(b.on <= addDays(d, TYPES[b.k][0]) && { on: b.on, eve: b.eve }) }); }); toast(x('bxAdd')); }
+    else if (o === 'in') { track(pot.t, pot.k, ymd(new Date(pot.at)), 0, pot.a); const r = tracked().find(z => z.t === pot.t.slice(0, 40)); toast(x('added', dayName(r.by))); }
+    if (o === 'bin') { const s = store.get('saved', { e: 0, t: 0 }); s.t += pot.boxes?.length || 1; store.set('saved', s); }
     store.del('pot'); redo();
   };
   const run = () => {

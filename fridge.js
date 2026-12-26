@@ -11,6 +11,7 @@ const X = {
   back: ['I’m back on', 'Je reviens le'], eat: ['Finish before you leave', 'À finir avant de partir'],
   rest: ['Not past its time before you’re back. Look again when you return:', 'Délai pas dépassé avant ton retour. À regarder de nouveau en rentrant :'], none: ['Nothing in your list runs out before then. Open the fridge for ten seconds to check what isn’t listed.', 'Rien dans ta liste n’expire d’ici là. Ouvre le frigo dix secondes pour ce qui n’y est pas noté.'],
   bad: ['Too late: throw away now', 'Délai dépassé : à jeter maintenant'],
+  frzT: ['In the freezer', 'Au congélateur'], frzL: ['Take a box out the evening before, thaw it in the fridge and eat it the next day. Never refreeze it.', 'Sors la boîte la veille au soir, laisse-la décongeler au frigo et mange-la le lendemain. Ne la recongèle jamais.'], thaw: ['Move to the fridge', 'Passer au frigo'], gone: ['Remove', 'Retirer'], since: ['frozen on', 'congelé le'],
   empty: ['Your list is empty. Add what is in your fridge first.', 'Ta liste est vide. Ajoute d’abord ce qu’il y a dans ton frigo.'],
 };
 const x = k => L(X[k]);
@@ -33,7 +34,11 @@ export const guess = name => {
 };
 export const tracked = () => store.get('track', []).map((x, i) => ({ ...x, i, by: addDays(x.d, x.n), a: x.a || guess(x.t) })).sort((a, b) => a.by < b.by ? -1 : 1);
 export const left = r => { const n = daysBetween(ymd(new Date()), r.by); return n < 0 ? [t('toss'), 'k-dlc', L(['Bin it', 'À jeter']), n] : n === 0 ? [L(['Tonight', 'Ce soir']), 'k-dlc', L(['Tonight', 'Ce soir']), n] : n === 1 ? [t('tomorrow'), 'k-soon', t('tomorrow'), n] : [t('inDays', n), 'k-ok', t('inDays', n), n]; };
-export const track = (name, k, d, n, a) => { const l = store.get('track', []); l.push({ t: name.slice(0, 40), k, d, n: n || TYPES[k][0], ...(a && { a }) }); store.set('track', l); };
+export const track = (name, k, d, n, a, more) => { const l = store.get('track', []); l.push({ t: name.slice(0, 40), k, d, n: n || TYPES[k][0], ...(a && { a }), ...more }); store.set('track', l); };
+// Boxes in the freezer wait there without a limit of ours. Out, they thaw in the fridge and are eaten the next day.
+export const frozen = () => store.get('frz', []).map((r, i) => ({ ...r, i }));
+export const thaw = i => { const l = store.get('frz', []), [r] = l.splice(i, 1); if (!r) return; store.set('frz', l); const d = ymd(new Date()); track(r.t, 'left', d, 1, r.a, { rec: r.rec, box: 1, on: addDays(d, 1), eve: r.eve }); };
+const unfreeze = i => { const l = store.get('frz', []); l.splice(i, 1); store.set('frz', l); };
 export const out = (i, key) => { const l = store.get('track', []); l.splice(i, 1); store.set('track', l); const s = store.get('saved', { e: 0, t: 0 }); s[key]++; store.set('saved', s); };
 const fmt = s => parse(s).toLocaleDateString(loc(), { weekday: 'short', day: 'numeric', month: 'short' });
 const at = (k, x, y, s) => `<svg x="${x}" y="${y}" width="${s}" height="${s}" viewBox="0 0 64 64">${ART[k]}</svg>`;
@@ -41,7 +46,7 @@ export function fridge(view, zoneArg) {
   let cold = store.get('cold', '?'), zone = Z[zoneArg] ? zoneArg : 'cold';
   const render = () => {
     const today = ymd(new Date());
-    const rows = tracked();
+    const rows = tracked(), fz = frozen();
     const shelf = pos => cold === pos ? 'cold' : 'mid';
     const lab = pos => cold === pos ? L(Z.cold.n).split(' (')[0] : L([pos === 'top' ? 'Top shelf' : 'Bottom shelf', pos === 'top' ? 'Étagère du haut' : 'Étagère du bas']) + (cold === '?' ? (lang === 'fr' ? '\u00a0?' : '?') : '');
     const shelves = [['frz', 16, 66, L(Z.frz.n) + ' ★', ['frost', 'bread']], [shelf('top'), 90, 82, lab('top'), cold === 'top' ? ['chicken', 'fish', 'ham'] : ['yogurt', 'cheese']],
@@ -60,6 +65,7 @@ export function fridge(view, zoneArg) {
       <div class="in"><h2>${t('trackT')}</h2>
         ${rows.length ? `<ul class="items">${rows.map(r => { const [s, k] = left(r); return `<li>${art(r.a)}<span class="nm"><b>${esc(r.t)}</b><span class="muted">${t('eatBy')} ${fmt(r.by)}</span></span>
           <span class="left ${k}">${s}</span><span class="two-b">${r.by < today ? '' : `<button class="btn sm" data-e="${r.i}">${t('ate')}</button>`}<button class="btn sm ghost" data-t="${r.i}">${t('threw')}</button></span></li>`; }).join('')}</ul>` : `<p class="empty">${t('emptyTrack')}</p>`}
+        ${fz.length ? `<h2>${x('frzT')}</h2><p>${x('frzL')}</p><ul class="items">${fz.map(r => `<li>${art(r.a || 'pot')}<span class="nm"><b>${esc(r.t)}</b><span class="muted">${x('since')} ${fmt(r.d)}</span></span><span class="two-b"><button class="btn sm" data-thaw="${r.i}">${x('thaw')}</button><button class="btn sm ghost" data-gone="${r.i}">${x('gone')}</button></span></li>`).join('')}</ul>${srcLine(['guide'])}` : ''}
         <form class="form addf" id="add"><h3>${x('addT')}</h3>
           <label>${t('what')}<input id="tn" required maxlength="40" placeholder="${esc(t('ex'))}"></label>
           <label>${t('type')}<select id="tt">${Object.entries(TYPES).map(([k, v]) => `<option value="${k}">${t(v[1])}</option>`).join('')}</select></label>
@@ -79,6 +85,8 @@ export function fridge(view, zoneArg) {
     };
     view.querySelectorAll('[data-e]').forEach(b => b.onclick = () => { out(+b.dataset.e, 'e'); render(); });
     view.querySelectorAll('[data-t]').forEach(b => b.onclick = () => { out(+b.dataset.t, 't'); render(); });
+    view.querySelectorAll('[data-thaw]').forEach(b => b.onclick = () => { thaw(+b.dataset.thaw); render(); });
+    view.querySelectorAll('[data-gone]').forEach(b => b.onclick = () => { unfreeze(+b.dataset.gone); render(); });
     $('[data-seg=cold]').onclick = e => { const b = e.target.closest('button'); if (b) { cold = b.dataset.v; store.set('cold', cold); render(); } };
     const fr = $('.fr'), pick = e => { const g = e.target.closest('.z'); if (g) { const i = [...fr.querySelectorAll('.z')].indexOf(g); zone = g.dataset.z; render(); view.querySelectorAll('.fr .z')[i].focus({ preventScroll: true }); } };
     fr.onclick = pick; fr.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pick(e); } };

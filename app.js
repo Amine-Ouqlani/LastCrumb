@@ -66,14 +66,15 @@ function wash() {
 const M = {
   soon: ['Being prepared, no date yet', 'En préparation, sans date pour l’instant'],
   cats: ['Categories', 'Catégories'], title: ['Everything else', 'Tout le reste'], w1: ['What you eat, and simple ways to improve it. Optional, no reminders.', 'Ce que tu manges, et comment l’améliorer simplement. Facultatif, sans rappel.'], w2: ['Search a food or a leftover, with the official source.', 'Cherche un aliment ou un reste, avec la source officielle.'], w3: ['What to rinse, and what never to rinse.', 'Ce qu’on rince, et ce qu’on ne rince jamais.'],
+  w4: ['Calories, protein, carbohydrates, fat and fibre.', 'Calories, protéines, glucides, lipides et fibres.'], w4t: ['What’s inside?', 'Il y a quoi dedans ?'],
   data: ['Your data', 'Tes données'], dataL: ['Everything is on this phone. Save a copy before changing phones.', 'Tout est sur ce téléphone. Garde une copie avant d’en changer.'], exp: ['Save a copy', 'Faire une copie'], imp: ['Restore', 'Restaurer'], impOk: ['Restored', 'Restauré'], impNo: ['This file is not a LastCrumb copy.', 'Ce fichier n’est pas une copie LastCrumb.'], impQ: ['Replace what is on this phone with this copy?', 'Remplacer ce qu’il y a sur ce téléphone par cette copie ?'],
 };
 const x = k => L(M[k]);
-const KEYS = ['lang', 'track', 'saved', 'log', 'mine', 'recent', 'me', 'shop', 'ing', 'f', 'fav', 'plan', 'ru', 'cold', 'people', 'pot', 'hidek'];
+const KEYS = ['lang', 'track', 'saved', 'log', 'mine', 'recent', 'me', 'shop', 'ing', 'f', 'fav', 'plan', 'ru', 'cold', 'people', 'pot', 'hidek', 'frz', 'prep', 'done'];
 function more() {
   const big = (h, a, ti, tx, c) => `<a class="door ${c}" href="#/${h}">${art(a)}<span><b>${ti}</b><span>${tx}</span></span></a>`;
   view.innerHTML = field(x('title'), '', art('bag')) + `<div class="in">
-    <div class="doors">${big('week', 'salad', t('week'), x('w1'), 'd1')}${big('check', 'egg', t('stillgood'), x('w2'), 'd2')}${big('wash', 'tomato', t('washit'), x('w3'), 'd3')}</div>
+    <div class="doors">${big('week', 'salad', t('week'), x('w1'), 'd1')}${big('cook/food', 'carrot', x('w4t'), x('w4'), 'd4')}${big('check', 'egg', t('stillgood'), x('w2'), 'd2')}${big('wash', 'tomato', t('washit'), x('w3'), 'd3')}</div>
     ${EV.some(e => e.l) ? `<h2>${t('moreT')}</h2><div class="two">${EV.filter(e => e.l).map(e => `<div class="event"><h3>${esc(L(e.t))}</h3><p>${esc(L(e.p))}</p><p class="muted">${esc(L(e.w))}</p><a class="btn" href="${esc(e.l)}" target="_blank" rel="noopener">${t('signup')}</a></div>`).join('')}</div>` : ''}
     <div class="two"><section><h2>${t('give')}</h2><p>${t('giveL')}</p></section><section><h2>${x('data')}</h2><p>${x('dataL')}</p><div class="acts"><button class="btn ghost" id="exp">${x('exp')}</button><label class="btn ghost">${x('imp')}<input type="file" id="imp" accept="application/json,.json" class="vh"></label></div></section></div>
     <details class="method"><summary>${t('sources')}</summary><p class="muted">${t('sourcesL')}</p>

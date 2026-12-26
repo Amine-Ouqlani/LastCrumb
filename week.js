@@ -1,11 +1,12 @@
 // The LastCrumb – My week: meal journal, results, profile. Everything stays in localStorage.
 import { REC } from './data.js';
-import { F, D, DC, INGF } from './food.js';
-import { SLOTS, ymd, addDays, weekOf, parse, meals, daySum, count, plate, isVeg, week as results, ideas, similar } from './nutri.js';
+import { F, D, DC } from './food.js';
+import { parts, macro } from './portion.js';
+import { SIZE, SLOTS, ymd, addDays, weekOf, parse, meals, daySum, count, plate, isVeg, week as results, ideas, similar } from './nutri.js';
 import { $, store, lang, L, esc, norm, num, t, col, srcLine, toast, seg, field, art, dish, plateSvg, PLATE, sheet, head, loc } from './ui.js';
 
-// Recipes can be logged like any dish (one portion, plus a spoon of oil).
-const RP = REC.map(r => ({ ...r, p: [...r.i.map(k => INGF[k]), ['oil', 10]], a: r.a, k: '' }));
+// Recipes can be logged like any dish: one portion, with the real amounts of the recipe.
+const RP = REC.map((r, i) => ({ ...r, p: parts(i), k: '' }));
 const REC_D = Object.fromEntries(RP.map((r, i) => ['r' + i, { ...r, c: 'rec' }]));
 const pic = (id, x) => /^r\d+$/.test(id) ? dish(+id.slice(1)) : art(x.a);   // our recipes have their own picture
 const dishes = () => ({ ...D, ...REC_D, ...store.get('mine', {}) });
@@ -109,7 +110,8 @@ const gain = x => { const r = GAIN[x.gap], v = r && r[0](x.gain); return v ? `<s
 const FIT = { leg: r => r.l >= 60, fish: r => r.i + r.o >= 50, fv: r => r.fv >= 200, prot: r => r.prot >= 25 };
 function recipeFor(gap, me, skip) {
   if (!FIT[gap]) return -1;
-  return RP.findIndex((r, i) => !skip.has(i) && (!me.veg || r.veg) && FIT[gap](count(r.p)));
+  const l = RP.map((r, i) => i).filter(i => !skip.has(i) && !RP[i].sweet && (!me.veg || RP[i].veg) && FIT[gap](count(RP[i].p)));
+  return l.length ? l[Math.floor(Date.now() / 6048e5) % l.length] : -1;   // another one each week
 }
 function meter(m) {
   if (m.max) {
@@ -137,11 +139,17 @@ function result(view) {
   view.innerHTML = field(title, r.full ? t(r.full === 1 ? 'resDay' : 'resDays', r.full) : t('resTick'), big(w) + legend(w), `${tabs('result')}${nav(days)}`, 'f-week') + `<div class="in">
     <h2>${t('ideasT')}</h2>${idea.list.length ? `<div class="ideas">${idea.list.map(card).join('')}</div>` : `<p class="empty">${t('noIdeas')}</p>`}
     ${r.marks.length ? `<h2>${t('marksT')}</h2><p class="muted">${t('marksL')}</p><ul class="marks">${r.marks.map(mark).join('')}</ul>` : ''}
-    <h2>${t('needT')}</h2>${needBlock(r, hideK)}
+    <h2>${t('needT')}</h2>${needBlock(r, hideK)}${macros(log, all, days)}
     ${taste(idea, all, me)}
     <details class="method"><summary>${t('method')}</summary>${[1, 2, 3, 4].map(i => `<p>${t('method' + i)}</p>`).join('')}${srcLine(['ciqual', 'mifflin', 'fao', 'prot'])}</details></div>`;
   wireNav(() => result(view));
   if ($('#hk')) $('#hk').onclick = () => { store.set('hidek', !hideK); const y = scrollY; result(view); scrollTo(0, y); };
+}
+// Carbohydrates, fat and fibre on the days fully logged: plain numbers, no target and no verdict.
+function macros(log, all, days) {
+  const full = days.filter(d => log[d]?.ok && meals(log[d]).length), s = { c: 0, f: 0, b: 0 };
+  full.forEach(d => meals(log[d]).forEach(m => { if (all[m.d]) { const z = macro(all[m.d].p); for (const k in s) s[k] += z[k] * (SIZE[m.q] || 1); } }));
+  return full.length ? `<p class="macl"><b>${L(['Also, on average', 'Et aussi, en moyenne'])}${col()}</b> ${[['c', ['carbohydrates', 'de glucides']], ['f', ['fat', 'de lipides']], ['b', ['fibre', 'de fibres']]].map(([k, n]) => `${num(s[k] / full.length, 0)}\u00a0g ${L(n)}`).join(', ')} ${t('perDay')}. <a href="#/cook/food">${L(['What’s inside?', 'Il y a quoi dedans ?'])}</a></p>` : '';
 }
 function needBlock(r, hideK) {
   if (r.why) return `<div class="ask"><p>${t({ none: 'whyNone', minor: 'whyMinor', senior: 'whySenior' }[r.why])}</p>${r.why === 'none' ? `<a class="btn" href="#/week/me">${t('fillMe')}</a>` : ''}</div>`;

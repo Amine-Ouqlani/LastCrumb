@@ -120,5 +120,6 @@ export function ideas(log, dishes, me, days, w) {
 // A recipe sharing a main food with a dish, to vary a repeated meal.
 export function similar(dish, recipes) {
   const main = dish.p.map(([f]) => f).filter(f => 'swlmcaioet'.includes(F[f][3]));
-  return recipes.findIndex(r => r.p.some(([f]) => main.includes(f)));
+  const l = recipes.map((r, i) => i).filter(i => !recipes[i].sweet && recipes[i].p.some(([f]) => main.includes(f)));
+  return l.length ? l[(dish.n[0].length * 5 + Math.floor(Date.now() / 6048e5)) % l.length] : -1;   // another one each week
 }

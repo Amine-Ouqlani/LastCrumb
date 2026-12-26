@@ -21,15 +21,15 @@ export const OFFERS = [
 const m = s => s.split(',').map(Number);
 export const SEASON = [
   { n: ['Leek', 'Poireau'], v: 1, m: m('1,2,3,4,9,10,11,12'), k: 'leek' }, { n: ['Carrot', 'Carotte'], v: 1, m: m('1,2,3,9,10,11,12'), k: 'carrot' }, { n: ['Cabbage', 'Chou'], v: 1, m: m('1,2,3,10,11,12'), k: 'cabbage' }, { n: ['Onion', 'Oignon'], v: 1, m: m('1,2,3,4,9,10,11,12'), k: 'onion' }, { n: ['Spinach', 'Épinard'], v: 1, m: m('1,2,3,4,5,9,10,11,12'), k: 'spinach' },
-  { n: ['Apple', 'Pomme'], m: m('1,2,3,4,8,9,10,11,12') }, { n: ['Pear', 'Poire'], m: m('1,2,3,8,9,10,11,12') }, { n: ['Clementine', 'Clémentine'], m: m('1,2,11,12') }, { n: ['Kiwi', 'Kiwi'], m: m('1,2,3,11,12') }, { n: ['Orange', 'Orange'], m: m('1,2,3') },
-  { n: ['Squash', 'Courge'], v: 1, m: m('1,9,10,11,12') }, { n: ['Cauliflower', 'Chou-fleur'], v: 1, m: m('1,2,3,9,10,11,12') }, { n: ['Turnip', 'Navet'], v: 1, m: m('1,2,3,4,5,10,11,12') }, { n: ['Beetroot', 'Betterave'], v: 1, m: m('1,2,3,10,11,12') }, { n: ['Parsnip', 'Panais'], v: 1, m: m('1,2,3,10,11,12') }, { n: ['Lamb’s lettuce', 'Mâche'], v: 1, m: m('1,2,10,11,12') },
-  { n: ['Radish', 'Radis'], v: 1, m: m('3,4,5,6') }, { n: ['Asparagus', 'Asperge'], v: 1, m: m('4,5,6') }, { n: ['Strawberry', 'Fraise'], m: m('5,6,7') }, { n: ['Courgette', 'Courgette'], v: 1, m: m('5,6,7,8,9,10'), k: 'courgette' }, { n: ['Cucumber', 'Concombre'], v: 1, m: m('5,6,7,8,9,10') }, { n: ['Lettuce', 'Laitue'], v: 1, m: m('5,6,7,8,9') }, { n: ['Peas', 'Petit pois'], v: 1, m: m('5,6,7') },
-  { n: ['Tomato', 'Tomate'], v: 1, m: m('6,7,8,9') }, { n: ['Aubergine', 'Aubergine'], v: 1, m: m('6,7,8,9') }, { n: ['Pepper', 'Poivron'], v: 1, m: m('6,7,8,9') }, { n: ['Green beans', 'Haricot vert'], v: 1, m: m('6,7,8,9,10') }, { n: ['Melon', 'Melon'], m: m('6,7,8,9') }, { n: ['Peach', 'Pêche'], m: m('6,7,8,9') }, { n: ['Apricot', 'Abricot'], m: m('6,7,8') }, { n: ['Cherry', 'Cerise'], m: m('6,7') }, { n: ['Plum', 'Prune'], m: m('7,8,9') }, { n: ['Grapes', 'Raisin'], m: m('9,10') }, { n: ['Broccoli', 'Brocoli'], v: 1, m: m('9,10,11') },
+  { n: ['Apple', 'Pomme'], m: m('1,2,3,4,8,9,10,11,12'), k: 'apple' }, { n: ['Pear', 'Poire'], m: m('1,2,3,8,9,10,11,12') }, { n: ['Clementine', 'Clémentine'], m: m('1,2,11,12') }, { n: ['Kiwi', 'Kiwi'], m: m('1,2,3,11,12') }, { n: ['Orange', 'Orange'], m: m('1,2,3') },
+  { n: ['Squash', 'Courge'], v: 1, m: m('1,9,10,11,12'), k: 'pumpkin' }, { n: ['Cauliflower', 'Chou-fleur'], v: 1, m: m('1,2,3,9,10,11,12'), k: 'cauli' }, { n: ['Turnip', 'Navet'], v: 1, m: m('1,2,3,4,5,10,11,12') }, { n: ['Beetroot', 'Betterave'], v: 1, m: m('1,2,3,10,11,12'), k: 'beet' }, { n: ['Parsnip', 'Panais'], v: 1, m: m('1,2,3,10,11,12') }, { n: ['Lamb’s lettuce', 'Mâche'], v: 1, m: m('1,2,10,11,12') },
+  { n: ['Radish', 'Radis'], v: 1, m: m('3,4,5,6') }, { n: ['Asparagus', 'Asperge'], v: 1, m: m('4,5,6') }, { n: ['Strawberry', 'Fraise'], m: m('5,6,7') }, { n: ['Courgette', 'Courgette'], v: 1, m: m('5,6,7,8,9,10'), k: 'courgette' }, { n: ['Cucumber', 'Concombre'], v: 1, m: m('5,6,7,8,9,10'), k: 'cucumber' }, { n: ['Lettuce', 'Laitue'], v: 1, m: m('5,6,7,8,9') }, { n: ['Peas', 'Petit pois'], v: 1, m: m('5,6,7') },
+  { n: ['Tomato', 'Tomate'], v: 1, m: m('6,7,8,9'), k: 'ftomato' }, { n: ['Aubergine', 'Aubergine'], v: 1, m: m('6,7,8,9'), k: 'aubergine' }, { n: ['Pepper', 'Poivron'], v: 1, m: m('6,7,8,9'), k: 'pepper' }, { n: ['Green beans', 'Haricot vert'], v: 1, m: m('6,7,8,9,10') }, { n: ['Melon', 'Melon'], m: m('6,7,8,9') }, { n: ['Peach', 'Pêche'], m: m('6,7,8,9') }, { n: ['Apricot', 'Abricot'], m: m('6,7,8') }, { n: ['Cherry', 'Cerise'], m: m('6,7') }, { n: ['Plum', 'Prune'], m: m('7,8,9') }, { n: ['Grapes', 'Raisin'], m: m('9,10') }, { n: ['Broccoli', 'Brocoli'], v: 1, m: m('9,10,11') },
 ];
 const month = () => new Date().getMonth() + 1;
 export const seasonNow = () => SEASON.filter(s => s.m.includes(month())).map(s => s.n);
-export const seasonVeg = () => SEASON.filter(s => s.k && s.k !== 'spinach' && s.m.includes(month()));
-export const offSeason = () => new Set(SEASON.filter(s => s.k && s.k !== 'spinach' && !s.m.includes(month())).map(s => s.k));   // our spinach is frozen
+export const seasonVeg = () => SEASON.filter(s => s.k && s.v && s.k !== 'spinach' && s.m.includes(month()));
+export const offSeason = () => new Set(SEASON.filter(s => s.k && s.v && s.k !== 'spinach' && !s.m.includes(month())).map(s => s.k));   // our spinach is frozen
 export const myRu = () => store.get('ru', null);
 
 const X = {
@@ -80,7 +80,7 @@ let mo = 0;
 function seasonBox() {
   const el = $('#seasonb'), cur = mo || month(), l = SEASON.filter(s => s.m.includes(cur));
   const name = i => new Date(2026, i - 1, 1).toLocaleDateString(lang === 'fr' ? 'fr-FR' : 'en-GB', { month: 'long' });
-  const keys = l.map(s => s.k).filter(Boolean), rec = REC.map((r, i) => ({ r, i, n: r.i.filter(k => keys.includes(k)).length })).filter(o => o.n).sort((a, b) => b.n - a.n || b.i - a.i).slice(0, 3);
+  const keys = l.map(s => s.k).filter(Boolean), rec = REC.map((r, i) => ({ r, i, n: r.i.filter(k => keys.includes(k)).length })).filter(o => o.n).sort((a, b) => b.n - a.n || (a.i * 7 + cur * 5) % 13 - (b.i * 7 + cur * 5) % 13).slice(0, 6);
   const box = (k, v) => `<div><h3>${x(k)}</h3><p class="seas">${l.filter(s => !!s.v === v).map(s => `<span>${esc(L(s.n))}</span>`).join('')}</p></div>`;
   el.innerHTML = `<label class="lab mon">${x('other')}<select id="mo">${Array.from({ length: 12 }, (_, i) => `<option value="${i + 1}" ${i + 1 === cur ? 'selected' : ''}>${name(i + 1)}</option>`).join('')}</select></label>
     <div class="two">${box('ve', true)}${box('fr', false)}</div>${rec.length ? `<h3>${x('seasonR')}</h3><div class="recipes">${rec.map(o => card(o.r, o.i)).join('')}</div>` : ''}<span class="src">${x('srcW')}${col()} ${ext('https://impactco2.fr/outils/fruitsetlegumes', 'ADEME, Impact CO₂')}, ${x('chk', date(CHECKED))}</span>`;

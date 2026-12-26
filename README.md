@@ -2,12 +2,15 @@
 
 *Cook smart. Waste zero. Feed each other.*
 
-A static PWA for students, in **French and English** (it follows the phone's language; FR/EN switch at the top). No server, no account, no tracking, works offline. About 510 KB of files, about 215 KB once compressed, about a fifth of it the list of Crous places.
+A static PWA for students, in **French and English** (it follows the phone's language; FR/EN switch at the top). No server, no account, no tracking, works offline. About 680 KB of files, about 270 KB once compressed.
 
 | Tab | What it does |
 |---|---|
 | **Ce soir / Today** | The open fridge shows what to finish first. « J'ai cuisiné » starts a countdown (put leftovers away within 2 hours), then the leftovers land in the fridge by themselves. Tonight's idea, quick « Encore bon ? » search |
-| **Cuisiner / Cook** | 37 recipes, filtered by equipment (hob, microwave, nothing), time, vegetarian, vegan, favourites, or only what you have. Portions for 1, 2 or 4, step-by-step mode with timers, a week plan of 3, 5 or 7 dinners that finishes opened cans, one shopping list with amounts |
+| **Cuisiner / Cook** | 176 recipes from 30 countries, filtered by equipment (hob, microwave, nothing), time, vegetarian, vegan, no pork, favourites, or only what you have; eight collections (end of the month, night before an exam, protein, fibre, to take away…). Portions for 1 to 4, step-by-step mode with timers, a week plan of 3, 5 or 7 dinners that finishes opened cans, one shopping list with amounts |
+| **Meal prep** (`#/cook/prep`) | 5 lunches, or lunches and dinners, in one or two cooking sessions. Every box has a day, and never passes the 48 hours or 3 days limit; past that it must go in a ★★★★ freezer. One countdown per session, then each box is tracked, with « take it out tonight » on the home page |
+| **What's inside** | Energy, protein, carbohydrates, fat, fibre and allergens of each recipe, ingredient by ingredient, and a searchable table (`#/cook/food`). Calories can be hidden everywhere |
+| **Passport** (`#/cook/world`) | A country is stamped when one of its dishes is cooked to the last step |
 | **Frigo / Fridge** | What needs eating first, with eaten / thrown away. « Tu pars ? » lists what will not wait. Fridge map |
 | **Bons plans / Deals** | €1 meal, 961 Crous places by name or distance, unsold food, food aid, student discounts, produce in season |
 | **Plus / More** | « Ma semaine » (optional journal), « Encore bon ? » (31 foods), « Laver ? », backup file, sources |
@@ -34,19 +37,19 @@ Each safety rule (`R`) cites its source (`S`). Foods (`I`) only point to rules, 
 
 **Not covered on purpose:** day counts for raw products (the label decides), mould rules, and lists of foods to avoid when pregnant. Add them only from an official page.
 
-Prices are estimates (French supermarket, Dec 2026).
+Prices are estimates (French supermarket, Dec 2026), from the unit prices at the top of `recipes.js`.
 
 ## Nutrition (`food.js`, `nutri.js`)
 
 | Value | Source | Checked? |
 |---|---|---|
-| Energy and protein of 115 foods | ANSES, Ciqual 2025 table | **Read directly** on ciqual.anses.fr (Dec 2026) |
+| Energy, protein, carbohydrates, fat and fibre of 141 foods | ANSES, Ciqual 2025 table | **Read directly** on ciqual.anses.fr (Dec 2026) |
 | Weekly and daily benchmarks (fruit and veg, pulses, wholegrains, fish, dairy, nuts, meat, cured meat, sugary drinks) | Manger Bouger, Santé publique France | **Read directly** |
 | Activity levels 1.40 to 2.40 | FAO/WHO/UNU 2004, table 5.3 | **Read directly** |
 | Resting energy | Mifflin-St Jeor 1990 | Abstract and secondary sources: to verify |
 | Protein 0.83 g per kg a day | ANSES | Page blocked by its anti-bot check: to verify by hand |
 
-**Our own estimates, not official figures:** grams per portion, what each dish contains, small and large portions, a 200 ml glass.
+**Our own estimates, not official figures:** grams per portion, weight of a piece, a can or a spoon, weight of dry food once cooked, what each dish contains, small and large portions, a 200 ml glass.
 
 Choices made on purpose:
 
@@ -65,7 +68,7 @@ Choices made on purpose:
 
 ## Files
 
-`app.js` (router, Check, More), `today.js` (home, countdown), `cook.js` (recipes, step-by-step, plan, list), `fridge.js` (tracker, map), `deals.js` (offers, Crous, seasons), `week.js` (journal, results, profile), `nutri.js` (calculation only, no page code), `food.js` (foods, dishes, upgrades), `data.js` (hygiene rules, recipes, sources), `ui.js` (helpers and all texts), `art.js` (products, drawn from the side), `dish.js` (the 37 recipes seen from above, drawn in code from their real ingredients: a new recipe needs one line in `T`), `sw.js` (offline), `fonts/` (Bagel Fat One and Figtree, SIL Open Font License), `relais/` (prototype for push reminders, not connected to the app).
+`app.js` (router, Check, More), `today.js` (home, countdown), `cook.js` (recipes, step-by-step, plan, list), `recipes.js` (recipes 37 and up, one line each), `portion.js` (grams, nutrition, allergens, days a recipe keeps), `nutrition.js` (what's inside), `boxes.js` (which dish on which day, with the time limits), `prep.js` (meal prep page), `world.js` (passport), `fridge.js` (tracker, map), `deals.js` (offers, Crous, seasons), `week.js` (journal, results, profile), `nutri.js` (calculation only, no page code), `food.js` (foods, dishes, upgrades), `data.js` (hygiene rules, recipes, sources), `ui.js` (helpers and all texts), `art.js` (products, drawn from the side), `dish.js` (every recipe seen from above or in its lunch box, drawn in code from a short sentence of ingredients; pictures load when they come near the screen), `sw.js` (offline), `fonts/` (Bagel Fat One and Figtree, SIL Open Font License), `relais/` (prototype for push reminders, not connected to the app).
 Everything the student enters stays in the browser's `localStorage`, under keys starting with `lc.`.
 
 ## Before publishing

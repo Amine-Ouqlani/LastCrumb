@@ -61,9 +61,19 @@ export const F = {
   crepe: [23799, 257, 6.31, 'x', 100, '', ''], galette: [23801, 161, 5.32, 'x', 90, '', ''], nem: [25674, 216, 7.45, 'x', 150, '', ''],
   cordon: [25089, 226, 14, 'a', 100, '', ''], hachis: [25009, 138, 5.99, 'x', 350, '', ''], ravioli: [25019, 95.3, 4.22, 'x', 400, '', ''],
   taboule: [25608, 179, 4.88, 's', 200, '', ''], panini: [25434, 237, 14.2, 'x', 220, '', ''], croque: [25547, 253, 10.6, 'x', 150, '', ''],
+  // Added on 27 Dec 2026 for the new recipes. Raisins count as « other »: no official portion for them here.
+  cchick: [20532, 122, 6.74, 'l', 125, '', ''], cbeans: [20524, 108, 8.31, 'l', 125, '', ''], clentils: [20510, 90.4, 6.83, 'l', 125, '', ''], wbeans: [20511, 85.5, 5.88, 'l', 125, 'White beans', 'Haricots blancs'],
+  mackerel: [26096, 218, 20.8, 'o', 60, 'Canned mackerel', 'Maquereau en boîte'], feta: [12060, 273, 15.4, 'd', 40, 'Feta', 'Feta'], cream: [19430, 189, 2.78, 'x', 30, 'Light cream', 'Crème légère'],
+  coco: [18041, 199, 1.94, 'x', 80, 'Coconut milk', 'Lait de coco'], pesto: [11179, 370, 3.94, 'x', 40, 'Pesto', 'Pesto'], flour: [9436, 350, 9.03, 's', 60, '', ''],
+  honey: [31008, 331, 0.65, 'x', 15, 'Honey', 'Miel'], dchoc: [31005, 521, 5.98, 'x', 20, 'Dark chocolate', 'Chocolat noir'], cocoa: [18100, 387, 22.4, 'x', 10, '', ''],
+  garlic: [11000, 109, 5.31, 'x', 5, '', ''], beet: [20003, 41.5, 1.44, 'v', 100, 'Beetroot', 'Betterave'], aubergine: [20002, 27.1, 0.83, 'v', 150, 'Aubergine', 'Aubergine'],
+  sweetpot: [4102, 79.1, 1.69, 's', 200, 'Sweet potato', 'Patate douce'], pumpkin: [20292, 28.9, 1.06, 'v', 150, 'Squash', 'Courge'], cauli: [20312, 30.5, 2.56, 'v', 150, 'Cauliflower', 'Chou-fleur'],
+  leek: [20327, 24.7, 2.56, 'v', 150, 'Leek', 'Poireau'], cabbage: [20015, 24.1, 1.03, 'v', 100, 'Cabbage', 'Chou'], bulgur: [9691, 131, 4.31, 's', 200, 'Bulgur', 'Boulgour'],
+  polenta: [9615, 76.1, 1.38, 's', 250, 'Polenta', 'Polenta'], ricenood: [9901, 86.6, 1.43, 's', 200, 'Rice noodles', 'Nouilles de riz'], raisin: [13046, 322, 3, 'x', 20, 'Raisins', 'Raisins secs'],
+  olive: [13184, 165, 1.29, 'x', 20, 'Olives', 'Olives'],
 };
 // Dairy portion sizes (Manger Bouger: 150 ml milk, 30 g cheese, 1 yogurt; fromage blanc = our estimate).
-export const DAIRY = { milk: 150, yogurt: 125, fyogurt: 125, fromblanc: 100, cheese: 30, camembert: 30, mozza: 30, raclette: 30, goat: 30 };
+export const DAIRY = { milk: 150, yogurt: 125, fyogurt: 125, fromblanc: 100, cheese: 30, camembert: 30, mozza: 30, raclette: 30, goat: 30, feta: 30 };
 
 export const DC = { mo: ['Breakfast', 'Petit-déj'], pl: ['Meals', 'Plats'], sa: ['Fast food and sandwiches', 'Fast-food et sandwichs'], ve: ['Salads and soups', 'Salades et soupes'], en: ['Snacks and drinks', 'En-cas et boissons'] };
 
@@ -155,10 +165,6 @@ export const D = {
   beer: d('en', 'juice', 'Beer', 'Bière', 'alcool pinte', [['beer', 250]], 'Drink a glass of water in between.', 'Bois un verre d’eau entre deux.'),
 };
 
-// Recipe ingredients (data.js ING) -> foods in grams, for one portion.
-export const INGF = { egg: ['egg', 110], rice: ['rice', 200], pasta: ['pasta', 220], potato: ['potato', 200], bread: ['bread', 80], lentils: ['lentils', 130], chickpeas: ['chickpeas', 130], tuna: ['tuna', 70], ham: ['ham', 45], tomato: ['ctomato', 200], onion: ['onion', 50], carrot: ['carrot', 100], courgette: ['courgette', 150], spinach: ['spinach', 100], cheese: ['cheese', 30], milk: ['milk', 100], yogurt: ['yogurt', 60], sardine: ['sardine', 90], beans: ['beans', 130], oats: ['oats', 50], fruit: ['fruit', 120],
-  couscous: ['semolina', 180], noodles: ['noodles', 250], tortilla: ['wrapb', 65], houmous: ['houmous', 60], tofu: ['tofu', 100], peanut: ['pbutter', 20], corn: ['corn', 110], mixveg: ['veg', 130], leek: ['veg', 150], cabbage: ['veg', 100] };
-
 // Upgrades by gap. h: foods or dish ids it applies to; t: text; add: what it brings; meat: 1 = not for vegetarians.
 const u = (h, en, fr, add, meat) => ({ h: h.split(' '), t: [en, fr], add, ...(meat && { meat }) });
 export const UP = {
@@ -228,4 +234,32 @@ export const UP = {
     u('fruit banana yogurt compote', 'Make it a real snack: fruit, yogurt and a handful of nuts.', 'Fais-en un vrai goûter : fruit, yaourt et une poignée de noix.', [['nuts', 30], ['yogurt', 125]]),
     u('soup salad cereal bread', 'Add bread, an egg and some cheese next to it.', 'Ajoute du pain, un œuf et du fromage à côté.', [['bread', 60], ['egg', 55], ['cheese', 30]]),
   ],
+};
+
+// Carbohydrates, fat and fibre, g per 100 g, same Ciqual codes as F (read on 27 Dec 2026).
+// « traces » counts as 0 and « < x » as half of x.
+export const MAC = {
+  pasta: [31.4, 1.1, 2.2], wpasta: [31.3, 1.4, 5.1], rice: [33.2, 0.7, 1.4], wrice: [37.6, 1.8, 2.1], semolina: [31, 0.9, 2.8], potato: [16.8, 0.3, 1.8],
+  mash: [11.3, 6.7, 1.8], fries: [32.6, 6.6, 4.2], bread: [58.3, 1.4, 2.7], wbread: [41.8, 4.1, 7.3], softbread: [50.4, 4.4, 2.8], pita: [48.8, 1.5, 3.7],
+  wrapb: [53, 7.5, 2.9], oats: [57.7, 7.8, 11.2], cereal: [73.2, 7.2, 6], muesli: [63.4, 14.3, 6.9], gnocchi: [34.1, 2, 1.8], noodles: [21.1, 6.9, 1],
+  lentils: [16.3, 0.7, 6], redlentil: [15, 0.5, 8.2], chickpeas: [17.7, 3, 8.2], beans: [12.3, 0.6, 11.6], bbeans: [11.7, 0.5, 5], houmous: [9, 19.9, 5.2],
+  falafel: [17.7, 10.8, 6], chicken: [0, 2, 0], chickleg: [0, 11.3, 0], nuggets: [19.4, 11.6, 2.4], turkey: [0, 3.8, 0], mince: [0, 16.1, 0], beef: [0, 4, 0],
+  lamb: [0, 8.8, 0], pork: [0.7, 4.3, 0], merguez: [1.8, 21.8, 0], ham: [0.8, 2.8, 0.1], lardons: [4.8, 22.1, 0], sausage: [1.4, 25.9, 1.4], saucisson: [5.5, 33.1, 0.7],
+  tuna: [0, 3.9, 0], sardine: [0.3, 13.7, 0], salmon: [0.9, 11.5, 0], whitefish: [0, 0.8, 0], fishstick: [13.5, 10, 0.8], shrimp: [0.2, 0.8, 0], egg: [0.5, 8.6, 0],
+  tofu: [2.9, 8.5, 0.25], milk: [5, 1.6, 0], yogurt: [4.3, 1.7, 0], fyogurt: [12.6, 2.4, 0.6], cheese: [0, 28.8, 0], camembert: [1.3, 21.5, 0], mozza: [0.7, 17.7, 0],
+  raclette: [0, 27.5, 0], goat: [0, 23.3, 0], fromblanc: [3.9, 3.2, 0], soymilk: [2.9, 2, 0.8], veg: [3.7, 0.3, 2.6], tomato: [3.4, 0.25, 1], ctomato: [3.1, 0.2, 1.9],
+  carrot: [5.2, 0.25, 2.9], greenb: [3, 0.2, 4], salad: [1.5, 0.1, 1.3], cucumber: [2.9, 0.1, 0.5], courgette: [1.4, 0.4, 1.5], spinach: [0.2, 0.1, 2.7],
+  pepper: [5.4, 0.3, 2], onion: [6.2, 0.2, 1.4], peas: [4.7, 0.9, 5.8], corn: [18.3, 1.7, 3.1], avocado: [0, 20.6, 3.6], mushroom: [3, 0.5, 2.2],
+  broccoli: [1.8, 0.6, 2.6], soup: [4.5, 1.4, 1.2], fruit: [12.1, 0.3, 2], apple: [11.6, 0.2, 1.4], banana: [19.7, 0.25, 2.7], orange: [8, 0.25, 2.7],
+  compote: [11.6, 0.3, 1.7], oil: [0, 99.9, 0], butter: [0.7, 83, 0], mayo: [3.4, 74.5, 0.3], vinaigrette: [2.9, 51, 0.8], sugar: [99.7, 0, 0], jam: [57.1, 0.3, 1.3],
+  spread: [57.9, 32.4, 3.2], pbutter: [17.3, 51.4, 5], nuts: [10.5, 55, 10.7], croissant: [47.6, 21.1, 1.8], painchoc: [45.4, 22.5, 3], brioche: [52.7, 12.1, 2.1],
+  cookie: [61, 23.8, 4.3], cake: [51, 24, 3.7], choc: [58.9, 30.8, 2.9], crisps: [51, 32.7, 4.7], icecream: [26.1, 8.4, 1.5], dessert: [17.9, 3.5, 1.5],
+  juice: [9.6, 0.1, 0.3], cola: [10, 0, 0], energy: [10.2, 0, 0.1], beer: [3.1, 0, 0], pizza: [26.2, 8.5, 1.9], burger: [29.5, 8.4, 1.8], kebab: [29.9, 9.8, 2],
+  quiche: [21.5, 16.4, 1.4], lasagne: [13.5, 5.7, 1.9], sushi: [26.9, 3.7, 0.9], crepe: [41.6, 6.8, 2.2], galette: [30.5, 1.7, 0.5], nem: [22.4, 10, 2.8],
+  cordon: [14.6, 12.2, 0.8], hachis: [9.4, 8.2, 1.4], ravioli: [12.5, 2.8, 1.4], taboule: [23.7, 6.7, 2.5], panini: [25.7, 8.3, 1.4], croque: [26.1, 11.4, 2],
+  cchick: [15, 2.7, 5.5], cbeans: [13, 1, 7], clentils: [12.3, 0.6, 4], wbeans: [10.9, 0.5, 7], mackerel: [1.5, 14.2, 0.7], feta: [1.2, 22.6, 0], cream: [4.3, 17.6, 1.5],
+  coco: [4.3, 19.2, 0.8], pesto: [6.6, 35.4, 2.5], flour: [73.7, 1, 3.2], honey: [82.1, 0, 0], dchoc: [53, 29.6, 8.3], cocoa: [11.6, 20.6, 29.5],
+  garlic: [18.6, 0.25, 5.8], beet: [7.1, 0.4, 2.5], aubergine: [4.2, 0.2, 2.5], sweetpot: [16.3, 0.1, 2.9], pumpkin: [5.2, 0.25, 1.8], cauli: [3.4, 0.3, 1.8],
+  leek: [2.2, 0.15, 3.4], cabbage: [3, 0.5, 2.4], bulgur: [24.1, 1, 3.7], polenta: [16.9, 0.15, 1.6], ricenood: [20.1, 0.25, 0.25], raisin: [73.2, 0.9, 4.2],
+  olive: [0.7, 16.6, 3.8],
 };

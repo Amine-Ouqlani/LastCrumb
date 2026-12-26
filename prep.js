@@ -1,0 +1,106 @@
+// The LastCrumb – the week in boxes: one or two evenings of cooking, five or ten meals. The time limits come from boxes.js.
+import { REC } from './data.js';
+import { nut, kindOf } from './portion.js';
+import { choose, unfold, minutes, layout } from './boxes.js';
+import { $, store, L, esc, t, num, col, toast, seg, field, euro, rule, srcLine, loc, calendar } from './ui.js';
+import { dish, boxDish } from './dish.js';
+import { ymd, addDays, daysBetween, parse } from './nutri.js';
+import { offSeason } from './deals.js';
+import { addShop, buyQ, shopCard, wireShop } from './cook.js';
+
+const X = {
+  title: ['Your week in boxes', 'Ta semaine en boîtes'], lead: ['Meal prep: cook once or twice, and lunch is waiting in the fridge.', 'Le meal prep : tu cuisines une ou deux fois, et ton midi t’attend au frigo.'], cardL: ['Meal prep: one or two evenings of cooking, five lunches ready.', 'Meal prep : un ou deux soirs de cuisine, cinq midis prêts.'],
+  meals: ['Which meals?', 'Quels repas ?'], m5: ['5 lunches', '5 midis'], m10: ['Lunches and dinners', 'Midis et soirs'], goal: ['What matters most?', 'Le plus important ?'], even: ['Balance', 'Équilibre'], cheap: ['Price', 'Prix'], prot: ['Protein', 'Protéines'],
+  day: ['I cook on', 'Je cuisine'], fz: ['★★★★ freezer', 'Congélateur ★★★★'], veg: ['Vegetarian', 'Végétarien'], vegan: ['Vegan', 'Végan'], pork: ['No pork', 'Sans porc'], micro: ['No hob', 'Sans plaque'],
+  sum: ['for {n} meals, {m} each', 'pour {n} repas, {m} chacun'], avg: ['On average per meal', 'En moyenne par repas'], again: ['Another week', 'Une autre semaine'],
+  week: ['What you eat, and when', 'Ce que tu manges, et quand'], noon: ['Lunch', 'Midi'], eve: ['Dinner', 'Soir'], now: ['fresh from the pan', 'tout juste cuit'], fridge: ['fridge', 'frigo'], freezer: ['freezer: take it out the evening before', 'congélateur : à sortir la veille au soir'], cold: ['eat cold', 'se mange froid'], hot: ['reheat', 'à réchauffer'],
+  ses1: ['Your cooking session', 'Ta session de cuisine'], ses2: ['Your two cooking sessions', 'Tes deux sessions de cuisine'], about: ['about {n} min', 'environ {n} min'], order: ['Start with the first one: it takes the longest.', 'Commence par le premier : c’est le plus long.'], x: ['{n} portions', '{n} portions'], x1: ['1 portion', '1 portion'], swap: ['Swap', 'Changer'],
+  start: ['First dish ready: start the countdown', 'Premier plat prêt : lancer le minuteur'], did: ['Cooked', 'Cuisiné'], cal: ['Remind me', 'Me le rappeler'], calT: ['Cooking session: {n}', 'Session de cuisine : {n}'],
+  boxes: ['You need {n} boxes that close. Write the dish and the date on each.', 'Il te faut {n} boîtes qui ferment. Écris le plat et la date sur chacune.'], early: ['Put the first boxes in the fridge without waiting for the end of the session.', 'Mets les premières boîtes au frigo sans attendre la fin de la session.'],
+  go: ['On the day: leave the box in the fridge until you go, put it back in one when you arrive. Never more than 2 hours at room temperature.', 'Le jour même : laisse la boîte au frigo jusqu’au départ, remets-la au frais en arrivant. Jamais plus de 2 heures à température ambiante.'],
+  why2: ['Why two sessions? Without a freezer, a dish with rice or pasta keeps 48 hours, the others 3 days. So the last boxes are cooked later.', 'Pourquoi deux sessions ? Sans congélateur, un plat avec du riz ou des pâtes se garde 48 heures, les autres 3 jours. Les dernières boîtes se cuisinent donc plus tard.'],
+  whyF: ['What cannot wait in the fridge goes in the freezer the same evening.', 'Ce qui ne peut pas attendre au frigo part au congélateur le soir même.'], noFz: ['With these choices, too few dishes freeze well: here are two short sessions instead.', 'Avec ces choix, trop peu de plats se congèlent bien : voici plutôt deux petites sessions.'],
+  rules: ['The rules behind this plan', 'Les règles derrière ce plan'], shop: ['Put it all on my list', 'Tout mettre sur ma liste'], few: ['Not enough recipes with these choices. Remove one.', 'Pas assez de recettes avec ces choix. Enlèves-en un.'], busy: ['Put away what is cooling first.', 'Range d’abord ce qui refroidit.'],
+  potN: ['Your boxes', 'Tes boîtes'], dinners: ['Only dinners?', 'Seulement les dîners ?'], dinnersL: ['Plan 3, 5 or 7 evenings', 'Prévoir 3, 5 ou 7 soirs'], moved: ['Plan moved to today', 'Plan décalé à aujourd’hui'],
+};
+const x = (k, n, m) => L(X[k]).replace('{n}', n).replace('{m}', m);
+export const coldBox = i => REC[i].k === 0 || REC[i].a === 'salad';
+const now = () => ymd(new Date()), night = () => ymd(new Date(Date.now() - 4 * 36e5)),   // before 4 am it is still the same evening
+  GOALS = ['even', 'cheap', 'prot'], CHIPS = ['fz', 'veg', 'vegan', 'pork', 'micro'];
+const dayName = (s, o = { weekday: 'long' }) => parse(s).toLocaleDateString(loc(), o);
+const Cap = s => s[0].toUpperCase() + s.slice(1);
+const sunday = () => { const d = now(); return addDays(d, (7 - parse(d).getDay()) % 7); };
+export const saved = () => { const p = store.get('prep', null); return p?.list?.length && p.list.length === layout(p.n, p.fz && !p.two).flatMap(s => s.slice(1)).length && p.list.every(i => REC[i]) ? p : null; };
+const COLORS = ['#6FB4D2', '#8DD3AF', '#FFB0C4', '#F6A821', '#C9A6E0'];
+export function prepCard() {
+  const p = saved(), l = p ? p.list : [67, 75, 63, 71, 80];
+  return `<a class="plan-card prep-card" href="#/cook/prep"><span class="boxrow">${l.slice(0, 3).map((i, j) => boxDish(i, COLORS[j])).join('')}</span><span><b>${x('title')}</b><span>${x('cardL')}</span></span></a>`;
+}
+
+const opts = p => ({ n: p.n, fz: p.fz && !p.two, goal: p.goal, off: offSeason(), f: { veg: p.veg, vegan: p.vegan, pork: p.pork, k: p.micro ? 1 : 2 } });
+// Without enough dishes that freeze, fall back on two sessions rather than on an empty page.
+function make(p) { p.two = false; p.did = []; p.sh = {}; let l = choose(opts(p)); if (!l && p.fz) { p.two = true; l = choose(opts(p)); } p.list = l || []; }
+
+// A session cooked on another day than planned takes its boxes with it: the time between cooking and eating never grows.
+function build(p) {
+  const u = unfold(p.list, p.n, p.fz && !p.two);
+  u.sessions.forEach((s, j) => { const d = p.sh?.[j] || 0; s.day += d; s.dishes.forEach(z => z.boxes.forEach(b => { b.day += d; b.at = b.day * 2 + b.eve; })); });
+  u.meals.sort((a, b) => a.at - b.at); return u;
+}
+export function prep(view) {
+  const f = store.get('f', {}), old = saved();
+  const p = { n: 5, fz: false, goal: 'even', d: sunday(), veg: !!f.veg, vegan: !!f.vegan, pork: !!f.pork, micro: f.k < 2, did: [], ...(old || {}) };
+  // A plan whose last box is behind us makes room for the next one.
+  if (!old || addDays(p.d, 5 + Math.max(0, ...Object.values(p.sh || {}))) < night()) { p.d = sunday(); make(p); }
+  const set = () => store.set('prep', p);
+  const render = () => {
+    set();
+    const { sessions, meals } = p.list.length ? build(p) : { sessions: [], meals: [] }, cost = meals.reduce((a, b) => a + REC[b.i].c, 0), avg = k => meals.reduce((a, b) => a + nut(b.i)[k], 0) / (meals.length || 1), noK = store.get('hidek', false);
+    const line = [...new Set(meals.map(b => b.line))], color = b => COLORS[line.indexOf(b.line) % 5], boxes = meals.filter(b => b.where !== 'now').length;
+    const days = [...new Set(meals.map(b => b.day))];
+    const meal = b => { const r = REC[b.i]; return `<a class="meal" href="#/cook/${b.i}">${b.where === 'now' ? dish(b.i, false) : boxDish(b.i, color(b))}<span><small>${x(b.eve ? 'eve' : 'noon')}</small><b>${esc(L(r.n))}</b><small>${b.where === 'now' ? x('now') : `${x(b.where)}, ${x(coldBox(b.i) ? 'cold' : 'hot')}`}</small></span></a>`; };
+    const session = (s, j) => { const date = addDays(p.d, s.day), did = p.did.includes(j); return `<section class="session${did ? ' did' : ''}"><h3>${Cap(dayName(date))}, ${x('about', minutes(s))}</h3>${s.dishes.length > 1 ? `<p>${x('order')}</p>` : ''}<ol>${[...s.dishes].sort((a, b) => REC[b.i].m - REC[a.i].m).map(d => `<li><a href="#/cook/${d.i}/x${d.slots.length}">${dish(d.i)}<span><b>${esc(L(REC[d.i].n))}</b><span class="meta">${d.slots.length === 1 ? x('x1') : x('x', d.slots.length)}, ${REC[d.i].m} min</span></span></a>${did ? '' : `<button class="link" data-swap="${d.line}" aria-label="${x('swap')}${col()} ${esc(L(REC[d.i].n))}">${x('swap')}</button>`}</li>`).join('')}</ol>
+      ${did ? `<p class="hint">✓ ${x('did')}</p>` : `<div class="acts"><button class="btn" data-start="${j}">${x('start')}</button><button class="link" data-cal="${j}">${x('cal')}</button></div>`}</section>`; };
+    view.innerHTML = field(x('title'), x('lead'), boxDish(p.list[0] ?? 75, COLORS[0]), `<div class="opts"><div><h3>${x('meals')}</h3>${seg('n', [['5', x('m5')], ['10', x('m10')]], String(p.n), x('meals'))}</div><div><h3>${x('goal')}</h3>${seg('goal', GOALS.map(g => [g, x(g)]), p.goal, x('goal'))}</div></div>`)
+        .replace('<h1>', `<a class="back" href="#/cook">${t('backCook')}</a><h1>`) + `<div class="in prep">
+      <div class="togs row"><label class="lab pday">${x('day')}<select id="pday" ${p.did.length ? 'disabled' : ''}>${Array.from({ length: 8 }, (_, j) => addDays(now(), j)).concat(p.d < now() ? [p.d] : []).sort().map(d => `<option value="${d}" ${d === p.d ? 'selected' : ''}>${dayName(d, { weekday: 'long', day: 'numeric', month: 'short' })}</option>`).join('')}</select></label>${CHIPS.map(k => `<label class="chip tg"><input type="checkbox" data-o="${k}" ${p[k] ? 'checked' : ''}>${x(k)}</label>`).join('')}</div>
+      ${!p.list.length ? `<p class="empty">${x('few')}</p>` : `
+      <div class="h2r sum"><p><span class="num">${euro(cost)}</span> ${x('sum', meals.length, euro(cost / meals.length))}</p><button class="btn ghost" id="again">${x('again')}</button></div>
+      <p class="muted">${x('avg')}${col()} ${noK ? '' : `${num(Math.round(avg('k') / 10) * 10, 0)}\u00a0kcal, `}${num(avg('p'), 0)}\u00a0g ${L(['protein', 'de protéines'])}, ${num(avg('c'), 0)}\u00a0g ${L(['carbohydrates', 'de glucides'])}, ${num(avg('f'), 0)}\u00a0g ${L(['fat', 'de lipides'])}, ${num(avg('b'), 0)}\u00a0g ${L(['fibre', 'de fibres'])}.</p>
+      ${p.two ? `<p class="note">${x('noFz')}</p>` : ''}
+      <h2>${x('week')}</h2><ol class="days n${p.n}">${days.map(d => `<li><h3>${Cap(dayName(addDays(p.d, d)))}</h3>${meals.filter(b => b.day === d).map(meal).join('')}</li>`).join('')}</ol>
+      <h2>${x(sessions.length > 1 ? 'ses2' : 'ses1')}</h2><div class="sessions">${sessions.map(session).join('')}</div>
+      <div class="tip"><p>${x('boxes', boxes)} ${x('early')}</p><p>${x('go')}</p>${srcLine(['guide', 'fridge'])}</div>
+      <p class="read">${x(sessions.length > 1 ? 'why2' : 'whyF')} ${srcLine(['guide', 'cereus', 'home'])}</p><details class="method"><summary>${x('rules')}</summary><div class="rules">${['cool', 'starch', 'left', 'reheat', ...(p.fz ? ['freeze', 'thaw'] : [])].map(rule).join('')}</div></details>
+      <button class="btn" id="all">${x('shop')}</button>`}${shopCard()}
+      <p><b>${x('dinners')}</b> <a href="#/cook/plan">${x('dinnersL')}</a></p></div>`;
+    view.querySelectorAll('[data-seg]').forEach(g => { g.onclick = e => { const b = e.target.closest('button'); if (!b) return; const k = g.dataset.seg; if (k === 'n') p.n = +b.dataset.v; else p.goal = b.dataset.v; make(p); render(); $(`[data-seg=${k}] [aria-pressed=true]`).focus({ preventScroll: true }); }; });
+    view.querySelectorAll('[data-o]').forEach(c => { c.onchange = () => { p[c.dataset.o] = c.checked; make(p); const y = scrollY; render(); scrollTo(0, y); $(`[data-o=${c.dataset.o}]`).focus({ preventScroll: true }); }; });
+    $('#pday').onchange = e => { p.d = e.target.value; const y = scrollY; render(); scrollTo(0, y); $('#pday').focus({ preventScroll: true }); };
+    wireShop(); if (!p.list.length) return;
+    $('#again').onclick = () => { make(p); render(); };
+    view.querySelectorAll('[data-swap]').forEach(b => { b.onclick = () => { const j = +b.dataset.swap, l = choose({ ...opts(p), ban: p.list[j] }, Math.random, p.list.map((v, n) => n === j ? null : v)); if (!l) return toast(x('few')); p.list = l; const y = scrollY; render(); scrollTo(0, y); $(`[data-swap="${j}"]`).focus({ preventScroll: true }); }; });
+    view.querySelectorAll('[data-start]').forEach(b => { b.onclick = () => start(+b.dataset.start); });
+    view.querySelectorAll('[data-cal]').forEach(b => { b.onclick = () => { const s = sessions[+b.dataset.cal]; calendar(x('calT', s.dishes.map(d => L(REC[d.i].n)).join(', ')), new Date(addDays(p.d, s.day) + 'T18:00').getTime()); }; });
+    $('#all').onclick = () => { const own = new Set(store.get('ing', [])), need = {}; meals.forEach(({ i }) => Object.keys(REC[i].q).forEach(k => { const [a, u] = buyQ(i, k), key = k + '|' + u; (need[key] ||= [k, [0, u]])[1][0] += a; })); addShop(Object.values(need).filter(([k]) => !own.has(k))); $('#shop').outerHTML = shopCard(); wireShop(); toast(t('added')); $('#shop').scrollIntoView({ block: 'start' }); };
+  };
+  render();
+}
+// One countdown for the whole session, from the first dish off the heat. today.js shows it, then puts each box where it belongs.
+function start(j) {
+  const p = saved(); if (!p) return;
+  if (store.get('pot', null)) { toast(x('busy')); location.hash = '#/now'; return; }
+  const today = night();
+  const late = daysBetween(addDays(p.d, layout(p.n, p.fz && !p.two)[j][0] >> 1), today);
+  if (late) { if (j || p.did.length) p.sh = { ...p.sh, [j]: late }; else p.d = today; toast(x('moved')); }
+  const s = build(p).sessions[j];
+  p.did = [...new Set([...p.did, j])]; store.set('prep', p);
+  store.set('pot', { t: x('potN'), k: 'left', a: '', at: Date.now(), s: j, boxes: s.dishes.flatMap(d => d.boxes.filter(b => b.where !== 'now').map(b => ({ i: b.i, t: L(REC[b.i].n), k: kindOf(b.i), on: addDays(p.d, b.day), eve: b.eve, ...(b.where === 'freezer' && { fz: 1 }) }))) });
+  location.hash = '#/now';
+}
+// From the last step of a recipe: the first dish of its session starts the countdown, the next ones go back to the plan.
+export function potOf(i) {
+  const p = saved(); if (!p) { location.hash = '#/cook/prep'; return; }
+  const { sessions } = unfold(p.list, p.n, p.fz && !p.two), j = sessions.findIndex((s, n) => s.dishes.some(d => d.i === i) && !p.did.includes(n));
+  if (j < 0) location.hash = '#/cook/prep'; else start(j);
+}
