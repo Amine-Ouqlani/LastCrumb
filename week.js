@@ -2,7 +2,7 @@
 import { REC } from './data.js';
 import { F, D, DC, INGF } from './food.js';
 import { SLOTS, ymd, addDays, weekOf, parse, meals, daySum, count, plate, isVeg, week as results, ideas, similar } from './nutri.js';
-import { $, store, lang, L, esc, norm, num, t, col, srcLine, toast, seg, field, art, plateSvg, PLATE } from './ui.js';
+import { $, store, lang, L, esc, norm, num, t, col, srcLine, toast, seg, field, art, plateSvg, PLATE, sheet, head, loc } from './ui.js';
 
 // Recipes can be logged like any dish (one portion, plus a spoon of oil).
 const RP = REC.map(r => ({ ...r, p: [...r.i.map(k => INGF[k]), ['oil', 10]], a: r.a, k: '' }));
@@ -23,7 +23,6 @@ export function logRecipe(i) {
 const views = { '': journal, result, me };
 export function week(view, arg = '') { (views[arg] || journal)(view); }
 const tabs = k => `<div class="seg links">${[['', 'journal'], ['result', 'result'], ['me', 'me']].map(([a, n]) => `<a href="#/week${a && '/' + a}" ${a === k ? 'aria-current="page"' : ''}>${t(n)}</a>`).join('')}</div>`;
-const loc = () => lang === 'fr' ? 'fr-FR' : 'en-GB';
 const wname = days => { const o = { day: 'numeric', month: 'short' }; return days.includes(today()) ? t('thisW') : `${parse(days[0]).toLocaleDateString(loc(), o)} – ${parse(days[6]).toLocaleDateString(loc(), o)}`; };
 const nav = days => `<div class="wnav"><button class="rnd" data-w="-7" aria-label="${t('prevW')}">‹</button><b>${wname(days)}</b><button class="rnd" data-w="7" aria-label="${t('nextW')}" ${days[6] >= today() ? 'disabled' : ''}>›</button></div>`;
 const wireNav = go => { $('.wnav').onclick = e => { const b = e.target.closest('[data-w]'); if (b) { cur = addDays(cur, +b.dataset.w); if (cur > today()) cur = today(); go(); } }; };
@@ -60,13 +59,6 @@ function journal(view) {
 }
 
 // ---------- dish picker and composer ----------
-function sheet(html) {
-  $('dialog')?.remove();
-  const d = document.createElement('dialog'); d.className = 'sheet'; d.innerHTML = html; document.body.append(d); d.showModal();
-  d.addEventListener('close', () => d.remove()); d.addEventListener('click', e => { if (e.target === d || e.target.closest('[data-close]')) d.close(); });
-  return d;
-}
-const head = title => `<header class="shead"><h2>${title}</h2><button class="x" data-close aria-label="${t('close')}">×</button></header>`;
 function picker(slot, done) {
   const all = dishes(), mine = store.get('mine', {}), rec = store.get('recent', []).filter(x => all[x]), me = store.get('me', {});
   let c = slot === 'b' ? 'mo' : slot === 's' ? 'en' : 'pl';

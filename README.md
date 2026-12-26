@@ -2,15 +2,15 @@
 
 *Cook smart. Waste zero. Feed each other.*
 
-A static PWA for students, in **French and English** (it follows the phone's language; FR/EN switch at the top). No server, no account, no tracking, works offline. About 172 KB of files, about 64 KB once compressed by the host.
+A static PWA for students, in **French and English** (it follows the phone's language; FR/EN switch at the top). No server, no account, no tracking, works offline. About 450 KB of files, about 180 KB once compressed, a third of it the list of Crous places.
 
 | Tab | What it does |
 |---|---|
-| **Vérifier / Check** | Search 31 foods (French or English words) or filter by category: how long it keeps, where to store it, freezer advice, whether to wash it, and the rules with their sources. A second view, « Laver ? », says what to wash and what never to wash |
-| **Cuisiner / Cook** | Pick 2–4 ingredients, get matching recipes out of 21, with cost per portion. Each recipe page can add the dish to the week, put the leftovers in the fridge tracker and fill a shopping list |
-| **Ma semaine / My week** | Meal journal: 79 dishes, the 21 recipes, and « Composer un plat » for anything else, in small, normal or large portions. The plate fills up by food group. « Bilan » gives up to three improvements for dishes really eaten, says which benchmarks are reached, estimates whether the student eats enough (age, height, weight, activity), and suggests twists |
-| **Mon frigo / My fridge** | Interactive fridge map, and a tracker that counts down the days for leftovers and opened products, with eaten / thrown away counters |
-| **Plus / More** | Workshops, food drive, where to get help, every source with its status, about |
+| **Ce soir / Today** | The open fridge shows what to finish first. « J'ai cuisiné » starts a countdown (put leftovers away within 2 hours), then the leftovers land in the fridge by themselves. Tonight's idea, quick « Encore bon ? » search |
+| **Cuisiner / Cook** | 37 recipes, filtered by equipment (hob, microwave, nothing), time, vegetarian, vegan, favourites, or only what you have. Portions for 1, 2 or 4, step-by-step mode with timers, a week plan of 3, 5 or 7 dinners that finishes opened cans, one shopping list with amounts |
+| **Frigo / Fridge** | What needs eating first, with eaten / thrown away. « Tu pars ? » lists what will not wait. Fridge map |
+| **Bons plans / Deals** | €1 meal, 961 Crous places by name or distance, unsold food, food aid, student discounts, produce in season |
+| **Plus / More** | « Ma semaine » (optional journal), « Encore bon ? » (31 foods), « Laver ? », workshops, backup file, sources |
 
 ## Run it
 
@@ -55,13 +55,22 @@ Choices made on purpose:
 - Low weight for the height: the app never says that energy or protein is reached, and a note points to the student health service. Under 18: no benchmarks and no calculation, only ideas. Over 59: no calculation.
 - Vegetarians never get meat or fish ideas.
 
+## Deals (`deals.js`, `ru.json`)
+
+- Each offer shows its conditions, its source and the day it was checked. `sure: 0` shows « À vérifier ». After its `end` date, an offer disappears by itself.
+- `ru.json`: CNOUS open data (Licence Ouverte 2.0), copied on 26 December 2026. Hours can change and many places close in the holidays: the page says so.
+- « Autour de moi » computes distances on the phone. The position is never sent.
+- Seasons: ADEME, Impact CO2, copied on 26 December 2026.
+- Weekly supermarket promotions are left out: we found no reliable free source.
+
 ## Files
 
-`app.js` (router, Check, Cook, Fridge, More), `week.js` (journal, results, profile), `nutri.js` (calculation only, no page code), `food.js` (foods, dishes, upgrades), `data.js` (hygiene rules, recipes, sources), `ui.js` (helpers and all texts), `art.js` (drawings), `sw.js` (offline).
+`app.js` (router, Check, More), `today.js` (home, countdown), `cook.js` (recipes, step-by-step, plan, list), `fridge.js` (tracker, map), `deals.js` (offers, Crous, seasons), `week.js` (journal, results, profile), `nutri.js` (calculation only, no page code), `food.js` (foods, dishes, upgrades), `data.js` (hygiene rules, recipes, sources), `ui.js` (helpers and all texts), `art.js` (drawings), `sw.js` (offline), `fonts/` (Bagel Fat One and Figtree, SIL Open Font License), `relais/` (prototype for push reminders, not connected to the app).
 Everything the student enters stays in the browser's `localStorage`, under keys starting with `lc.`.
 
 ## Before publishing
 
 1. Open the « To verify » sources in a browser and check the wording.
 2. Fill in `EV` (dates, places, sign-up links).
-3. Increase `VERSION` in `sw.js` every time a file changes.
+3. Check every offer in `deals.js` again and update `CHECKED`.
+4. Increase `VERSION` in `sw.js` every time a file changes.

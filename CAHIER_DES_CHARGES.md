@@ -5,7 +5,7 @@
 | | |
 |---|---|
 | Projet | Projet d'engagement citoyen, par des étudiants, pour des étudiants |
-| Version de l'application | 3 |
+| Version de l'application | 4 |
 | Date du document | 26 décembre 2026 |
 | Porteur | Ahmed Amine Ouqlani ; reste de l'équipe : *à compléter* |
 | Encadrant, échéances, date de rendu | *à compléter* |
@@ -22,7 +22,9 @@ Beaucoup d'étudiants vivent seuls pour la première fois. Le projet part de tro
 2. **Dépendance au fast-food.** Sans bases de cuisine, sans temps ni idées pour de petits restes, on achète plus cher et moins équilibré.
 3. **Précarité alimentaire.** Pendant que des aliments sont jetés, d'autres étudiants ont du mal à payer leurs courses.
 
-> Ces constats sont des hypothèses de départ. Ils sont à appuyer par des chiffres sourcés ou une enquête sur le campus (voir § 11).
+Le troisième constat est appuyé par une enquête nationale : 29,6 % des étudiants étaient en insécurité alimentaire en 2024, et 11,7 % se sont vu refuser une aide alimentaire ou en auraient eu besoin (OVE, *Cahiers*, juillet 2026, 5 670 étudiants).
+
+> Les deux premiers constats restent des hypothèses, à vérifier par une enquête sur le campus (voir § 11).
 
 ## 2. Objectifs
 
@@ -58,6 +60,15 @@ L'application ne collecte aucune donnée. Ces mesures viendront donc de question
 
 ## 5. Exigences fonctionnelles de l'application
 
+### 5.0 Ce soir (accueil)
+
+| N° | Exigence | Critère d'acceptation | État |
+|---|---|---|---|
+| F25 | Dire quoi finir en premier, sans rien chercher | Le frigo ouvert montre les restes, du plus urgent au moins urgent | ✅ |
+| F26 | Prévenir avant la question | « J'ai cuisiné », puis compte à rebours : restes au frigo avant 2 heures, sinon on jette | 🟡 compte à rebours testé ; rappel par le calendrier à essayer sur téléphone |
+| F27 | Suivre le reste sans le saisir | « C'est au frigo » l'ajoute au suivi avec sa durée | ✅ |
+| F28 | Envoyer une vraie notification | Relais en ligne (`relais/`) | 🟡 prototype testé sur ordinateur, pas relié à l'application |
+
 ### 5.1 Vérifier : « Encore bon ? »
 
 | N° | Exigence | Critère d'acceptation | État |
@@ -72,17 +83,20 @@ L'application ne collecte aucune donnée. Ces mesures viendront donc de question
 
 | N° | Exigence | Critère d'acceptation | État |
 |---|---|---|---|
-| F6 | Proposer des recettes avec ce qu'on a | Choix de 2 à 4 ingrédients parmi 21 ; tri selon les ingrédients déjà là | ✅ |
-| F7 | Rester rapide et peu cher | 21 recettes, 15 min maximum, 0,70 à 1,50 € par portion (prix estimés) | ✅ |
-| F8 | Filtrer | Végétarien (15 recettes), 10 minutes maximum (7 recettes) | ✅ |
+| F6 | Proposer des recettes avec ce qu'on a | « Seulement ce que j'ai », parmi 31 ingrédients ; tri selon les ingrédients déjà là | ✅ |
+| F7 | Rester rapide et peu cher | 37 recettes, 15 min maximum, 0,70 à 1,60 € par portion (prix estimés) | ✅ |
+| F8 | Filtrer | Matériel (plaque, micro-ondes, rien), 10 minutes maximum (17 recettes), végétarien (30), végan, favoris | ✅ |
 | F9 | Détailler chaque recette | Une page avec ingrédients et étapes numérotées | ✅ |
-| F10 | Préparer les courses | Les ingrédients manquants vont dans une liste à cocher | ✅ |
+| F10 | Préparer les courses | Une liste à cocher avec les quantités, rangée par rayon, à partager | ✅ |
+| F29 | Cuisiner pas à pas | Une étape par écran, minuteurs, écran allumé si le téléphone le permet | ✅ |
+| F30 | Adapter les portions | 1, 2 ou 4 : les quantités changent aussi dans les étapes | ✅ |
+| F31 | Prévoir la semaine | 3, 5 ou 7 dîners qui partagent les ingrédients pour finir les boîtes ouvertes | ✅ |
 
 ### 5.3 Ma semaine
 
 | N° | Exigence | Critère d'acceptation | État |
 |---|---|---|---|
-| F11 | Noter tous les plats de la semaine | 4 moments par jour ; 79 plats et les 21 recettes ; portion petite, normale ou grande | ✅ |
+| F11 | Noter tous les plats de la semaine | 4 moments par jour ; 79 plats et les 37 recettes ; portion petite, normale ou grande | ✅ |
 | F12 | Noter un plat absent de la liste | « Composer un plat » à partir de ses ingrédients | ✅ |
 | F13 | Voir l'équilibre d'un coup d'œil | Une assiette par jour, remplie par groupe d'aliments ; semaines passées consultables | ✅ |
 | F14 | Dire si les repères sont atteints | Repères du § 6.2, avec un état clair et la source | ✅ |
@@ -98,14 +112,25 @@ L'application ne collecte aucune donnée. Ces mesures viendront donc de question
 | F19 | Montrer où ranger chaque aliment | Plan interactif ; l'étudiant indique où est sa zone la plus froide | ✅ |
 | F20 | Suivre les restes et produits ouverts | Compte à rebours en jours, du plus urgent au moins urgent | ✅ |
 | F21 | Voir ses progrès | Compteurs « Mangé » et « Jeté » | ✅ |
+| F32 | Partir sans rien perdre | « Tu pars ? » : la date de retour donne la liste de ce qui n'attendra pas | ✅ |
 
-### 5.5 Plus
+### 5.5 Bons plans
+
+| N° | Exigence | Critère d'acceptation | État |
+|---|---|---|---|
+| F33 | Expliquer le repas à 1 € | Conditions et source officielle | ✅ |
+| F34 | Trouver un resto U | 961 lieux Crous, par nom ou par distance ; la position ne quitte pas le téléphone | ✅ |
+| F35 | Lister invendus, aides et remises | Conditions, source et date de vérification pour chaque offre ; une offre finie disparaît | 🟡 deux remises de supermarché restent à vérifier |
+| F36 | Montrer les produits de saison | Par mois, avec des recettes (ADEME) | ✅ |
+
+### 5.6 Plus
 
 | N° | Exigence | Critère d'acceptation | État |
 |---|---|---|---|
 | F22 | Annoncer ateliers et collectes | Date, lieu et lien d'inscription | 🟡 emplacements prêts, dates et liens à remplir |
 | F23 | Orienter vers une aide alimentaire | Indications sur les services étudiants et le CROUS | ✅ |
-| F24 | Lister toutes les sources | 24 sources avec leur statut | ✅ |
+| F24 | Lister toutes les sources | 24 sources d'hygiène et de nutrition avec leur statut | ✅ |
+| F37 | Garder une copie de ses données | Un fichier à enregistrer, puis à restaurer sur un autre téléphone | ✅ |
 
 ## 6. Règles de calcul du bilan
 
@@ -152,14 +177,14 @@ L'application ne collecte aucune donnée. Ces mesures viendront donc de question
 | N1 | Gratuité | Site statique, hébergeable gratuitement | ✅ |
 | N2 | Vie privée | Aucun compte, aucun cookie de suivi ; tout reste dans le navigateur | ✅ |
 | N3 | Hors ligne | L'application s'ouvre sans réseau après une première visite | ✅ |
-| N4 | Légèreté | Objectif de départ : moins de 50 Ko | 🟡 environ 172 Ko, 64 Ko compressés |
+| N4 | Légèreté | Objectif de départ : moins de 50 Ko | 🟡 environ 450 Ko, 180 Ko compressés |
 | N5 | Téléphone d'abord | Aucun débordement à 360 px de large ; affichage ordinateur soigné | ✅ |
 | N6 | Bilingue | Tous les textes en français et en anglais | ✅ |
 | N7 | Lisibilité | Aucun texte sous 13 px, modes clair et sombre | ✅ |
-| N8 | Accessibilité | Audit complet (contrastes, clavier, lecteur d'écran) | ⬜ |
+| N8 | Accessibilité | Audit complet (contrastes, clavier, lecteur d'écran) | 🟡 contrastes mesurés ; clavier et lecteur d'écran à faire |
 | N9 | Vrais téléphones | Essai sur Android et iPhone | ⬜ |
 
-**Écart sur N4 :** le journal, les 79 plats et les dessins ont fait grossir l'application. L'équipe doit choisir entre relever l'objectif et réduire le contenu.
+**Écart sur N4 :** la liste des lieux Crous (156 Ko), les deux polices (43 Ko), le journal et les dessins ont fait grossir l'application. L'équipe doit choisir entre relever l'objectif et réduire le contenu.
 
 ## 8. Contenus et sources
 
@@ -183,11 +208,11 @@ L'application ne collecte aucune donnée. Ces mesures viendront donc de question
 
 ## 9. Design
 
-- **Principe :** affiches d'épicerie de style suisse, avec une couleur pleine par rubrique et des aliments dessinés en formes découpées.
-- **Image forte :** l'assiette qui se remplit selon ce qu'on mange, répétée sur les sept jours.
-- **Couleurs :** vert forêt `#1E3A2F`, terracotta, sauge, ocre, charbon `#1F2421`, fond crème.
-- **Typographie :** polices du système, titres condensés, rien à télécharger.
-- **Navigation :** 5 onglets (Vérifier, Cuisiner, Ma semaine, Mon frigo, Plus).
+- **Principe :** la lumière du frigo la nuit. Un fond aubergine, un frigo ouvert et éclairé, et une couleur franche par rubrique.
+- **Image forte :** le frigo de l'accueil, avec les vrais restes de l'étudiant sur les étagères.
+- **Couleurs :** aubergine `#2B1238`, blanc froid `#EDF4F3`, beurre `#FFCB3D`, tomate `#D23411`, glace `#BDE4F1`, rose radis `#FFB0C4`, vert `#17693F`.
+- **Typographie :** Bagel Fat One pour les titres, Figtree pour le texte (licences libres, fichiers dans l'application).
+- **Navigation :** 5 onglets (Ce soir, Cuisiner, Frigo, Bons plans, Plus). « Ma semaine » est dans Plus, facultative et sans rappel.
 - **Ton :** phrases courtes, tutoiement en français, jamais culpabilisant.
 
 ## 10. Architecture technique
@@ -197,7 +222,12 @@ HTML, CSS et JavaScript, sans framework ni dépendance extérieure.
 | Fichier | Rôle |
 |---|---|
 | `index.html`, `app.css` | structure et style |
-| `app.js` | navigation, Vérifier, Cuisiner, Mon frigo, Plus |
+| `app.js` | navigation, Encore bon ?, Plus |
+| `today.js` | accueil, compte à rebours |
+| `cook.js` | recettes, pas à pas, semaine de dîners, courses |
+| `fridge.js` | suivi des restes, plan du frigo, départ |
+| `deals.js`, `ru.json` | bons plans, lieux Crous, saisons |
+| `relais/` | prototype des notifications, pas encore relié |
 | `week.js` | journal, bilan, profil |
 | `nutri.js` | calculs seuls, testables sans navigateur |
 | `food.js` | aliments, plats, améliorations |
@@ -205,7 +235,7 @@ HTML, CSS et JavaScript, sans framework ni dépendance extérieure.
 | `ui.js`, `art.js` | textes et outils communs, dessins |
 | `sw.js`, `manifest.webmanifest` | hors ligne et installation sur le téléphone |
 
-**Données enregistrées :** langue, ingrédients choisis, liste de courses, suivi du frigo, repas, plats composés et profil. Tout est dans le `localStorage` du navigateur. Vider les données du navigateur efface tout, et rien n'est synchronisé entre deux appareils.
+**Données enregistrées :** langue, ingrédients choisis, liste de courses, suivi du frigo, repas, plats composés, profil, favoris, dîners prévus et resto U choisi. Tout est dans le `localStorage` du navigateur. Vider les données du navigateur efface tout, et rien n'est synchronisé entre deux appareils.
 
 ## 11. Actions sur le campus
 
@@ -219,6 +249,15 @@ HTML, CSS et JavaScript, sans framework ni dépendance extérieure.
 À organiser : salle, matériel, budget, partenaires, assurance, règles d'hygiène de l'atelier, gestion des allergènes. *Rien n'est engagé à ce jour.*
 
 ## 12. Vérifications
+
+**Faites sur la version 4 (ordinateur seulement)**
+
+- 19 adresses de pages, en français à 360 et 1280 px, en anglais à 360 et 820 px, en mode clair : aucun débordement.
+- Mode sombre : contrastes mesurés sur 13 pages en français, plus quelques captures.
+- Plat fait avec des restes : jamais suivi une deuxième fois depuis une recette.
+- Semaine prévue : jours entre deux usages d'une même boîte ouverte ; « Tu pars ? » avec un retour avant, entre et après les dates.
+- Compte à rebours avant, pendant et après 2 heures ; reste périmé ; minuteur ; portions × 2 et × 4 pour les 37 recettes.
+- Passage de la version 3 à la 4 sans perte de données ; hors ligne ; position refusée ou acceptée ; sauvegarde et restauration.
 
 **Faites sur la version 3**
 
@@ -240,13 +279,14 @@ HTML, CSS et JavaScript, sans framework ni dépendance extérieure.
 | Bilan pris pour un avis médical | Inquiétude, restriction alimentaire | Règles du § 6.4, avertissement, renvoi vers le service de santé étudiante |
 | Portions mal estimées | Bilan inexact | Fourchettes, estimations annoncées dans l'application |
 | Journal trop long à remplir | Abandon | Plats récents, copie de la veille, profil facultatif |
+| Offre périmée ou resto U fermé | Déplacement inutile, perte de confiance | Date de vérification affichée, date de fin, relecture à chaque rentrée |
 | Peu de participants aux actions | Impact faible | Associations étudiantes et CROUS à contacter |
 
 ## 14. Livrables
 
 | Livrable | État |
 |---|---|
-| Application web, version 3 | ✅ dans le dépôt local, pas encore publiée |
+| Application web, version 4 | ✅ dans le dépôt local, pas encore publiée |
 | README technique | ✅ |
 | Cahier des charges | ✅ ce document |
 | Carte de recettes à QR code | ⬜ |
@@ -255,7 +295,7 @@ HTML, CSS et JavaScript, sans framework ni dépendance extérieure.
 
 ## 15. Reste à faire, par ordre de priorité
 
-1. Relire les 8 sources du § 8 et régler le point faible.
+1. Relire les 8 sources du § 8 et régler le point faible ; vérifier les deux remises de supermarché.
 2. Essayer l'application sur de vrais téléphones, puis avec quelques étudiants.
 3. Publier l'application : le QR code a besoin de son adresse définitive.
 4. Créer la carte de recettes et le déroulé de l'atelier.

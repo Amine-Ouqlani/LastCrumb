@@ -1,22 +1,23 @@
 // The LastCrumb – pocket web guide. No framework, no server, no tracking. FR / EN.
-import { S, Z, W, C, I, ING, REC, EV } from './data.js';
-import { $, store, lang, setLang, L, esc, norm, t, col, srcLine, rule, toast, seg, field, art } from './ui.js';
-import { ART } from './art.js';
-import { D } from './food.js';
-import { ymd, addDays, daysBetween, parse } from './nutri.js';
-import { week, logRecipe } from './week.js';
+import { S, Z, W, C, I, EV } from './data.js';
+import { $, store, lang, setLang, L, esc, norm, t, col, srcLine, rule, toast, field, art } from './ui.js';
+import { fridge } from './fridge.js';
+import { cook } from './cook.js';
+import { deals } from './deals.js';
+import { today, stopTick } from './today.js';
+import { week } from './week.js';
 
 const view = $('#view');
 const kind = it => it.d === 'dlc' ? 'k-dlc' : /h$/.test(it.b[0]) ? 'k-soon' : /day/.test(it.b[0]) ? 'k-ok' : 'k-info';
-const euro = c => `${c.toFixed(2).replace('.', lang === 'fr' ? ',' : '.')} €`;
 const checkTabs = cur => `<div class="seg links"><a href="#/check" ${cur === 'check' ? 'aria-current="page"' : ''}>${t('stillgood')}</a><a href="#/wash" ${cur === 'wash' ? 'aria-current="page"' : ''}>${t('washit')}</a></div>`;
 
 // ---------- Check ----------
 let cat = 'all', query = '';
 function check(arg) {
+  const from = store.get('q', ''); if (from) { query = from; cat = 'all'; store.del('q'); }
   if (arg && I[+arg]) return item(I[+arg]);
   view.innerHTML = field(t('checkT'), t('checkL'), art('egg'), `
-      <div class="search"><svg viewBox="0 0 24 24" aria-hidden="true">${ICON.check}</svg>
+      <div class="search"><svg viewBox="0 0 24 24" aria-hidden="true">${LENS}</svg>
       <input type="search" id="q" placeholder="${esc(t('search'))}" aria-label="${esc(t('checkT'))}" autocomplete="off" value="${esc(query)}"></div>${checkTabs('check')}`) + `
     <div class="in">
     <div class="row" id="cats" role="group" aria-label="${esc(t('menu'))}">${[['all', t('all')], ...Object.entries(C).map(([k, n]) => [k, L(n)])].map(([k, n]) => `<button class="chip" data-c="${k}" aria-pressed="${cat === k}">${esc(n)}</button>`).join('')}</div>
@@ -60,155 +61,48 @@ function wash() {
   view.innerHTML = field(t('washT'), t('washL'), art('tomato'), checkTabs('wash')) + `<div class="in"><div class="two">${list('yes')}${list('no')}</div><p class="note">${esc(L(W.note))} ${srcLine(['wash'])}</p></div>`;
 }
 
-// ---------- Cook ----------
-const card = (r, i, extra = '') => `<a class="rcard" href="#/cook/${i}">${art(r.a)}<span><b>${esc(L(r.n))}</b><span class="meta">${r.m} min, ≈ ${euro(r.c)}</span>${extra}</span></a>`;
-function shopCard() {
-  const list = store.get('shop', []);
-  return `<section class="shop" id="shop"><h2>${t('shopT')}</h2>${list.length ? `<ul class="ticks">${list.map((x, i) => `<li><label><input type="checkbox" data-i="${i}" ${x.ok ? 'checked' : ''}><span>${esc(L(ING[x.k]))}</span></label></li>`).join('')}</ul>${list.some(x => x.ok) ? `<button class="btn ghost" id="shopclr">${t('shopDone')}</button>` : ''}` : `<p class="muted">${t('shopL')}</p>`}</section>`;
-}
-function wireShop() {
-  const el = $('#shop'); if (!el) return;
-  el.onchange = e => { const l = store.get('shop', []); l[+e.target.dataset.i].ok = e.target.checked; store.set('shop', l); el.outerHTML = shopCard(); wireShop(); };
-  el.onclick = e => { if (e.target.id === 'shopclr') { store.set('shop', store.get('shop', []).filter(x => !x.ok)); el.outerHTML = shopCard(); wireShop(); } };
-}
-function cook(arg) {
-  if (arg && REC[+arg]) return recipe(+arg);
-  const sel = new Set(store.get('ing', []).filter(k => ING[k]));
-  const f = store.get('f', { veg: false, quick: false });
-  view.innerHTML = field(t('cookT'), t('cookL'), art('pasta')) + `<div class="in">
-    <div class="ings" id="ings">${['s', 'p', 'v', 'd'].map(g => `<div class="ing"><span class="glabel"><i class="dot g-${g}"></i>${t('g' + g)}</span><div class="row wrap" role="group" aria-label="${esc(t('g' + g))}">${Object.entries(ING).filter(([, v]) => v[2] === g).map(([k, v]) => `<button class="chip" data-k="${k}" aria-pressed="${sel.has(k)}">${esc(L(v))}</button>`).join('')}</div></div>`).join('')}</div>
-    <div class="bar"><label class="toggle"><input type="checkbox" id="fv" ${f.veg ? 'checked' : ''}>${t('veg')}</label>
-      <label class="toggle"><input type="checkbox" id="fq" ${f.quick ? 'checked' : ''}>${t('quick')}</label>
-      <button class="btn ghost" id="clr">${t('reset')}</button><span class="muted">${t('pantry')}</span></div>
-    <div id="out" aria-live="polite"></div>${shopCard()}</div>`;
-  const out = $('#out');
-  const draw = () => {
-    store.set('ing', [...sel]); store.set('f', f);
-    const all = REC.map((r, i) => ({ r, i, have: r.i.filter(k => sel.has(k)) })).filter(o => (!f.veg || o.r.veg) && (!f.quick || o.r.m <= 10));
-    const list = sel.size < 2 ? all : all.filter(o => o.have.length >= 2).sort((a, b) => (b.have.length - a.have.length) || (a.r.i.length - b.r.i.length) || a.r.c - b.r.c);
-    out.innerHTML = `${sel.size < 2 ? `<p class="hint">${t('pick2')}</p>` : ''}${list.length ? `<div class="recipes">${list.map(({ r, i, have }) => {
-      const miss = r.i.filter(k => !sel.has(k));
-      return card(r, i, sel.size < 2 ? '' : `<span class="meta ${miss.length ? 'miss' : 'full'}">${t('have')} ${have.length}/${r.i.length}${miss.length ? `, ${t('missing')}${col()} ${miss.map(k => esc(L(ING[k]).toLowerCase())).join(', ')}` : ''}</span>`);
-    }).join('')}</div><p class="muted">${t('priceNote')}</p>` : `<p class="empty">${t('noRec')}</p>`}`;
-  };
-  $('#ings').onclick = e => {
-    const b = e.target.closest('.chip'); if (!b) return;
-    const k = b.dataset.k;
-    if (sel.has(k)) sel.delete(k); else if (sel.size < 4) sel.add(k); else return toast(t('max4'));
-    b.setAttribute('aria-pressed', sel.has(k)); draw();
-  };
-  $('#fv').onchange = e => { f.veg = e.target.checked; draw(); };
-  $('#fq').onchange = e => { f.quick = e.target.checked; draw(); };
-  $('#clr').onclick = () => { sel.clear(); $('#ings').querySelectorAll('.chip').forEach(c => c.setAttribute('aria-pressed', 'false')); draw(); };
-  draw(); wireShop();
-}
-function recipe(i) {
-  const r = REC[i], sel = new Set(store.get('ing', [])), miss = r.i.filter(k => !sel.has(k)), some = miss.length < r.i.length;
-  view.innerHTML = field(esc(L(r.n)), `${r.m} min, ≈ ${euro(r.c)} ${t('perPortion')}`, art(r.a), `<div class="acts"><button class="btn light" id="rw">${t('toWeek')}</button><button class="btn line" id="rl">${t('keepLeft')}</button></div>`)
-    .replace('<h1>', `<a class="back" href="#/cook">${t('backCook')}</a><h1>`) + `
-    <div class="in two"><section><h2>${t('ingr')}</h2><ul class="parts">${r.i.map(k => `<li><i class="dot g-${ING[k][2]}"></i>${esc(L(ING[k]))}</li>`).join('')}</ul>
-      <button class="btn" id="rs">${t(some && miss.length ? 'shopAdd' : 'shopAll')}</button><p class="muted">${t('pantry')}</p></section>
-    <section><h2>${t('steps')}</h2><ol class="steps">${r.s.map(s => `<li>${esc(L(s))}</li>`).join('')}</ol></section></div><div class="in">${shopCard()}</div>`;
-  $('#rw').onclick = () => logRecipe(i);
-  $('#rl').onclick = () => {
-    const k = r.i.some(x => x === 'rice' || x === 'pasta') || r.a === 'soup' ? 'starch' : 'left', tr = store.get('track', []);
-    tr.push({ t: L(r.n).slice(0, 40), k, d: ymd(new Date()), n: TYPES[k][0], a: r.a }); store.set('track', tr); toast(t('leftOk'));
-  };
-  $('#rs').onclick = () => {
-    const l = store.get('shop', []); (some && miss.length ? miss : r.i).forEach(k => { if (!l.some(x => x.k === k && !x.ok)) l.push({ k }); });
-    store.set('shop', l); $('#shop').outerHTML = shopCard(); wireShop(); toast(t('added'));
-  };
-  wireShop();
-}
-
-// ---------- My fridge: map + tracker ----------
-const TYPES = { left: [3, 'tLeft'], starch: [2, 'tStarch'], egg: [1, 'tEgg'], open: [0, 'tOpen'] };
-const guess = name => {
-  const ws = norm(name).split(/[^a-z]+/).filter(w => w.length > 2);
-  const hit = list => list.find(x => ws.some(w => norm(x.n.join(' ') + ' ' + x.k).split(/[^a-z]+/).includes(w)));
-  return (hit(I) || hit(Object.values(D)) || { a: 'pot' }).a;
-};
-const at = (k, x, y, s) => `<svg x="${x}" y="${y}" width="${s}" height="${s}" viewBox="0 0 64 64">${ART[k]}</svg>`;
-function fridge(zoneArg) {
-  let cold = store.get('cold', '?'), zone = Z[zoneArg] ? zoneArg : 'cold';
-  const items = store.get('track', []);
-  const render = () => {
-    const today = ymd(new Date());
-    const rows = items.map((x, i) => ({ ...x, i, by: addDays(x.d, x.n), a: x.a || guess(x.t) })).sort((a, b) => a.by < b.by ? -1 : 1);
-    const fmt = s => parse(s).toLocaleDateString(lang === 'fr' ? 'fr-FR' : 'en-GB', { weekday: 'short', day: 'numeric', month: 'short' });
-    const left = r => { const n = daysBetween(today, r.by); return n < 0 ? [t('toss'), 'k-dlc', '!'] : n === 0 ? [t('today'), 'k-dlc', '0'] : n === 1 ? [t('tomorrow'), 'k-soon', '1'] : [t('inDays', n), 'k-ok', n]; };
-    const shelf = pos => cold === pos ? 'cold' : 'mid';
-    const lab = pos => cold === pos ? L(Z.cold.n).split(' (')[0] : L([pos === 'top' ? 'Top shelf' : 'Bottom shelf', pos === 'top' ? 'Étagère du haut' : 'Étagère du bas']) + (cold === '?' ? ' ?' : '');
-    const shelves = [['frz', 16, 66, L(Z.frz.n) + ' ★', ['frost', 'bread']], [shelf('top'), 90, 82, lab('top'), cold === 'top' ? ['chicken', 'fish', 'ham'] : ['yogurt', 'cheese']],
-      ['mid', 180, 82, L(Z.mid.n), ['pot', 'cheese', 'yogurt']], [shelf('bottom'), 270, 82, lab('bottom'), cold === 'bottom' ? ['chicken', 'fish', 'ham'] : ['stew', 'butter']], ['crisp', 360, 64, L(Z.crisp.n), ['carrot', 'veg', 'salad']]];
-    // Opened fresh products belong in the coldest zone: off the map while we don't know where it is.
-    const open = rows.filter(r => r.k === 'open').slice(0, 3), home = rows.filter(r => r.k !== 'open').slice(0, 3);
-    const onShelf = (id, s) => id === 'cold' ? open : s === 2 ? home : [];
-    const svg = `<svg class="fr" viewBox="0 0 330 446" role="group" aria-label="${esc(t('mapT'))}"><rect x="30" y="430" width="40" height="16" rx="4" fill="#1E3A2F"/><rect x="258" y="430" width="40" height="16" rx="4" fill="#1E3A2F"/><rect width="330" height="438" rx="28" fill="#FFFDF8"/>
-      ${shelves.map(([id, y, h, n, a], s) => `<g class="z${id === zone ? ' on' : ''}" data-z="${id}" tabindex="0" role="button" aria-label="${esc(n)}"><rect class="zb" x="16" y="${y}" width="212" height="${h}" rx="10"/><text x="26" y="${y + 18}">${esc(n)}</text>
-        ${onShelf(id, s).length ? onShelf(id, s).map((r, i) => { const [, k, b] = left(r); return at(r.a, 24 + i * 66, y + 26, 52) + `<g class="bdg ${k}"><circle cx="${74 + i * 66}" cy="${y + 34}" r="11"/><text x="${74 + i * 66}" y="${y + 39}" text-anchor="middle">${b}</text></g>`; }).join('') : a.map((k, i) => at(k, 28 + i * 64, y + (h > 70 ? 28 : 21), h > 70 ? 50 : 42)).join('')}</g>`).join('')}
-      <g class="z${zone === 'door' ? ' on' : ''}" data-z="door" tabindex="0" role="button" aria-label="${esc(L(Z.door.n))}"><rect class="zb" x="238" y="16" width="76" height="408" rx="10"/><text x="276" y="36" text-anchor="middle">${esc(L(Z.door.n).split(' (')[0])}</text>${['shell', 'butter', 'milk', 'juice'].map((k, i) => at(k, 250, 58 + i * 92, 54)).join('')}</g></svg>`;
-    const sv = store.get('saved', { e: 0, t: 0 });
-    view.innerHTML = field(t('fridgeT'), t('mapL'), svg, `<div class="zone" aria-live="polite"><h2>${esc(L(Z[zone].n))}</h2><p>${esc(L(Z[zone].d))}</p>${zone === 'cold' && cold === '?' ? `<p>${t('coldNote')}</p>` : ''}</div>
-        <div class="coldq"><h3>${t('coldQ')}</h3>${seg('cold', [['top', t('top')], ['bottom', t('bottom')], ['?', t('dunno')]], cold, t('coldQ'))}<p class="fine">${t('coldL')}</p></div>`, 'f-fridge') + `
-      <div class="in"><h2>${t('trackT')}</h2><p class="muted">${t('trackL')}</p>
-        ${rows.length ? `<ul class="items">${rows.map(r => { const [s, k] = left(r); return `<li>${art(r.a)}<span class="nm"><b>${esc(r.t)}</b><span class="muted">${t('eatBy')} ${fmt(r.by)}</span></span>
-          <span class="left ${k}">${s}</span><span class="two-b"><button class="btn sm" data-e="${r.i}">${t('ate')}</button><button class="btn sm ghost" data-t="${r.i}">${t('threw')}</button></span></li>`; }).join('')}</ul>` : `<p class="empty">${t('emptyTrack')}</p>`}
-        ${sv.e + sv.t ? `<p class="score"><b>${t('savedN', sv.e)}</b>, ${t('tossN', sv.t)}</p>` : ''}
-        <form class="form" id="add">
-          <label>${t('what')}<input id="tn" required maxlength="40" placeholder="${esc(t('ex'))}"></label>
-          <label>${t('type')}<select id="tt">${Object.entries(TYPES).map(([k, v]) => `<option value="${k}">${t(v[1])}</option>`).join('')}</select></label>
-          <label>${t('made')}<input type="date" id="td" value="${today}" max="${today}" required></label>
-          <label id="tdl" hidden>${t('days')}<input type="number" id="tx" min="1" max="60" value="3"></label>
-          <button class="btn">${t('add')}</button></form>
-        ${zone === 'frz' ? `<div class="rules">${rule('freeze')}</div>` : ''}
-        <h2>${t('care')}</h2><ul class="care">${['care1', 'care2', 'care3', 'care4'].map(k => `<li>${t(k)}</li>`).join('')}</ul>${srcLine(['guide', 'fridge'])}</div>`;
-    $('#tt').onchange = e => { $('#tdl').hidden = e.target.value !== 'open'; };
-    $('#add').onsubmit = e => {
-      e.preventDefault();
-      const name = $('#tn').value.trim(); if (!name) return;
-      const k = $('#tt').value, n = k === 'open' ? Math.max(1, Math.min(60, +$('#tx').value || 1)) : TYPES[k][0];
-      items.push({ t: name, k, d: $('#td').value, n }); store.set('track', items); render(); toast(t('added'));
-    };
-    const out = (i, key) => { items.splice(i, 1); store.set('track', items); sv[key]++; store.set('saved', sv); render(); };
-    view.querySelectorAll('[data-e]').forEach(b => b.onclick = () => out(+b.dataset.e, 'e'));
-    view.querySelectorAll('[data-t]').forEach(b => b.onclick = () => out(+b.dataset.t, 't'));
-    $('[data-seg=cold]').onclick = e => { const b = e.target.closest('button'); if (b) { cold = b.dataset.v; store.set('cold', cold); render(); } };
-    const map = $('.fr'), pick = e => { const g = e.target.closest('.z'); if (g) { const i = [...map.querySelectorAll('.z')].indexOf(g); zone = g.dataset.z; render(); view.querySelectorAll('.fr .z')[i].focus({ preventScroll: true }); } };
-    map.onclick = pick; map.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pick(e); } };
-  };
-  render();
-}
-
 // ---------- More: community, sources, about ----------
+const M = {
+  title: ['Everything else', 'Tout le reste'], w1: ['What you eat, and simple ways to improve it. Optional, no reminders.', 'Ce que tu manges, et comment l’améliorer simplement. Facultatif, sans rappel.'], w2: ['Search a food or a leftover, with the official source.', 'Cherche un aliment ou un reste, avec la source officielle.'], w3: ['What to rinse, and what never to rinse.', 'Ce qu’on rince, et ce qu’on ne rince jamais.'],
+  data: ['Your data', 'Tes données'], dataL: ['Everything is on this phone. Save a copy before changing phones.', 'Tout est sur ce téléphone. Garde une copie avant d’en changer.'], exp: ['Save a copy', 'Enregistrer une copie'], imp: ['Restore a copy', 'Restaurer une copie'], impOk: ['Restored', 'Restauré'], impNo: ['This file is not a LastCrumb copy.', 'Ce fichier n’est pas une copie LastCrumb.'], impQ: ['Replace what is on this phone with this copy?', 'Remplacer ce qu’il y a sur ce téléphone par cette copie ?'],
+};
+const x = k => L(M[k]);
+const KEYS = ['lang', 'track', 'saved', 'log', 'mine', 'recent', 'me', 'shop', 'ing', 'f', 'fav', 'plan', 'ru', 'cold', 'people', 'pot', 'hidek'];
 function more() {
-  view.innerHTML = field(t('moreT'), t('moreL'), art('bag')) + `<div class="in">
-    <div class="two">${EV.map(e => `<div class="event"><h2>${esc(L(e.t))}</h2><p>${esc(L(e.p))}</p><p class="muted">${esc(L(e.w))}</p>${e.l ? `<a class="btn" href="${esc(e.l)}" target="_blank" rel="noopener">${t('signup')}</a>` : ''}</div>`).join('')}</div>
+  const big = (h, a, ti, tx, c) => `<a class="door ${c}" href="#/${h}">${art(a)}<span><b>${ti}</b><span>${tx}</span></span></a>`;
+  view.innerHTML = field(x('title'), '', art('bag')) + `<div class="in">
+    <div class="doors">${big('week', 'salad', t('week'), x('w1'), 'd1')}${big('check', 'egg', t('stillgood'), x('w2'), 'd2')}${big('wash', 'tomato', t('washit'), x('w3'), 'd3')}</div>
+    <h2>${t('moreT')}</h2><div class="two">${EV.map(e => `<div class="event"><h3>${esc(L(e.t))}</h3><p>${esc(L(e.p))}</p><p class="muted">${esc(L(e.w))}</p>${e.l ? `<a class="btn" href="${esc(e.l)}" target="_blank" rel="noopener">${t('signup')}</a>` : ''}</div>`).join('')}</div>
     <p class="muted">${t('sample')}</p>
-    <div class="two"><section><h2>${t('give')}</h2><p>${t('giveL')}</p></section><section><h2>${t('need')}</h2><p>${t('needL')}</p></section></div>
-    <h2 id="sources">${t('sources')}</h2><p class="muted">${t('sourcesL')}</p>
-    <ul class="srcs">${Object.values(S).map(s => `<li><a href="${s.u}" target="_blank" rel="noopener">${esc(s.n)}</a> <span class="tag">${t(['consumer', 'official', 'study'][s.o])}</span>${s.v === 'cited' ? ` <span class="tag warn">${t('toCheck')}</span>` : ''}</li>`).join('')}</ul>
+    <div class="two"><section><h2>${t('give')}</h2><p>${t('giveL')}</p></section><section><h2>${x('data')}</h2><p>${x('dataL')}</p><div class="acts"><button class="btn ghost" id="exp">${x('exp')}</button><label class="btn ghost">${x('imp')}<input type="file" id="imp" accept="application/json,.json" class="vh"></label></div></section></div>
+    <details class="method"><summary>${t('sources')}</summary><p class="muted">${t('sourcesL')}</p>
+    <ul class="srcs">${Object.values(S).map(s => `<li><a href="${s.u}" target="_blank" rel="noopener">${esc(s.n)}</a> <span class="tag">${t(['consumer', 'official', 'study'][s.o])}</span>${s.v === 'cited' ? ` <span class="tag warn">${t('toCheck')}</span>` : ''}</li>`).join('')}</ul></details>
     <h2>${t('about')}</h2><p class="read">${t('aboutL')}</p></div>`;
+  $('#exp').onclick = () => { const o = { app: 'lastcrumb', v: 4 }; KEYS.forEach(k => { const v = store.get(k, null); if (v !== null) o[k] = v; }); const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(o)], { type: 'application/json' })); a.download = 'lastcrumb.json'; a.click(); };
+  $('#imp').onchange = async e => { let o; try { o = JSON.parse(await e.target.files[0].text()); } catch { o = null; } e.target.value = ''; if (o?.app !== 'lastcrumb') return toast(x('impNo')); if (!confirm(x('impQ'))) return; KEYS.forEach(k => k in o ? store.set(k, o[k]) : store.del(k)); location.reload(); };
 }
 
 // ---------- router, tabs, language ----------
 const ICON = {
-  check: '<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>',
+  now: '<path d="M4 11.500L12 4l8 7.500V20H4z"/><path d="M9.500 20v-5.500h5V20"/>',
   cook: '<path d="M3 11h14v2a5 5 0 0 1-5 5H8a5 5 0 0 1-5-5z"/><path d="M17 12h4M7 8c0-1.5 1.5-1.5 1.5-3.5M11 8c0-1.5 1.5-1.5 1.5-3.5"/>',
-  week: '<circle cx="12" cy="12" r="9"/><path d="M12 12V6M12 12l5 3M12 12l-5 3"/>',
   fridge: '<rect x="5" y="2.5" width="14" height="19" rx="2.5"/><path d="M5 9h14M8.5 5v2M8.5 12v4"/>',
+  deals: '<path d="M3.500 12.500V4h8.500l8.500 8.500-8.500 8.500z"/><circle cx="8" cy="8.500" r="1.300"/>',
   more: '<circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/>',
 };
-const routes = { check, cook, week: a => week(view, a), fridge, more, wash };
+const LENS = '<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>';
+const routes = { now: () => today(view), check, cook: (a, b) => cook(view, a, b), week: a => week(view, a), fridge: a => fridge(view, a), deals: a => deals(view, a), more, wash };
+let last = '';
 function route() {
-  const [name, arg] = location.hash.replace(/^#\/?/, '').split('/');
-  const r = routes[name] ? name : 'check', tab = r === 'wash' ? 'check' : r;
+  const [name, arg, sub] = location.hash.replace(/^#\/?/, '').split('/');
+  const r = routes[name] ? name : 'now', look = r === 'wash' ? 'check' : r, tab = ICON[look] ? look : 'more', same = r === 'deals' && last === 'deals'; last = r;
   $('#tabs').innerHTML = Object.keys(ICON).map(k => `<a href="#/${k}" ${k === tab ? 'aria-current="page"' : ''}><svg viewBox="0 0 24 24" aria-hidden="true">${ICON[k]}</svg><span>${t(k)}</span></a>`).join('');
-  document.documentElement.lang = lang; document.body.dataset.v = tab;
+  document.documentElement.lang = lang; document.body.dataset.v = look; stopTick();
   document.querySelectorAll('.lang button').forEach(b => b.setAttribute('aria-pressed', b.dataset.lang === lang));
   $('dialog[open]')?.close();
-  routes[r](arg);
-  view.focus({ preventScroll: true }); window.scrollTo(0, 0);
+  routes[r](arg, sub);
+  view.focus({ preventScroll: true }); if (!same) window.scrollTo(0, 0);
+  const th = getComputedStyle(document.body).getPropertyValue('--f').trim(); if (th) $('meta[name=theme-color]').content = th;
 }
 $('.lang').onclick = e => { const b = e.target.closest('button'); if (b && b.dataset.lang !== lang) { setLang(b.dataset.lang); route(); } };
 addEventListener('hashchange', route);

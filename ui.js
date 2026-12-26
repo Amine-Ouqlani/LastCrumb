@@ -15,7 +15,7 @@ export const norm = s => s.toLowerCase().replace(/œ/g, 'oe').normalize('NFD').r
 export const num = (v, d = 1) => (+v.toFixed(d)).toLocaleString(lang === 'fr' ? 'fr-FR' : 'en-GB');
 
 const T = {
-  check: ['Check', 'Vérifier'], cook: ['Cook', 'Cuisiner'], fridge: ['My fridge', 'Mon frigo'], wash: ['Wash', 'Laver'], more: ['More', 'Plus'],
+  now: ['Today', 'Ce soir'], deals: ['Deals', 'Bons plans'], check: ['Still good?', 'Encore bon ?'], cook: ['Cook', 'Cuisiner'], fridge: ['Fridge', 'Frigo'], wash: ['Wash', 'Laver'], more: ['More', 'Plus'],
   checkT: ['Is it still good?', 'Encore bon ?'],
   checkL: ['Search a food or a leftover. Every answer comes with its official source.', 'Cherche un aliment ou un reste. Chaque réponse a sa source officielle.'],
   search: ['Rice, eggs, ham, soup…', 'Riz, œufs, jambon, soupe…'], all: ['All', 'Tout'],
@@ -49,7 +49,7 @@ const T = {
   ex: ['e.g. chili, rice, ham', 'ex. chili, riz, jambon'],
   emptyTrack: ['Nothing yet. Add tonight’s leftovers to get a reminder of when to eat them.', 'Rien pour l’instant. Ajoute les restes de ce soir pour savoir quand les manger.'],
   today: ['Today', 'Aujourd’hui'], tomorrow: ['Tomorrow', 'Demain'], inDays: ['{n} days', '{n} jours'], toss: ['Throw away', 'À jeter'], eatBy: ['eat by', 'avant le'], eaten: ['Eaten or thrown away', 'Mangé ou jeté'],
-  mapT: ['Where things go', 'Où ranger quoi'], mapL: ['Tap a zone. The coldest zone must stay at 0–4 °C.', 'Touche une zone. La zone la plus froide doit rester entre 0 et 4 °C.'],
+  mapT: ['Where things go', 'Où ranger quoi'], mapL: ['Tap a zone. The coldest zone must stay at 0–4 °C.', 'Touche une zone. La zone la plus froide doit rester entre 0 et 4 °C.'],
   coldQ: ['Where is your coldest zone?', 'Où est ta zone la plus froide ?'],
   coldL: ['Top or bottom, depending on the model. Look for the marking inside or in the manual, or leave a thermometer on each shelf overnight.', 'En haut ou en bas, selon le modèle. Cherche le repère à l’intérieur ou dans la notice, ou laisse un thermomètre une nuit sur chaque étagère.'],
   top: ['Top', 'En haut'], bottom: ['Bottom', 'En bas'], dunno: ['I don’t know yet', 'Je ne sais pas encore'],
@@ -123,7 +123,7 @@ const T = {
   act: ['Activity', 'Activité'], actl: ['Mostly sitting', 'Surtout assis'], actm: ['Active, sport most days', 'Actif, sport presque tous les jours'], acth: ['Very intense: physical job or daily training', 'Très intense : travail physique ou entraînement quotidien'],
   vegMe: ['I’m vegetarian', 'Je suis végétarien ou végétarienne'], saveMe: ['Save', 'Enregistrer'], saved: ['Saved', 'Enregistré'], badMe: ['Check the age, height and weight', 'Vérifie l’âge, la taille et le poids'],
   erase: ['Erase my meals and profile', 'Effacer mes repas et mon profil'], eraseQ: ['Erase all your meals, your dishes and your profile from this phone?', 'Effacer tous tes repas, tes plats et ton profil de ce téléphone ?'], erased: ['Erased', 'Effacé'],
-  toWeek: ['Add to my week', 'Ajouter à ma semaine'], keepLeft: ['Keep the leftovers', 'Garder les restes'], leftOk: ['Added to my fridge', 'Ajouté à mon frigo'], backCook: ['← All recipes', '← Toutes les recettes'], steps: ['Steps', 'Étapes'], ingr: ['For one', 'Pour une personne'],
+  toWeek: ['Add to my week', 'Ajouter à ma semaine'], keepLeft: ['Keep the leftovers', 'Garder les restes'], leftOk: ['Added to my fridge', 'Ajouté à mon frigo'], backCook: ['← All recipes', '← Toutes les recettes'], steps: ['Steps', 'Étapes'], ingr2: ['Ingredients', 'Ingrédients'],
   shopT: ['Shopping list', 'Liste de courses'], shopAdd: ['Add what’s missing to my list', 'Ajouter le manque à ma liste'], shopAll: ['Add to my list', 'Ajouter à ma liste'], shopL: ['Open a recipe and add what you’re missing.', 'Ouvre une recette et ajoute ce qui te manque.'], shopDone: ['Remove ticked items', 'Retirer les articles cochés'],
   ate: ['Eaten', 'Mangé'], threw: ['Thrown away', 'Jeté'], savedN: ['{n} saved from the bin', '{n} sauvés de la poubelle'], tossN: ['{n} thrown away', '{n} jetés'], study: ['scientific paper', 'étude scientifique'],
 };
@@ -136,3 +136,22 @@ export function toast(msg) { $('.toast')?.remove(); const d = document.createEle
 export const seg = (name, opts, cur, label) => `<div class="seg" role="group" aria-label="${esc(label)}" data-seg="${name}">${opts.map(([v, txt]) => `<button type="button" data-v="${v}" aria-pressed="${v === cur}">${esc(txt)}</button>`).join('')}</div>`;
 // Every page opens on a full-width colour field with one large drawing.
 export const field = (h1, lead, pic, more = '', cls = '') => `<section class="field ${cls}"><div class="in hero"><div class="txt"><h1>${h1}</h1>${lead ? `<p class="lead">${lead}</p>` : ''}${more}</div><div class="pic">${pic}</div></div></section>`;
+export const euro = c => `${c.toFixed(2).replace('.', lang === 'fr' ? ',' : '.')} €`;
+export const loc = () => lang === 'fr' ? 'fr-FR' : 'en-GB';
+export const hhmm = ms => new Date(ms).toLocaleTimeString(loc(), { hour: '2-digit', minute: '2-digit' });
+export function sheet(html, cls = '') {
+  $('dialog')?.remove();
+  const d = document.createElement('dialog'); d.className = 'sheet ' + cls; d.innerHTML = html; document.body.append(d); d.showModal();
+  d.addEventListener('close', () => d.remove()); d.addEventListener('click', e => { if (e.target === d || e.target.closest('[data-close]')) d.close(); });
+  return d;
+}
+export const head = title => `<header class="shead"><h2 tabindex="-1" autofocus>${title}</h2><button class="x" data-close aria-label="${t('close')}">×</button></header>`;
+export async function share(title, text) {
+  try { if (navigator.share) return await navigator.share({ title, text }); await navigator.clipboard.writeText(text); toast(L(['Copied', 'Copié'])); } catch { /* cancelled */ }
+}
+// A reminder without any server: a calendar event the phone rings by itself.
+export function calendar(title, at, note = '') {
+  const z = ms => new Date(ms).toISOString().replace(/[-:]|\.\d{3}/g, ''), e = s => s.replace(/([\\;,])/g, '\\$1').replace(/\n/g, '\\n');
+  const ics = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//LastCrumb//FR', 'BEGIN:VEVENT', `UID:${at}-${Math.random().toString(36).slice(2)}@lastcrumb`, `DTSTAMP:${z(Date.now())}`, `DTSTART:${z(at)}`, `DTEND:${z(at + 6e5)}`, `SUMMARY:${e(title)}`, `DESCRIPTION:${e(note)}`, 'BEGIN:VALARM', 'ACTION:DISPLAY', 'TRIGGER:PT0S', `DESCRIPTION:${e(title)}`, 'END:VALARM', 'END:VEVENT', 'END:VCALENDAR'].join('\r\n');
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([ics], { type: 'text/calendar' })); a.download = 'rappel-lastcrumb.ics'; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 3e4);
+}

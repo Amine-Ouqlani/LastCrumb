@@ -1,5 +1,5 @@
 // The LastCrumb – food drawings, cut-paper style. 64 × 64 units, palette colours only.
-const G = '#1E3A2F', T = '#C85A32', S = '#8FA893', O = '#D4A359', C = '#FFFDF8', K = '#1F2421', M = '#5F7D64', P = '#E8B49A', Y = '#F0D08A', B = '#7A4A2B';
+const G = '#17693F', T = '#EE4B2B', S = '#8ED3A6', O = '#F6A821', C = '#FFFFFF', K = '#2B1238', M = '#3C9A65', P = '#FFB4A6', Y = '#FFDA6B', B = '#8A4A2C';
 const p = (d, f, x = '') => `<path d="${d}" fill="${f}"${x}/>`;
 const c = (x, y, r, f) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${f}"/>`;
 const e = (x, y, a, b, f, r = 0) => `<ellipse cx="${x}" cy="${y}" rx="${a}" ry="${b}" fill="${f}"${r ? ` transform="rotate(${r} ${x} ${y})"` : ''}/>`;
@@ -73,7 +73,7 @@ export const ART = {
 export const art = (k, cls = '') => `<svg class="art ${cls}" viewBox="0 0 64 64" aria-hidden="true">${ART[k] || ART.pot}</svg>`;
 
 // The drawn plate: four sectors sized by what was eaten. w = [plants, starch, protein, dairy] in grams.
-export const PLATE = ['#8FA893', '#D4A359', '#C85A32', '#F0D08A'];
+export const PLATE = ['#3C9A65', '#F6A821', '#EE4B2B', '#FFDA6B'];
 export function plateSvg(w, cls = '', label = '') {
   const sum = w.reduce((a, b) => a + b, 0);
   let a = -Math.PI / 2, out = '';

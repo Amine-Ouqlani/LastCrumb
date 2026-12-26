@@ -156,7 +156,8 @@ export const D = {
 };
 
 // Recipe ingredients (data.js ING) -> foods in grams, for one portion.
-export const INGF = { egg: ['egg', 110], rice: ['rice', 200], pasta: ['pasta', 220], potato: ['potato', 200], bread: ['bread', 80], lentils: ['lentils', 130], chickpeas: ['chickpeas', 130], tuna: ['tuna', 70], ham: ['ham', 45], tomato: ['ctomato', 200], onion: ['onion', 50], carrot: ['carrot', 100], courgette: ['courgette', 150], spinach: ['spinach', 100], cheese: ['cheese', 30], milk: ['milk', 100], yogurt: ['yogurt', 60], sardine: ['sardine', 90], beans: ['beans', 130], oats: ['oats', 50], fruit: ['fruit', 120] };
+export const INGF = { egg: ['egg', 110], rice: ['rice', 200], pasta: ['pasta', 220], potato: ['potato', 200], bread: ['bread', 80], lentils: ['lentils', 130], chickpeas: ['chickpeas', 130], tuna: ['tuna', 70], ham: ['ham', 45], tomato: ['ctomato', 200], onion: ['onion', 50], carrot: ['carrot', 100], courgette: ['courgette', 150], spinach: ['spinach', 100], cheese: ['cheese', 30], milk: ['milk', 100], yogurt: ['yogurt', 60], sardine: ['sardine', 90], beans: ['beans', 130], oats: ['oats', 50], fruit: ['fruit', 120],
+  couscous: ['semolina', 180], noodles: ['noodles', 250], tortilla: ['wrapb', 65], houmous: ['houmous', 60], tofu: ['tofu', 100], peanut: ['pbutter', 20], corn: ['corn', 110], mixveg: ['veg', 130], leek: ['veg', 150], cabbage: ['veg', 100] };
 
 // Upgrades by gap. h: foods or dish ids it applies to; t: text; add: what it brings; meat: 1 = not for vegetarians.
 const u = (h, en, fr, add, meat) => ({ h: h.split(' '), t: [en, fr], add, ...(meat && { meat }) });
