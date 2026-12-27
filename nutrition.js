@@ -1,8 +1,8 @@
 // The LastCrumb – what is inside: one portion of a recipe, and the table of every food. Numbers only, never a verdict.
-import { REC, ING } from './data.js';
+import { REC, ING, ingName } from './data.js';
 import { F, D } from './food.js';
 import { $, store, lang, L, esc, norm, num, t, col, seg, field, art, srcLine } from './ui.js';
-import { parts, macro, nut, shares, allergens } from './portion.js';
+import { parts, uncounted, macro, nut, shares, allergens } from './portion.js';
 
 const X = {
   title: ['In one portion', 'Dans une portion'], k: ['Energy', 'Énergie'], p: ['Protein', 'Protéines'], c: ['Carbohydrates', 'Glucides'], f: ['Fat', 'Lipides'], b: ['Fibre', 'Fibres'],
@@ -10,6 +10,7 @@ const X = {
   each: ['Ingredient by ingredient', 'Ingrédient par ingrédient'], sc: ['Carbs', 'Gluc.'], sp: ['Prot.', 'Prot.'], sf: ['Fat', 'Lip.'], sb: ['Fibre', 'Fibres'], sg: ['Food', 'Aliment'], oil: ['Oil', 'Huile'], tot: ['Total', 'Total'],
   alg: ['Contains, or may contain depending on the brand', 'Contient, ou peut contenir selon la marque'], algN: ['Always read the labels if you have an allergy.', 'Lis toujours les étiquettes si tu as une allergie.'], algO: ['We did not spot any of the main allergens in our list, but this is no guarantee: check every label, and whatever you add.', 'Nous n’avons pas repéré les principaux allergènes dans notre liste, mais ce n’est pas une garantie : vérifie chaque étiquette, et ce que tu ajoutes.'],
   est: ['Our estimate, from average foods and the amounts of the recipe. Your brand and your spoon of oil change it. Salt is not counted: it depends on your hand and on the stock cube.', 'Notre estimation, à partir d’aliments moyens et des quantités de la recette. Ta marque et ta cuillère d’huile la changent. Le sel n’est pas compté : il dépend de ta main et du cube de bouillon.'],
+  unc: ['Not counted, no value in our table: {n}.', 'Non compté, sans valeur dans notre table : {n}.'],
   all: ['Look up any food', 'Chercher un autre aliment'],
   fT: ['What’s inside?', 'Il y a quoi dedans ?'], fL: ['Energy, protein, carbohydrates, fat and fibre in foods, everyday dishes and our recipes.', 'Énergie, protéines, glucides, lipides et fibres des aliments, des plats de tous les jours et de nos recettes.'], ph: ['Lentils, kebab, rice…', 'Lentilles, kebab, riz…'],
   food: ['Foods', 'Aliments'], dish: ['Dishes', 'Plats'], rec: ['Our recipes', 'Nos recettes'], per: ['Amount', 'Quantité'], p100: ['For 100 g', 'Pour 100 g'], por: ['For a usual portion', 'Pour une portion'], sort: ['Sort by', 'Trier par'], az: ['Name', 'Nom'],
@@ -27,7 +28,7 @@ export function nutrition(i) {
   return `<section class="nutri" id="nutri"><h2>${x('title')}</h2>
     <dl class="macros">${noK() ? '' : `<div class="m-k"><dt>${x('k')}</dt><dd>${kc(m.k)} <small>kcal</small></dd></div>`}${['p', 'c', 'f', 'b'].map(k => `<div><dt><i class="sw s-${k}"></i>${x(k)}</dt><dd>${gr(val[k])} <small>g</small></dd></div>`).join('')}</dl>
     <p class="fine">${x('from')}</p><div class="ebar" role="img" aria-label="${x('from')}${col()} ${order.map(([k, v]) => `${x(k).toLowerCase()} ${Math.round(v)} %`).join(', ')}">${order.map(([k, v]) => `<i class="s-${k}" style="flex:${v.toFixed(1)}">${v >= 9 ? `${Math.round(v)}\u00a0%` : ''}</i>`).join('')}</div>
-    <details class="method"><summary>${x('each')}</summary>${table(parts(i).map(([f, g, k]) => line(k === 'oil' ? x('oil') : L(ING[k]), `${Math.round(g)} g`, macro([[f, g]]))).join(''), line(x('tot'), '', m))}<p class="fine">${x('cooked')}</p></details>
+    <details class="method"><summary>${x('each')}</summary>${table(parts(i).map(([f, g, k]) => line(k === 'oil' ? x('oil') : L(ingName(k, REC[i].q[k]?.[1])), `${Math.round(g)} g`, macro([[f, g]]))).join(''), line(x('tot'), '', m))}<p class="fine">${x('cooked')}${uncounted(i).length ? ` ${x('unc').replace('{n}', uncounted(i).map(k => L(ING[k]).toLowerCase()).join(', '))}` : ''}</p></details>
     <p>${alg.length ? `<b>${x('alg')}${col()}</b> ${alg.map(L).join(', ').toLowerCase()}. ${x('algN')}` : x('algO')}</p>
     <p class="muted">${x('est')} <a href="#/cook/food">${x('all')}</a></p>${srcLine(['ciqual'])}<br><button class="link" data-hidek>${x(noK() ? 'show' : 'hide')}</button></section>`;
 }

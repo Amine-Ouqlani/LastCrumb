@@ -5,7 +5,7 @@
 | | |
 |---|---|
 | Projet | Projet d'engagement citoyen, par des étudiants, pour des étudiants |
-| Version de l'application | 7 |
+| Version de l'application | 8 |
 | Date du document | 27 décembre 2026 |
 | Porteur | Ahmed Amine Ouqlani ; reste de l'équipe : *à compléter* |
 | Encadrant, échéances, date de rendu | *à compléter* |
@@ -65,6 +65,9 @@ L'application ne collecte aucune donnée. Ces mesures viendront donc de question
 | N° | Exigence | Critère d'acceptation | État |
 |---|---|---|---|
 | F25 | Dire quoi finir en premier, sans rien chercher | Le frigo ouvert montre les restes, du plus urgent au moins urgent | ✅ |
+| F44 | Servir dès la première visite | Une phrase dit à quoi sert l'appli ; frigo vide : toucher 2 ou 3 aliments, trois recettes apparaissent juste dessous. 14 recettes se font avec seulement deux à quatre de ces huit aliments | ✅ |
+| F45 | Suivre plusieurs plats à la fois | Un compte à rebours par plat ; aucun plat ni aucune boîte ne disparaît sans un choix | ✅ |
+| F46 | Réparer un faux appui | « Annuler » pendant 8 secondes après « Mangé » ou « Jeté », avec la date et le compteur d'avant | ✅ |
 | F26 | Prévenir avant la question | « J'ai cuisiné », puis compte à rebours : restes au frigo avant 2 heures, sinon on jette | 🟡 compte à rebours testé ; rappel par le calendrier à essayer sur téléphone |
 | F27 | Suivre le reste sans le saisir | « C'est au frigo » l'ajoute au suivi avec sa durée | ✅ |
 | F28 | Envoyer une vraie notification | Relais en ligne (`relais/`) | 🟡 prototype testé sur ordinateur, pas relié à l'application |
@@ -73,7 +76,7 @@ L'application ne collecte aucune donnée. Ces mesures viendront donc de question
 
 | N° | Exigence | Critère d'acceptation | État |
 |---|---|---|---|
-| F1 | Chercher un aliment ou un reste, en français ou en anglais | 31 aliments, recherche instantanée, filtres par catégorie | ✅ |
+| F1 | Chercher un aliment ou un reste, en français ou en anglais | 38 aliments, recherche instantanée, filtres par catégorie ; depuis l'accueil, réponse visible sans défiler à 375 × 760 px | ✅ |
 | F2 | Donner une réponse claire par aliment | Durée ou type de date, zone du frigo, congélation, lavage, règles applicables | ✅ |
 | F3 | Expliquer DLC et DDM | Les deux mentions de l'étiquette et leur sens sont affichés | ✅ |
 | F4 | Dire quoi laver et quoi ne jamais laver | Deux listes, avec la raison et la source | ✅ |
@@ -83,32 +86,32 @@ L'application ne collecte aucune donnée. Ces mesures viendront donc de question
 
 | N° | Exigence | Critère d'acceptation | État |
 |---|---|---|---|
-| F6 | Proposer des recettes avec ce qu'on a | « Seulement ce que j'ai », parmi 77 ingrédients ; tri selon les ingrédients déjà là | ✅ |
-| F7 | Rester rapide et peu cher | 176 recettes, dont 140 en 20 min ou moins (35 min maximum) ; 0,40 à 2,60 € par portion, 2 € ou moins pour 169 d'entre elles (prix estimés) | ✅ |
-| F8 | Filtrer | Matériel (plaque, micro-ondes, rien), 10 minutes maximum (48 recettes), végétarien (108), végan, sans porc, favoris ; 8 collections (fin de mois, veille d'examen, protéines, fibres, à emporter…) | ✅ |
-| F9 | Détailler chaque recette | Une page avec ingrédients et étapes numérotées | ✅ |
-| F10 | Préparer les courses | Une liste à cocher avec les quantités, rangée par rayon, à partager | ✅ |
-| F29 | Cuisiner pas à pas | Une étape par écran, minuteurs, écran allumé si le téléphone le permet | ✅ |
+| F6 | Proposer des recettes avec ce qu'on a | « Tu as quoi ? », parmi 76 ingrédients : les recettes les plus proches d'abord, avec ce qui manque ; jamais de réponse vide avec un ingrédient choisi | ✅ |
+| F7 | Rester rapide et peu cher | 190 recettes, dont 149 en 20 min ou moins (35 min maximum) ; 0,40 à 2,70 € par portion, 2 € ou moins pour 179 d'entre elles (prix estimés) | ✅ |
+| F8 | Filtrer | Matériel (plaque, micro-ondes, rien), 10 minutes maximum, attente au frigo comprise (46 recettes), végétarien (122), végan, sans porc, favoris ; 8 collections (fin de mois, veille d'examen, protéines, fibres, à emporter…) | ✅ |
+| F9 | Détailler chaque recette | Une page avec ingrédients et étapes numérotées ; tout ce qu'une étape demande est listé, dans le placard annoncé, ou « si tu en as » | ✅ |
+| F10 | Préparer les courses | Une page à elle (`#/cook/list`), ouverte par un bouton présent sur toutes les pages ; quantités, rayons, partage | ✅ |
+| F29 | Cuisiner pas à pas | Une étape par écran, quantités à portée de main, minuteurs, écran allumé si le téléphone le permet ; fermer et rouvrir retrouve l'étape et le minuteur | ✅ |
 | F30 | Adapter les portions | De 1 à 4 : les quantités changent aussi dans les étapes | ✅ |
-| F31 | Prévoir la semaine | 3, 5 ou 7 dîners qui partagent les ingrédients pour finir les boîtes ouvertes | ✅ |
+| F31 | Prévoir ses dîners | 3, 5 ou 7 dîners qui partagent les ingrédients pour finir les boîtes ouvertes | ✅ |
 
 | F38 | Donner les informations nutritionnelles | Énergie, protéines, glucides, lipides, fibres et allergènes de chaque recette, ingrédient par ingrédient ; table de 141 aliments et 79 plats avec recherche ; calories masquables partout | ✅ |
-| F39 | Préparer ses repas de la semaine (meal prep) | 5 midis, ou midis et soirs ; équilibre, prix ou protéines ; coût, nutrition, sessions de cuisine et liste de courses | ✅ |
+| F39 | Cuisiner en avance (meal prep) | 5 midis, ou midis et soirs ; équilibre, prix ou protéines ; coût, nutrition, sessions de cuisine et liste de courses | ✅ |
 | F40 | Ne jamais dépasser les durées de conservation dans ce plan | 48 heures (féculents, soupes, purées) ou 3 jours ; au-delà, congélateur ★★★★ seulement | ✅ testé sur des milliers de semaines tirées au sort, et avec une 2ᵉ session cuisinée jusqu'à 2 jours trop tôt ou trop tard |
-| F41 | Suivre les boîtes | Un compte à rebours par session, puis chaque boîte dans le suivi ; « ce soir, sors du congélateur » la veille | ✅ |
+| F41 | Suivre les boîtes | Le compte à rebours part au premier plat cuit ; pas de boîte pour un plat pas encore cuisiné, et l'accueil mène au plat suivant ; puis chaque boîte dans le suivi ; « ce soir, sors du congélateur » la veille | ✅ |
 | F42 | Finir ce qui est ouvert | Sur une recette, d'autres recettes qui utilisent la même boîte ou brique entamée | ✅ |
 | F43 | Donner envie de varier | Passeport de cuisine : 30 pays, tamponnés quand un plat est cuisiné jusqu'au bout | ✅ |
 
-### 5.3 Ma semaine
+### 5.3 Journal des repas
 
 | N° | Exigence | Critère d'acceptation | État |
 |---|---|---|---|
-| F11 | Noter tous les plats de la semaine | 4 moments par jour ; 79 plats et les 176 recettes ; portion petite, normale ou grande | ✅ |
+| F11 | Noter tous les plats de la semaine | 4 moments par jour ; 79 plats et les 190 recettes ; portion petite, normale ou grande | ✅ |
 | F12 | Noter un plat absent de la liste | « Composer un plat » à partir de ses ingrédients | ✅ |
 | F13 | Voir l'équilibre d'un coup d'œil | Une assiette par jour, remplie par groupe d'aliments ; semaines passées consultables | ✅ |
 | F14 | Dire si les repères sont atteints | Repères du § 6.2, avec un état clair et la source | ✅ |
 | F15 | Estimer si l'étudiant mange assez | Fourchette d'énergie et référence en protéines selon âge, taille, poids, sexe et activité | ✅ |
-| F16 | Proposer des améliorations | 3 au maximum, sur des plats vraiment notés | ✅ |
+| F16 | Proposer des améliorations | 3 au maximum, sur des plats vraiment notés, sans ajouter ce que le plat contient déjà | ✅ |
 | F17 | Rendre les plats plus intéressants | Une astuce pour chacun des 79 plats ; une variante si un plat revient souvent | ✅ |
 | F18 | Garder la main sur ses données | Profil facultatif, calories masquables, bouton d'effacement | ✅ |
 
@@ -117,7 +120,7 @@ L'application ne collecte aucune donnée. Ces mesures viendront donc de question
 | N° | Exigence | Critère d'acceptation | État |
 |---|---|---|---|
 | F19 | Montrer où ranger chaque aliment | Plan interactif ; l'étudiant indique où est sa zone la plus froide | ✅ |
-| F20 | Suivre les restes et produits ouverts | Compte à rebours en jours, du plus urgent au moins urgent | ✅ |
+| F20 | Suivre les restes et produits ouverts | Compte à rebours en jours. Un seul ordre partout : à jeter, ce soir, date passée à vérifier, produit sans date, demain, puis par date ; rien des quatre premiers rangs n'est caché. Nom non reconnu : aucune durée, l'étudiant dit « Je l'ai cuit » ou « Acheté » avant d'ajouter. Nom reconnu : le nom choisit la durée, la même que dans « Encore bon ? » (riz, pâtes, soupe : 48 h ; mayo ou mousse maison : 24 h ; plat cuit : 3 jours), affichée avant l'ajout. Produit acheté : la date de l'emballage, les jours après ouverture, ou les deux (la plus proche gagne) ; sans l'un des deux, pas d'ajout. Date déjà passée : pas d'ajout, « À jeter » si elle est stricte, sinon la règle du guide. Un choix à la main plus long que le guide est gardé, avec un avertissement | ✅ |
 | F21 | Voir ses progrès | Compteurs « Mangé » et « Jeté » | ✅ |
 | F32 | Partir sans rien perdre | « Tu pars ? » : la date de retour donne la liste de ce qui n'attendra pas | ✅ |
 
@@ -134,7 +137,8 @@ L'application ne collecte aucune donnée. Ces mesures viendront donc de question
 
 | N° | Exigence | Critère d'acceptation | État |
 |---|---|---|---|
-| F22 | Annoncer ateliers et collectes | Date, lieu et lien d'inscription | 🟡 emplacements prêts, dates et liens à remplir |
+| F22 | Annoncer ateliers et collectes | Date, lieu et lien d'inscription | 🟡 « Le projet » dit que rien n'a encore de date ; dates et liens à remplir |
+| F47 | Montrer l'engagement et le faire circuler | Devise, qui, pourquoi, état réel ; donner dès maintenant par HopHopFood (déjà cité dans Bons plans) ; partager l'appli en une touche | ✅ |
 | F23 | Orienter vers une aide alimentaire | Indications sur les services étudiants et le CROUS | ✅ |
 | F24 | Lister toutes les sources | 24 sources d'hygiène et de nutrition avec leur statut | ✅ |
 | F37 | Garder une copie de ses données | Un fichier à enregistrer, puis à restaurer sur un autre téléphone | ✅ |
@@ -185,14 +189,14 @@ L'application ne collecte aucune donnée. Ces mesures viendront donc de question
 | N1 | Gratuité | Site statique, hébergeable gratuitement | ✅ |
 | N2 | Vie privée | Aucun compte, aucun cookie de suivi ; tout reste dans le navigateur | ✅ |
 | N3 | Hors ligne | L'application s'ouvre sans réseau après une première visite | ✅ |
-| N4 | Légèreté | Objectif de départ : moins de 50 Ko | 🟡 environ 680 Ko, 270 Ko compressés |
+| N4 | Légèreté | Objectif de départ : moins de 50 Ko | 🟡 environ 710 Ko, 280 Ko compressés |
 | N5 | Téléphone d'abord | Aucun débordement à 360 px de large ; affichage ordinateur soigné | ✅ |
 | N6 | Bilingue | Tous les textes en français et en anglais | ✅ |
 | N7 | Lisibilité | Aucun texte sous 13 px, modes clair et sombre | ✅ |
-| N8 | Accessibilité | Audit complet (contrastes, clavier, lecteur d'écran) | 🟡 contrastes mesurés ; clavier et lecteur d'écran à faire |
+| N8 | Accessibilité | Audit complet (contrastes, clavier, lecteur d'écran) | 🟡 contrastes mesurés ; clavier testé sur l'accueil, le frigo et le lien d'évitement ; lecteur d'écran à faire |
 | N9 | Vrais téléphones | Essai sur Android et iPhone | ⬜ |
 
-**Écart sur N4 :** la liste des lieux Crous (156 Ko), les deux polices (43 Ko), le journal, les 176 recettes et les dessins ont fait grossir l'application. L'équipe doit choisir entre relever l'objectif et réduire le contenu.
+**Écart sur N4 :** la liste des lieux Crous (156 Ko), les deux polices (43 Ko), le journal, les 190 recettes et les dessins ont fait grossir l'application. L'équipe doit choisir entre relever l'objectif et réduire le contenu.
 
 ## 8. Contenus et sources
 
@@ -225,7 +229,7 @@ L'application ne collecte aucune donnée. Ces mesures viendront donc de question
 - **Mouvement :** la lumière du frigo s'allume, l'assiette touchée s'ouvre en page. Rien d'autre ne bouge seul, et tout s'arrête si le téléphone demande moins d'animations.
 - **Lisibilité :** aucun défilement de côté, boutons sur une seule ligne, petits textes en graisse 500 au moins, urgence écrite en mots (« Ce soir », « À jeter »), anneau de focus toujours contrasté. L'aperçu de partage est `apercu.jpg`.
 - **Typographie :** Bagel Fat One pour les titres, Figtree pour le texte (licences libres, fichiers dans l'application).
-- **Navigation :** 5 onglets (Ce soir, Cuisiner, Frigo, Bons plans, Plus). « Ma semaine » est dans Plus, facultative et sans rappel.
+- **Navigation :** 5 onglets (Ce soir, Cuisiner, Frigo, Bons plans, Plus). Le « Journal des repas » (l'ancienne « Ma semaine ») est dans Plus, facultatif et sans rappel.
 - **Ton :** phrases courtes, tutoiement en français, jamais culpabilisant.
 
 ## 10. Architecture technique
@@ -237,8 +241,8 @@ HTML, CSS et JavaScript, sans framework ni dépendance extérieure.
 | `index.html`, `app.css` | structure et style |
 | `app.js` | navigation, Encore bon ?, Plus |
 | `today.js` | accueil, compte à rebours |
-| `cook.js` | recettes, pas à pas, semaine de dîners, courses |
-| `recipes.js` | recettes 37 à 175, une ligne chacune, et prix à l'unité |
+| `cook.js` | « Tu as quoi ? », recettes, pas à pas, dîners prévus, courses |
+| `recipes.js` | recettes 37 à 189, une ligne chacune, et prix à l'unité |
 | `portion.js`, `nutrition.js` | grammes, nutrition, allergènes ; affichage |
 | `boxes.js`, `prep.js` | meal prep : calcul avec les durées limites ; page |
 | `world.js` | passeport de cuisine |
@@ -249,7 +253,7 @@ HTML, CSS et JavaScript, sans framework ni dépendance extérieure.
 | `nutri.js` | calculs seuls, testables sans navigateur |
 | `food.js` | aliments, plats, améliorations |
 | `data.js` | règles d'hygiène, recettes, événements, sources |
-| `ui.js`, `art.js`, `dish.js` | textes et outils communs, dessins des produits, illustrations des 176 plats, dans l'assiette et en boîte |
+| `ui.js`, `art.js`, `dish.js` | textes et outils communs, dessins des produits, illustrations des 190 plats, dans l'assiette et en boîte |
 | `sw.js`, `manifest.webmanifest` | hors ligne et installation sur le téléphone |
 
 **Données enregistrées :** langue, ingrédients choisis, liste de courses, suivi du frigo, repas, plats composés, profil, favoris, dîners prévus, semaine en boîtes, boîtes au congélateur, plats déjà cuisinés et resto U choisi. Tout est dans le `localStorage` du navigateur. Vider les données du navigateur efface tout, et rien n'est synchronisé entre deux appareils.
@@ -267,9 +271,16 @@ HTML, CSS et JavaScript, sans framework ni dépendance extérieure.
 
 ## 12. Vérifications
 
+**Faites sur la version 8 (ordinateur seulement, 27 décembre 2026)**
+
+- Cinq tests de données, dont un nouveau (`test-v8`) : durée déduite du nom pour toutes les recettes et comparée au guide pour ses 38 aliments (76 noms, 243 mots-clés), recettes proposées pour les 84 combinaisons de 2 ou 3 aliments de l'accueil, ingrédients des étapes et des titres, temps des étapes suivies dans l'ordre (à 2 min près), aucun nom coupé.
+- 30 parcours cliqués nouveaux (`test-parcours`), les 15 et les 8 anciens, et les 5 décalages de la 2ᵉ session. Les anciens scripts ont suivi deux changements voulus : la liste a sa page, et chaque plat d'une session se valide seul.
+- Mise à jour depuis la version 7 sans perte : riz enregistré à 3 jours ramené à 48 heures, mayo à 24 heures, jambon ou lait sans date inventée (l'appli demande l'étiquette), boîtes en attente, liste et session gardées.
+- Pas encore vu sur un vrai téléphone.
+
 **Faites sur la version 7 (ordinateur seulement, 27 décembre 2026)**
 
-- Les 176 recettes contrôlées automatiquement : valeurs identiques à la table Ciqual, cohérence de l'énergie, prix, cuisson de la viande et des œufs, mêmes nombres en français et en anglais, dessin présent.
+- Les 190 recettes contrôlées automatiquement : valeurs identiques à la table Ciqual, cohérence de l'énergie, prix, cuisson de la viande et des œufs, mêmes nombres en français et en anglais, dessin présent.
 - 5 040 semaines de meal prep tirées au sort (végétarien, végan, sans porc, sans plaque, avec et sans congélateur) : aucune boîte mangée après sa limite.
 - 13 scénarios nouveaux (session, 2ᵉ session décalée, rangement, congélateur, boîte du jour, retard de plus de 2 heures, recette du plan, collections, aliments) et les 15 anciens.
 - Pages à 320, 360, 820 et 1280 px, français et anglais ; mise à jour depuis la version 6 sans perte de données ; hors ligne.
@@ -330,6 +341,7 @@ HTML, CSS et JavaScript, sans framework ni dépendance extérieure.
 | Application web, version 4 | ✅ en ligne sur GitHub Pages |
 | Refonte visuelle, versions 5 et 6 | ✅ en ligne sur GitHub Pages |
 | Recettes, nutrition et meal prep, version 7 | ✅ en ligne sur GitHub Pages |
+| Corrections après une relecture critique, version 8 | ✅ en ligne sur GitHub Pages |
 | README technique | ✅ |
 | Cahier des charges | ✅ ce document |
 | Carte de recettes à QR code | ⬜ |

@@ -2,18 +2,20 @@
 
 *Cook smart. Waste zero. Feed each other.*
 
-A static PWA for students, in **French and English** (it follows the phone's language; FR/EN switch at the top). No server, no account, no tracking, works offline. About 680 KB of files, about 270 KB once compressed.
+
+A static PWA for students, in **French and English** (it follows the phone's language; FR/EN switch at the top). No server, no account, no tracking, works offline. About 710 KB of files, about 280 KB once compressed.
 
 | Tab | What it does |
 |---|---|
-| **Ce soir / Today** | The open fridge shows what to finish first. « J'ai cuisiné » starts a countdown (put leftovers away within 2 hours), then the leftovers land in the fridge by themselves. Tonight's idea, quick « Encore bon ? » search |
-| **Cuisiner / Cook** | 176 recipes from 30 countries, filtered by equipment (hob, microwave, nothing), time, vegetarian, vegan, no pork, favourites, or only what you have; eight collections (end of the month, night before an exam, protein, fibre, to take away…). Portions for 1 to 4, step-by-step mode with timers, a week plan of 3, 5 or 7 dinners that finishes opened cans, one shopping list with amounts |
-| **Meal prep** (`#/cook/prep`) | 5 lunches, or lunches and dinners, in one or two cooking sessions. Every box has a day, and never passes the 48 hours or 3 days limit; past that it must go in a ★★★★ freezer. One countdown per session, then each box is tracked, with « take it out tonight » on the home page |
+| **Ce soir / Today** | The open fridge shows what to finish first. When it is empty, it asks what you have: tap 2 or 3 foods, three recipes appear just below. « J'ai cuisiné » starts a countdown (put leftovers away within 2 hours), one per dish, then the leftovers land in the fridge by themselves. « Mangé » and « Jeté » can be undone for 8 seconds. Quick « Encore bon ? » search |
+| **Cuisiner / Cook** | 190 recipes from 30 countries. « Tu as quoi ? »: the recipes that use the most of it first, with what is missing; never an empty answer. Filters: equipment (hob, microwave, nothing), time, vegetarian, vegan, no pork, favourites. Eight collections (end of the month, night before an exam, protein, fibre, to take away…). Portions for 1 to 4, step-by-step mode with amounts and timers that survive closing the page, « Prévoir mes dîners » (3, 5 or 7 evenings that finish opened cans) |
+| **Shopping list** (`#/cook/list`) | One list with amounts, by shelf, opened from a button in the header on every page while it is not empty |
+| **Cuisiner en avance / Cook ahead** (`#/cook/prep`) | Meal prep: 5 lunches, or lunches and dinners, in one or two cooking sessions. Every box has a day, and never passes the 48 hours or 3 days limit; past that it must go in a ★★★★ freezer. The countdown starts with the first dish cooked, a dish that is not cooked has no box yet, then each box is tracked, with « take it out tonight » on the home page |
 | **What's inside** | Energy, protein, carbohydrates, fat, fibre and allergens of each recipe, ingredient by ingredient, and a searchable table (`#/cook/food`). Calories can be hidden everywhere |
 | **Passport** (`#/cook/world`) | A country is stamped when one of its dishes is cooked to the last step |
-| **Frigo / Fridge** | What needs eating first, with eaten / thrown away. « Tu pars ? » lists what will not wait. Fridge map |
+| **Frigo / Fridge** | What needs eating first, with eaten / thrown away. The name picks the length of time from « Encore bon ? »; for a bought product, the date on the pack or the days after opening (the nearest wins). A name the app does not know gets no date: cooked or bought, you say. « Tu pars ? » lists what will not wait. Fridge map |
 | **Bons plans / Deals** | €1 meal, 961 Crous places by name or distance, unsold food, food aid, student discounts, produce in season |
-| **Plus / More** | « Ma semaine » (optional journal), « Encore bon ? » (31 foods), « Laver ? », backup file, sources |
+| **Plus / More** | « Journal des repas » (optional food diary), « Encore bon ? » (38 foods), « Laver ? », the project (who, why, state of the workshops and the food drive, share button), backup file, sources |
 
 ## Run it
 
@@ -38,6 +40,8 @@ Each safety rule (`R`) cites its source (`S`). Foods (`I`) only point to rules, 
 **Not covered on purpose:** day counts for raw products (the label decides), mould rules, and lists of foods to avoid when pregnant. Add them only from an official page.
 
 Prices are estimates (French supermarket, Dec 2026), from the unit prices at the top of `recipes.js`.
+
+Lemon, mustard, soy sauce and baking powder have a price but no nutrition value: they are not in the Ciqual lines we copied. The page of the recipe says « Non compté ». A test (`COND` in `data.js`) allows this for seasonings only.
 
 ## Nutrition (`food.js`, `nutri.js`)
 

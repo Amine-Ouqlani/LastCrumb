@@ -89,6 +89,9 @@ export function week(log, dishes, me, days, today) {
 
 // ---------- ideas ----------
 const has = (id, dish, h) => h.includes(id) || dish.p.some(([f]) => h.includes(f));
+// Never advise what the dish already has in another form: tuna is fish, hummus is pulses, a tomato sauce is tomatoes.
+const FORM = { fish: 'io', leg: 'l', nuts: 'n', whole: 'w' }, same = f => f.replace(/^(ctomato|tomato)$/, 'tomato').replace(/^c(chick|beans|lentils)$/, '$1').replace(/^(redlentil|lentils)$/, 'lentils').replace(/^(veg|peas|carrot|greenb)$/, 'veg').replace(/^(mozza|goat|feta|camembert|raclette)$/, 'cheese').replace(/^(fyogurt|fromblanc)$/, 'yogurt').replace(/^(apple|banana|orange|compote)$/, 'fruit').replace(/^(pbutter|nuts)$/, 'nuts');
+export const already = (g, up, dish) => dish.p.some(([f]) => FORM[g]?.includes(F[f][3]) || g !== 'energy' && up.add.some(([a]) => same(a) === same(f)));
 export function ideas(log, dishes, me, days, w) {
   const freq = {};
   days.forEach(k => meals(log[k]).forEach(m => { if (dishes[m.d]) freq[m.d] = (freq[m.d] || 0) + 1; }));
@@ -108,7 +111,7 @@ export function ideas(log, dishes, me, days, w) {
       for (const id of eaten) {
         if (hit || fresh && used.has(id)) continue;
         if (dishes[id].c === 'mo' && id !== 'eggs' && /^(leg|fish)$/.test(g)) continue;   // no beans on jam toast
-        const up = UP[g].find(x => has(id, dishes[id], x.h) && !(me?.veg && x.meat));
+        const up = UP[g].find(x => has(id, dishes[id], x.h) && !(me?.veg && x.meat) && !already(g, x, dishes[id]));
         if (up) hit = { gap: g, id, up, gain: count(up.add) };
       }
       if (hit) break;

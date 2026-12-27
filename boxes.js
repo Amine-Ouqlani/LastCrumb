@@ -1,6 +1,6 @@
 // The LastCrumb – the week in boxes: which dish, for which meal, in the fridge or in the freezer. Pure functions, testable with Node.
 // The rule comes first: starch 48 hours, other cooked dishes 3 days (Santé.fr, ANSES); past that, only a frozen box is accepted.
-import { REC } from './data.js';
+import { REC, COND } from './data.js';
 import { nut, parts, kindOf, vegan, pork } from './portion.js';
 import { count } from './nutri.js';
 
@@ -39,7 +39,7 @@ export function choose(opt, rnd = Math.random, keep = []) {
     const got = out.filter(v => v !== null), have = {}; got.forEach(i => REC[i].i.forEach(k => { have[k] = (have[k] || 0) + (REC[i].q[k][1] === 'can' ? REC[i].q[k][0] : 0); }));
     const best = c.filter(i => !got.includes(i) && i !== opt.ban).map(i => {
       const r = REC[i]; let v = GOAL[opt.goal || 'even'](i) + rnd() * 3.2 - r.i.filter(k => opt.off?.has(k)).length * 2.5;
-      for (const k of r.i) if (k in have) v += have[k] % 1 && r.q[k][0] % 1 ? 1.2 : .5;
+      for (const k of r.i) if (k in have && !COND.has(k)) v += have[k] % 1 && r.q[k][0] % 1 ? 1.2 : .5;
       got.forEach(g => { if (lead(g) === lead(i)) v -= 4; if (REC[g].a === r.a) v -= 1.4; if (pork(REC[g]) && pork(r)) v -= 6; });
       return [v, i];
     }).sort((a, b) => b[0] - a[0])[0];

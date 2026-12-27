@@ -31,12 +31,12 @@ const T = {
   back: ['← All foods', '← Tous les aliments'], keep: ['Keep', 'Se garde'],
   where: ['Where', 'Où'], inFridge: ['Fridge', 'Frigo'], freezer: ['Freezer', 'Congélo'], washQ: ['Wash?', 'Laver ?'], date: ['Date', 'Date'],
   wYes: ['Yes, with drinking water', 'Oui, à l\u2019eau potable'], wNo: ['No, never', 'Non, jamais'], wReady: ['Only if the pack does not say « prête à consommer » (ready to eat)', 'Seulement sans la mention « prête à consommer »'],
-  dDLC: ['Use-by (DLC): strict', 'DLC : stricte'], dDDM: ['Best-before (DDM): flexible', 'DDM : souple'], dCheck: ['DLC or DDM: read the pack', 'DLC ou DDM : lis l’emballage'],
+  dDLC: ['Strict: « use by » (DLC on French packs)', 'Stricte : « à consommer jusqu’au » (DLC)'], dDDM: ['Flexible: « best before » (DDM on French packs)', 'Souple : « de préférence avant » (DDM)'], dCheck: ['The pack says if it is strict (« use by ») or flexible (« best before »)', 'L’emballage dit si elle est stricte (« jusqu’au ») ou souple (« de préférence avant »)'],
   why: ['Why', 'Pourquoi'], doubt: ['When in doubt, throw it out. This guide does not replace the label.', 'Dans le doute, on jette. Ce guide ne remplace pas l’étiquette.'],
   src: ['Source', 'Source'], official: ['official', 'officiel'], consumer: ['consumer group', 'association de consommateurs'], toCheck: ['to re-check', 'à revérifier'],
   cookT: ['What’s cooking?', 'On cuisine quoi ?'],
   cookL: ['Pick 2 to 4 things you have.', 'Choisis 2 à 4 choses que tu as.'],
-  pantry: ['We assume you have oil, salt, pepper, spices and a stock cube.', 'On suppose que tu as de l’huile, du sel, du poivre, des épices et un cube de bouillon.'],
+  pantry: ['We assume you have oil, vinegar, salt, pepper, a little sugar, spices, dried herbs and a stock cube.', 'On suppose que tu as de l’huile, du vinaigre, du sel, du poivre, un peu de sucre, des épices, des herbes sèches et un cube de bouillon.'],
   veg: ['Vegetarian', 'Végétarien'], quick: ['10 min max', '10 min max'], reset: ['Clear', 'Effacer'],
   pick2: ['Choose at least 2 ingredients.', 'Choisis au moins 2 ingrédients.'], max4: ['4 ingredients max', '4 ingrédients max'],
   noRec: ['No recipe matches. Remove a filter or try eggs, pasta or rice.', 'Aucune recette. Enlève un filtre ou essaie œufs, pâtes ou riz.'],
@@ -46,9 +46,9 @@ const T = {
   priceNote: ['Prices are estimates per portion (French supermarket, Dec 2026).', 'Prix estimés par portion (supermarché français, déc. 2026).'],
   fridgeT: ['My fridge', 'Mon frigo'],
   trackT: ['What needs eating first', 'Ce qu’il faut manger en premier'],
-  trackL: ['Add a leftover or an opened product: the app counts the days for you. It stays on this phone.', 'Ajoute un reste ou un produit ouvert : l’appli compte les jours pour toi. Ça reste sur ce téléphone.'],
-  what: ['What', 'Quoi'], type: ['Type', 'Type'], made: ['Cooked or opened on', 'Cuit ou ouvert le'], days: ['Days on the label', 'Jours sur l’étiquette'], add: ['Add', 'Ajouter'],
-  tLeft: ['Leftovers: 3 days', 'Restes : 3 jours'], tStarch: ['Rice, pasta, soup, mash: 48 h', 'Riz, pâtes, soupe, purée : 48 h'], tEgg: ['Raw-egg dish: 24 h', 'Plat aux œufs crus : 24 h'], tOpen: ['Opened product: see label', 'Produit ouvert : voir l’étiquette'],
+  trackL: ['Add a leftover or a bought product: the app counts the days for you. It stays on this phone.', 'Ajoute un reste ou un produit acheté : l’appli compte les jours pour toi. Ça reste sur ce téléphone.'],
+  what: ['What', 'Quoi'], type: ['Type', 'Type'], made: ['Cooked or opened on', 'Cuit ou ouvert le'], add: ['Add', 'Ajouter'],
+  tLeft: ['3 days: other leftovers', '3 jours : autres restes'], tStarch: ['48 h: rice, pasta, soup, mash', '48 h : riz, pâtes, soupe, purée'], tEgg: ['24 h: with raw eggs', '24 h : aux œufs crus'], tOpen: ['Bought: see the label', 'Acheté : voir l’étiquette'],
   ex: ['e.g. chili, rice, ham', 'ex. chili, riz, jambon'],
   emptyTrack: ['Nothing yet. Add tonight’s leftovers to get a reminder of when to eat them.', 'Rien pour l’instant. Ajoute les restes de ce soir pour savoir quand les manger.'],
   today: ['Today', 'Aujourd’hui'], tomorrow: ['Tomorrow', 'Demain'], inDays: ['{n} days', '{n} jours'], toss: ['Throw away', 'À jeter'], eatBy: ['eat by', 'jusqu’au'], eaten: ['Eaten or thrown away', 'Mangé ou jeté'],
@@ -76,7 +76,7 @@ const T = {
   about: ['About', 'À propos'],
   aboutL: ['Works offline. No account, no ads, no tracking. Your fridge, your meals, your height and your weight stay on this phone. Not medical advice.', 'Fonctionne hors ligne. Pas de compte, pas de pub, pas de pistage. Ton frigo, tes repas, ta taille et ton poids restent sur ce téléphone. Pas un avis médical.'],
   sample: ['Sample events: dates and places will be added.', 'Événements d’exemple : dates et lieux à venir.'],
-  week: ['My week', 'Ma semaine'], stillgood: ['Still good?', 'Encore bon ?'], washit: ['Wash it?', 'Laver ?'],
+  week: ['Food diary', 'Journal des repas'], stillgood: ['Still good?', 'Encore bon ?'], washit: ['Wash it?', 'Laver ?'],
   menu: ['Menu', 'Menu'], close: ['Close', 'Fermer'], del: ['Remove', 'Retirer'],
   weekL: ['Note what you eat. The plate fills up, and the app finds simple ways to make it better.', 'Note ce que tu manges. L’assiette se remplit, et l’appli trouve des améliorations simples.'],
   journal: ['Meals', 'Repas'], result: ['Results', 'Bilan'], me: ['Me', 'Moi'],
@@ -92,7 +92,7 @@ const T = {
   composeL: ['Tick what is in it. We use normal portions, you can change the size afterwards.', 'Coche ce qu’il y a dedans. On prend des portions normales, tu changes la taille ensuite.'],
   dishName: ['Name of the dish', 'Nom du plat'], save: ['Save and add', 'Enregistrer et ajouter'], needParts: ['Give it a name and tick at least one ingredient', 'Donne un nom et coche au moins un ingrédient'],
   gst: ['Starch', 'Féculents'], gpr: ['Protein', 'Protéines'], gvg: ['Veg and fruit', 'Légumes et fruits'], gda: ['Dairy', 'Laitages'], got: ['Fats and extras', 'Gras et extras'],
-  added: ['Added', 'Ajouté'], addedTo: ['Added to today', 'Ajouté à aujourd’hui'],
+  added: ['Added', 'Ajouté'], addedTo: ['Logged as eaten today', 'Noté comme mangé aujourd’hui'],
   resNone: ['Nothing to show yet', 'Rien à montrer pour l’instant'], resNoneL: ['Log a few meals, then come back here.', 'Note quelques repas, puis reviens ici.'], goLog: ['Log a meal', 'Noter un repas'],
   resOne: ['1 benchmark reached', '1 repère atteint'], resN: ['{n} benchmarks reached', '{n} repères atteints'], resIdeas: ['Ideas for your dishes', 'Des idées pour tes plats'],
   resDay: ['Based on 1 complete day.', 'Calculé sur 1 jour complet.'], resDays: ['Based on {n} complete days.', 'Calculé sur {n} jours complets.'], resTick: ['No complete day yet: tick « I’ve logged everything » on a day to get the daily results.', 'Aucun jour complet : coche « J’ai tout noté » sur un jour pour avoir le bilan par jour.'],
@@ -126,8 +126,9 @@ const T = {
   act: ['Activity', 'Activité'], actl: ['Sitting', 'Assis'], actm: ['Active', 'Actif'], acth: ['Very intense', 'Très intense'], actL: ['Sitting: most of the day. Active: sport most days. Very intense: physical job or daily training.', 'Assis : presque toute la journée. Actif : du sport presque tous les jours. Très intense : travail physique ou entraînement quotidien.'],
   vegMe: ['I’m vegetarian', 'Je suis végétarien ou végétarienne'], saveMe: ['Save', 'Enregistrer'], saved: ['Saved', 'Enregistré'], badMe: ['Check the age, height and weight', 'Vérifie l’âge, la taille et le poids'],
   erase: ['Erase my meals and profile', 'Effacer mes repas et mon profil'], eraseQ: ['Erase all your meals, your dishes and your profile from this phone?', 'Effacer tous tes repas, tes plats et ton profil de ce téléphone ?'], erased: ['Erased', 'Effacé'],
-  toWeek: ['Add to my week', 'Ajouter à ma semaine'], keepLeft: ['Keep the leftovers', 'Garder les restes'], leftOk: ['Added to my fridge', 'Ajouté à mon frigo'], backCook: ['← All recipes', '← Toutes les recettes'], steps: ['Steps', 'Étapes'], ingr2: ['Ingredients', 'Ingrédients'],
-  shopT: ['Shopping list', 'Liste de courses'], shopAdd: ['Add what I’m missing to my list', 'Ajouter ce qui me manque à ma liste'], shopAll: ['Add to my list', 'Ajouter à ma liste'], shopL: ['Open a recipe and add what you’re missing.', 'Ouvre une recette et ajoute ce qui te manque.'], shopDone: ['Remove ticked items', 'Retirer les articles cochés'],
+  toWeek: ['Log it as eaten', 'Noter comme mangé'], keepLeft: ['Keep the leftovers', 'Garder les restes'], leftOk: ['Added to my fridge', 'Ajouté à mon frigo'], backCook: ['← All recipes', '← Toutes les recettes'], steps: ['Steps', 'Étapes'], ingr2: ['Ingredients', 'Ingrédients'],
+  shopT: ['Shopping list', 'Liste de courses'], shopAdd: ['Add what I’m missing to my list', 'Ajouter ce qui me manque à ma liste'], shopAll: ['Add to my list', 'Ajouter à ma liste'], shopDone: ['Remove ticked items', 'Retirer les articles cochés'],
+  undo: ['Undo', 'Annuler'], undone: ['Undone', 'C’est annulé'],
   ate: ['Eaten', 'Mangé'], threw: ['Thrown away', 'Jeté'], savedN: ['{n} saved from the bin', '{n} sauvé de la poubelle|{n} sauvés de la poubelle'], tossN: ['{n} thrown away', '{n} jeté|{n} jetés'], study: ['scientific paper', 'étude scientifique'],
 };
 // « one|many »: French counts 0 and 1,5 as singular, English only 1.
@@ -137,7 +138,25 @@ export const col = () => lang === 'fr' ? '\u00a0:' : ':';
 
 export const srcLine = keys => `<span class="src">${t('src')}${col()} ${keys.map(k => { const s = S[k]; return `<a href="${s.u}" target="_blank" rel="noopener">${esc(french(s.n))}</a>${s.v === 'cited' ? ` <span class="tag warn">${t('toCheck')}</span>` : ''}`; }).join(', ')}</span>`;
 export const rule = id => { const r = R[id]; return `<div class="rule"><h3>${esc(L(r.t))}</h3>${r.l ? `<q lang="fr">${esc(french(r.l))}</q>` : ''}<p>${esc(L(r.x))}</p>${srcLine(r.s)}</div>`; };
-export function toast(msg) { $('.toast')?.remove(); const d = document.createElement('div'); d.className = 'toast'; d.setAttribute('role', 'status'); d.textContent = msg; ($('dialog[open]') || document.body).append(d); setTimeout(() => d.remove(), 1900); }
+// app.js puts the function that draws the current page here.
+export const page = { redo: () => {} };
+// Remember some keys, to put them back exactly as they were, then draw the page again.
+export const snap = (...keys) => { const o = keys.map(k => [k, store.get(k, null)]); return () => { o.forEach(([k, v]) => v === null ? store.del(k) : store.set(k, v)); page.redo(); }; };
+// With `undo`, the message stays 8 seconds and has a button. It never leaves while the pointer or the keyboard is on it. `key`: the action came from the keyboard, so the focus goes to the button.
+let bye;
+// A new dish, another page: undoing the older action would put back a store without it.
+export const noUndo = () => $('.toast button')?.parentNode.remove();
+export function toast(msg, undo, key) {
+  $('.toast')?.remove(); clearTimeout(bye);
+  const d = document.createElement('div'); d.className = 'toast'; d.setAttribute('role', 'status'); d.innerHTML = `<span>${esc(msg)}</span>${undo ? `<button>${t('undo')}</button>` : ''}`; ($('dialog[open]') || document.body).append(d);
+  if (undo) { const b = d.querySelector('button'); b.onclick = () => { undo(); toast(t('undone')); }; if (key) b.focus(); }
+  const end = () => { if (undo && d.matches(':hover,:focus-within')) bye = setTimeout(end, 1500); else d.remove(); };
+  bye = setTimeout(end, undo ? 8000 : 1900 + Math.max(0, msg.length - 24) * 45);
+}
+// After a page is drawn again, the focus goes to something useful, not back to the top of the document.
+export const land = s => { const e = $(s); if (!e) return; if (!e.matches('a,button,input,select')) e.tabIndex = -1; e.focus({ preventScroll: true }); };
+// The shopping list button of the header: there only when something is left to buy.
+export const cart = () => { const a = $('#cart'), n = store.get('shop', []).filter(z => !z.ok).length; if (!a) return; a.hidden = !store.get('shop', []).length; a.querySelector('b').textContent = n || '✓'; a.setAttribute('aria-label', `${t('shopT')}${n ? `, ${n}` : ''}`); };
 export const seg = (name, opts, cur, label) => `<div class="seg" role="group" aria-label="${esc(label)}" data-seg="${name}">${opts.map(([v, txt]) => `<button type="button" data-v="${v}" aria-pressed="${v === cur}">${esc(txt)}</button>`).join('')}</div>`;
 // Every page opens on a full-width colour field with one large drawing.
 export const field = (h1, lead, pic, more = '', cls = '') => `<section class="field ${cls}"><div class="in hero"><div class="txt"><h1>${h1}</h1>${lead ? `<p class="lead">${lead}</p>` : ''}${more}</div><div class="pic">${pic}</div></div></section>`;
