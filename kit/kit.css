@@ -1,0 +1,36 @@
+/* The LastCrumb – printed sheets: one A4 page per language, black on white, almost no ink. No coloured block carries text:
+   browsers print without backgrounds. #fr or #en at the end of the address keeps one language only. */
+@font-face{font-family:Bagel;src:url(../fonts/bagel.woff2) format("woff2");font-display:swap}
+@font-face{font-family:Figtree;src:url(../fonts/figtree.woff2) format("woff2");font-weight:300 900;font-display:swap}
+@page{size:A4;margin:0}
+:root{--aub:#2B1238;--tomato:#D23411;--butter:#FFCB3D;--leaf:#17693F;--line:#B9AEBF}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:#F7F4F8;color:#000;font:400 9.4pt/1.33 Figtree,system-ui,"Segoe UI",Roboto,sans-serif}
+h1,h2{font-family:Bagel,"Arial Rounded MT Bold",system-ui,sans-serif;font-weight:400;margin:0}
+h1{font-size:23pt;line-height:1;color:var(--aub)}
+h2{font-size:13pt;line-height:1.1;color:var(--tomato);margin-bottom:1.6mm}
+p,ul,ol,table{margin:0}ul,ol{padding-left:4.6mm}li+li{margin-top:.5mm}
+.bar{max-width:210mm;margin:0 auto;padding:16px;display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center;font-size:16px;color:var(--aub)}
+.bar a,.bar button{color:inherit;font:inherit;font-weight:600;min-height:44px;display:inline-flex;align-items:center}
+.bar button{border:2px solid var(--aub);border-radius:99px;background:none;padding:6px 18px;cursor:pointer}
+.bar p{flex-basis:100%;font-size:15px}
+:focus-visible{outline:3px solid var(--tomato);outline-offset:2px}
+.page{background:#fff;max-width:210mm;margin:0 auto 24px;padding:10mm 13mm}
+.head{border-bottom:1.2mm solid var(--butter);padding-bottom:2.6mm;margin-bottom:3mm}
+.state{font-weight:700;color:var(--tomato);margin-top:1.4mm}
+.lead{margin-top:1mm}
+.small{font-size:8.6pt;line-height:1.32}
+.fill{display:grid;grid-template-columns:1fr 1fr;gap:1.2mm 7mm}
+.fill div{display:flex;gap:2mm;align-items:flex-end;min-height:5.4mm}.fill .full{grid-column:1/-1}
+.fill i{flex:1;border-bottom:.3mm solid #000;min-width:14mm}
+.sec{margin-top:3mm}
+.foot{margin-top:3.4mm;border-top:.3mm solid var(--line);padding-top:1.6mm}
+@media screen and (max-width:700px){body{font-size:16px}.small{font-size:14px}.page{padding:20px}.page .cols,.page .fill{display:block}.page .cols>*+*{margin-top:24px}.fill div{min-height:36px}h1{font-size:30px}h2{font-size:22px}.fill div{flex-wrap:wrap}}
+@media screen and (min-width:701px){.page{zoom:1.2}}
+body:has(#en:target) #fr,body:has(#fr:target) #en{display:none}
+@media print{
+  body{background:none}.bar{display:none}
+  .page{margin:0;break-after:page}.page:last-of-type,.page:target{break-after:auto}
+}
+.url{white-space:nowrap}

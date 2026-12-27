@@ -29,7 +29,7 @@ export function nutrition(i) {
     <dl class="macros">${noK() ? '' : `<div class="m-k"><dt>${x('k')}</dt><dd>${kc(m.k)} <small>kcal</small></dd></div>`}${['p', 'c', 'f', 'b'].map(k => `<div><dt><i class="sw s-${k}"></i>${x(k)}</dt><dd>${gr(val[k])} <small>g</small></dd></div>`).join('')}</dl>
     <p class="fine">${x('from')}</p><div class="ebar" role="img" aria-label="${x('from')}${col()} ${order.map(([k, v]) => `${x(k).toLowerCase()} ${Math.round(v)} %`).join(', ')}">${order.map(([k, v]) => `<i class="s-${k}" style="flex:${v.toFixed(1)}">${v >= 9 ? `${Math.round(v)}\u00a0%` : ''}</i>`).join('')}</div>
     <details class="method"><summary>${x('each')}</summary>${table(parts(i).map(([f, g, k]) => line(k === 'oil' ? x('oil') : L(ingName(k, REC[i].q[k]?.[1])), `${Math.round(g)} g`, macro([[f, g]]))).join(''), line(x('tot'), '', m))}<p class="fine">${x('cooked')}${uncounted(i).length ? ` ${x('unc').replace('{n}', uncounted(i).map(k => L(ING[k]).toLowerCase()).join(', '))}` : ''}</p></details>
-    <p>${alg.length ? `<b>${x('alg')}${col()}</b> ${alg.map(L).join(', ').toLowerCase()}. ${x('algN')}` : x('algO')}</p>
+    <p class="alg">${alg.length ? `<b>${x('alg')}${col()}</b> ${alg.map(L).join(', ').toLowerCase()}. ${x('algN')}` : x('algO')}</p>
     <p class="muted">${x('est')} <a href="#/cook/food">${x('all')}</a></p>${srcLine(['ciqual'])}<br><button class="link" data-hidek>${x(noK() ? 'show' : 'hide')}</button></section>`;
 }
 export const wireK = (view, redo) => { const b = view.querySelector('[data-hidek]'); if (b) b.onclick = () => { store.set('hidek', !noK()); redo(); $('[data-hidek]')?.focus({ preventScroll: true }); }; };

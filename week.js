@@ -2,6 +2,7 @@
 import { REC } from './data.js';
 import { F, D, DC } from './food.js';
 import { parts, macro } from './portion.js';
+import { live } from './fridge.js';
 import { SIZE, SLOTS, ymd, addDays, weekOf, parse, meals, daySum, count, plate, isVeg, week as results, ideas, similar } from './nutri.js';
 import { $, store, lang, L, esc, norm, num, t, col, srcLine, toast, seg, field, art, dish, plateSvg, PLATE, sheet, head, loc } from './ui.js';
 
@@ -12,7 +13,9 @@ const pic = (id, x) => /^r\d+$/.test(id) ? dish(+id.slice(1)) : art(x.a);   // o
 const dishes = () => ({ ...D, ...REC_D, ...store.get('mine', {}) });
 const getLog = () => store.get('log', {});
 const today = () => ymd(new Date());
-let cur = today();
+let cur = today(), now0 = cur;
+// A new day while the page was open: the journal goes to it, unless another day had been chosen.
+export const newDay = () => { const d = today(); if (d === now0) return; if (cur === now0) cur = d; now0 = d; };
 
 function put(day, fn) { const log = getLog(); const d = log[day] ||= {}; fn(d); if (!SLOTS.some(s => d[s]?.length)) delete log[day]; store.set('log', log); }
 const remember = id => store.set('recent', [id, ...store.get('recent', []).filter(x => x !== id)].slice(0, 12));
@@ -35,6 +38,7 @@ const big = w => `<div class="table">${FORK}${plateSvg(w)}${KNIFE}</div>`;
 
 // ---------- journal ----------
 function journal(view) {
+  newDay(); live(() => again());
   const all = dishes(), log = getLog(), days = weekOf(cur), now = today(), day = log[cur];
   const w = plate(daySum(day, all)), prev = log[addDays(cur, -1)];
   const strip = `<div class="strip" role="group" aria-label="${esc(t('week'))}">${days.map(k => { const d = parse(k); return `<button data-d="${k}" aria-pressed="${k === cur}" ${k > now ? 'disabled' : ''} aria-label="${d.toLocaleDateString(loc(), { weekday: 'long', day: 'numeric', month: 'long' })}">${plateSvg(plate(daySum(log[k], all)))}<span>${d.toLocaleDateString(loc(), { weekday: 'short' }).replace('.', '')}</span>${log[k]?.ok ? '<i class="tick">✓</i>' : ''}</button>`; }).join('')}</div>`;

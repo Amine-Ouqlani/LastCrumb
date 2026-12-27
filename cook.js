@@ -4,9 +4,10 @@ import { kindOf, vegan, pork, nut } from './portion.js';
 import { nutrition, foods, wireK } from './nutrition.js';
 import { prep, prepCard, potOf } from './prep.js';
 import { world, worldCard, passed, landName } from './world.js';
-import { $, store, lang, L, esc, norm, t, col, toast, snap, land, cart, srcLine, seg, field, art, euro, share, head, sheet, dish, fam, FAMS } from './ui.js';
+import { $, store, lang, L, tie, esc, norm, t, col, toast, snap, land, cart, srcLine, seg, field, art, euro, share, head, sheet, dish, fam, FAMS } from './ui.js';
 import { logRecipe } from './week.js';
-import { setPot } from './today.js';
+import { setPot, RAW } from './today.js';
+import { tracked, left, until } from './fridge.js';
 import { offSeason, seasonVeg } from './deals.js';
 
 const X = {
@@ -18,19 +19,20 @@ const X = {
   step: ['Step {n}', 'Étape {n}'], next: ['Next', 'Suivant'], prev: ['Back', 'Retour'], done: ['It’s ready', 'C’est prêt'], run: ['Start {n} min', 'Lancer {n} min'], stop: ['Stop', 'Arrêter'], ding: ['Time’s up', 'C’est l’heure'],
   endT: ['Enjoy!', 'Bon appétit !'], endQ: ['Will there be leftovers?', 'Il va rester quelque chose ?'], yes: ['Yes, watch them for me', 'Oui, surveille-les'], no: ['No, all eaten', 'Non, tout mangé'], logIt: ['Log it as eaten', 'Noter comme mangé'],
   planT: ['Plan my dinners', 'Prévoir mes dîners'], planL: ['Dinners chosen to share ingredients: an opened can gets finished, not forgotten.', 'Des dîners choisis pour partager les ingrédients : une boîte ouverte est finie, pas oubliée.'], dinners: ['Dinners', 'Dîners'], again: ['Suggest other dinners', 'Proposer d’autres dîners'], swap: ['Swap', 'Changer'],
-  total: ['estimated, for the portions eaten', 'environ, pour les portions mangées'], full: ['You have everything', 'Tu as tout'], totalL: ['Estimate. The first shop costs more: oil, rice or pasta last for several weeks.', 'Estimation. Les premières courses coûtent plus : huile, riz ou pâtes durent plusieurs semaines.'],
+  total: ['cost of the portions, not the total at the till', 'coût des portions, pas total en caisse'], full: ['You have everything', 'Tu as tout'], totalL: ['Estimate. At the till you pay for whole packs: the list says what to buy this week, and what lasts for weeks.', 'Estimation. En caisse, tu paies des paquets entiers : la liste dit quoi acheter cette semaine, et ce qui dure des semaines.'],
   half0: ['No opened can left at the end of the week.', 'Aucune boîte entamée à la fin de la semaine.'], half: ['Left open at the end: {n}. Put it in a closed box in the fridge.', 'Il restera entamé : {n}. À mettre au frigo dans une boîte fermée.'],
-  toShop: ['Put it all on my list', 'Tout mettre sur ma liste'], shopGo: ['Shopping list', 'Liste de courses'], seeL: ['See my list ({n})', 'Voir ma liste ({n})'], listL: ['Tick as you shop. It works without network.', 'Coche au fur et à mesure. Ça marche sans réseau.'], list0: ['Your list is empty. Open a recipe and add what you’re missing.', 'Ta liste est vide. Ouvre une recette et ajoute ce qui te manque.'], find: ['Find a recipe', 'Trouver une recette'], cleared: ['Removed', 'Retiré'], shareB: ['Share', 'Partager'], planCard: ['Plan my dinners', 'Prévoir mes dîners'], planCardL: ['3, 5 or 7 evenings and one shopping list.', '3, 5 ou 7 soirs et une seule liste de courses.'], days: ['Day {n}', 'Jour {n}'],
+  left: ['Not added, you have: {n}', 'Pas ajouté, tu en as : {n}'], also: ['Add those too', 'Les ajouter aussi'], onTop: ['Added to what was already on your list', 'Ajouté en plus de ce qui était déjà sur ta liste'], put: ['Added to your list', 'Ajouté à ta liste'],
+  toShop: ['Put it all on my list', 'Tout mettre sur ma liste'], seeL: ['See my list ({n})', 'Voir ma liste ({n})'], listL: ['Tick as you shop. It works without network.', 'Coche au fur et à mesure. Ça marche sans réseau.'], list0: ['Your list is empty. Open a recipe and add what you’re missing.', 'Ta liste est vide. Ouvre une recette et ajoute ce qui te manque.'], find: ['Find a recipe', 'Trouver une recette'], cleared: ['Ticked in « What do you have? »', 'Coché dans « Tu as quoi ? »'], week: ['To buy this week', 'À acheter cette semaine'], cup: ['Cupboard, lasts for weeks', 'Placard, dure des semaines'], used: ['Nothing left of:', 'Il n’y a plus de :'], first: ['Finish first: {n}.', 'À finir d’abord : {n}.'], my1: ['Here, only what a microwave can do.', 'Ici, seulement ce qui se fait au micro-ondes.'], my0: ['Here, only what needs no cooking.', 'Ici, seulement ce qui se fait sans cuisson.'], shareB: ['Share', 'Partager'], planCard: ['Plan my dinners', 'Prévoir mes dîners'], planCardL: ['3, 5 or 7 evenings and one shopping list.', '3, 5 ou 7 soirs et une seule liste de courses.'], days: ['Day {n}', 'Jour {n}'],
   heart: ['Add to favourites', 'Ajouter aux favoris'], unheart: ['Remove from favourites', 'Retirer des favoris'], cookedW: ['cooked', 'cuit'], one: ['Microwave: one portion at a time. The times are for one.', 'Au micro-ondes : une portion à la fois. Les temps sont pour une seule.'],
   oldT: ['Made with leftovers: eat it all now. We only reheat once.', 'Fait avec des restes : mange tout maintenant. On ne réchauffe qu’une fois.'], oldQ: ['Made with leftovers? Then eat it all now: we only reheat once.', 'Fait avec des restes ? Alors mange tout maintenant : on ne réchauffe qu’une fois.'], close: ['Finish', 'Terminer'],
-  pork: ['No pork', 'Sans porc'], moreI: ['More', 'Plus'], seeN: ['See all {n}', 'Voir les {n}'], more: ['Show more', 'En voir plus'], themes: ['What do you need?', 'Tu cherches quoi ?'], from: ['Inspired by: {n}', 'Inspiration : {n}'],
+  pork: ['No pork', 'Sans porc'], halal: ['« No pork » does not mean halal or kosher: check the label of the meat.', '« Sans porc » ne veut pas dire halal ni casher : regarde l’étiquette de la viande.'], seeN: ['See all {n}', 'Voir les {n}'], more: ['Show more', 'En voir plus'], themes: ['What do you need?', 'Tu cherches quoi ?'], from: ['Inspired by: {n}', 'Inspiration : {n}'],
   openT: ['Finish what you opened', 'Finis ce que tu as ouvert'], openL: ['There will be some left: {n}.', 'Il va t’en rester : {n}.'], shareR: ['Send this recipe', 'Envoyer la recette'], boxQ: ['Fill your boxes now: small, flat portions cool faster.', 'Remplis tes boîtes maintenant : de petites portions plates refroidissent plus vite.'], boxB: ['The boxes are filled', 'Les boîtes sont remplies'], backP: ['← Cook ahead', '← Cuisiner en avance'], thawB: ['Thaw the fish before you start: think of it the day before.', 'Décongèle le poisson avant de commencer : penses-y la veille.'], th: ['{n} recipes', '{n} recettes'],
   all: ['All {n} recipes', 'Les {n} recettes'], inS: ['In season: {n}', 'De saison : {n}'],
   few: ['Not enough recipes with these filters.', 'Pas assez de recettes avec ces filtres.'],
 };
 const x = (k, n) => L(X[k]).replace('{n}', n);
-// Recipes that start from cooked rice: the leftovers of leftovers are never tracked again (rule « reheat »: only once). Number 12 cooks its own rice.
-const old = i => !!REC[i].cooked && i !== 12;
+// Recipes that start from cooked rice: the leftovers of leftovers are never tracked again (rule « reheat »: only once).
+const old = i => !!REC[i].cooked;
 export const buyQ = (i, k) => { const q = REC[i].q[k]; return k === 'rice' && REC[i].cooked ? [Math.round(q[0] * .035) * 10, q[1]] : q; };   // cooked rice weighs about three times dry rice
 const micro = r => r.s.some(s => /microwave/i.test(s[0]));
 const HEART = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5C5 15.5 2.5 12 2.5 8.4A4.9 4.9 0 0 1 12 6.6a4.9 4.9 0 0 1 9.500 1.800C21.500 12 19 15.500 12 20.500z"/></svg>';
@@ -48,8 +50,10 @@ export const bigCard = (i, note = '', sub = '') => `<a class="big-dish" data-fam
 // One that gives the dish its name (« Spaghettis ail et piment ») is a real ingredient.
 const TITLE = { garlic: /\bail\b/, lemon: /citron/, mustard: /moutarde/, soy: /soja/ }, side = (k, r) => (COND.has(k) || k === 'sugar') && !TITLE[k]?.test(norm(r.n[1]));
 const fit = (r, i, sel) => ({ r, i, have: r.i.filter(k => sel.has(k) && !COND.has(k)).length, miss: r.i.filter(k => !sel.has(k) && !side(k, r)), cond: r.i.filter(k => !sel.has(k) && side(k, r)) });
-const near = o => o.miss.length - Math.min(o.have, 3) - (o.miss.length ? 0 : .5), closer = (a, b) => near(a) - near(b) || b.have - a.have || a.miss.length - b.miss.length || a.cond.length - b.cond.length || a.r.c - b.r.c;
-export function rank(sel, f = {}) { const l = REC.map((r, i) => fit(r, i, sel)).filter(o => o.have && ok(o.r, f)).sort(closer), few = l.filter(o => o.miss.length < 3); return few.length > 2 ? few : l; }
+const near = o => o.miss.length - Math.min(o.have, 3) - (o.miss.length ? 0 : .5), closer = (a, b) => near(a) - near(b) || b.have - a.have || a.miss.length - b.miss.length || a.cond.length - b.cond.length || b.r.k - a.r.k || a.r.c - b.r.c;
+export function rank(sel, f = {}) { const l = REC.map((r, i) => fit(r, i, sel)).filter(o => o.have && ok(o.r, f)).sort(closer), few = l.filter(o => o.miss.length < 3), out = few.length > 2 ? few : l;
+  // The first three are what most people see: the one that uses the most of what you tapped is always among them.
+  const top = Math.max(...out.map(o => o.have)), j = out.findIndex(o => o.have === top); if (j > 2) out.splice(2, 0, ...out.splice(j, 1)); return out; }
 const names = l => l.map(k => esc(L(ING[k]).toLowerCase())).join(', ');
 export const rankCard = ({ r, i, have, miss, cond }) => card(r, i, !have ? '' : `<span class="meta ${miss.length ? 'miss' : 'full'}">${miss.length ? x('need', names(miss)) : x(cond.length ? 'ess' : 'full')}</span>${!miss.length && cond.length || r.cooked ? `<span class="meta">${[...(r.cooked ? [x('riceC')] : []), ...(!miss.length && cond.length ? [x('chk', names(cond))] : [])].join('. ')}</span>` : ''}`);
 export function planCard() {
@@ -59,26 +63,37 @@ export function planCard() {
 
 // ---------- amounts ----------
 const nb = v => { const w = Math.floor(v), h = v - w >= .5; return (w || !h ? w : '') + (h ? '½' : ''); };
-export const amount = ([n, u], p = 1) => { n *= p; return u === 'g' && n >= 1000 ? `${String(n / 1000).replace('.', lang === 'fr' ? ',' : '.')} kg` : u === 'g' || u === 'ml' ? `${n} ${u}` : UNIT[u] ? `${nb(n)} ${UNIT[u][(lang === 'fr' ? 1 : 0) + (n >= 2 || (lang === 'en' && n > 1) ? 2 : 0)]}` : nb(n); };
+export const amount = ([n, u], p = 1) => { n *= p; return tie(u === 'g' && n >= 1000 ? `${String(n / 1000).replace('.', lang === 'fr' ? ',' : '.')} kg` : u === 'g' || u === 'ml' ? `${n} ${u}` : UNIT[u] ? `${nb(n)} ${UNIT[u][(lang === 'fr' ? 1 : 0) + (n >= 2 || (lang === 'en' && n > 1) ? 2 : 0)]}` : nb(n)); };
 // Words that can follow an amount in the steps, singular then plural.
-const WORDS = [['pomme de terre', 'pommes de terre'], ['potato', 'potatoes'], ['frozen spinach portion', 'frozen spinach portions'], ['œuf', 'œufs'], ['egg', 'eggs'], ['boîte', 'boîtes'], ['can', 'cans'], ['carotte', 'carottes'], ['carrot', 'carrots'], ['tranche', 'tranches'], ['slice', 'slices'], ['cuillère', 'cuillères'], ['spoon', 'spoons'], ['galet', 'galets'], ['banane', 'bananes'], ['banana', 'bananas'], ['cube', 'cubes'], ['stock cube', 'stock cubes'], ['puits', 'puits'], ['hollow', 'hollows'], ['tbsp', 'tbsp'], ['c. à s.', 'c. à s.'], ['g', 'g'], ['ml', 'ml']];
-const RX = new RegExp(`(½|\\d+) (${WORDS.flat().sort((a, b) => b.length - a.length).map(w => w.replace(/\./g, '\\.')).join('|')})(?![\\p{L}])`, 'gu');
-export const scale = (s, p) => p === 1 ? s : s.replace(RX, (_, n, w) => { const v = (n === '½' ? .5 : +n) * p, f = WORDS.find(z => z.includes(w)); if (w === 'ml' && v >= 1000) return `${String(v / 1000).replace('.', lang === 'fr' ? ',' : '.')} l`; return `${v >= 10 ? v : nb(v)} ${f[v >= 2 || (lang === 'en' && v > 1) ? 1 : 0]}`; });
+const WORDS = [['pomme de terre', 'pommes de terre'], ['potato', 'potatoes'], ['frozen spinach portion', 'frozen spinach portions'], ['œuf', 'œufs'], ['egg', 'eggs'], ['boîte', 'boîtes'], ['can', 'cans'], ['carotte', 'carottes'], ['carrot', 'carrots'], ['tranche', 'tranches'], ['slice', 'slices'], ['cuillère', 'cuillères'], ['spoon', 'spoons'], ['teaspoon', 'teaspoons'], ['tasse', 'tasses'], ['cup', 'cups'], ['sachet', 'sachets'], ['fried egg', 'fried eggs'], ['galet', 'galets'], ['banane', 'bananes'], ['banana', 'bananas'], ['cube', 'cubes'], ['stock cube', 'stock cubes'], ['puits', 'puits'], ['hollow', 'hollows'], ['tbsp', 'tbsp'], ['c. à s.', 'c. à s.'], ['g', 'g'], ['ml', 'ml']];
+const RX = new RegExp(`(½|\\d+)[ \u00a0](${WORDS.flat().sort((a, b) => b.length - a.length).map(w => w.replace(/\./g, '\\.')).join('|')})(?![\\p{L}])`, 'gu');
+export const scale = (s, p) => p === 1 ? s : tie(s.replace(RX, (_, n, w) => { const v = (n === '½' ? .5 : +n) * p, f = WORDS.find(z => z.includes(w)); if (w === 'ml' && v >= 1000) return `${String(v / 1000).replace('.', lang === 'fr' ? ',' : '.')} l`; return `${v >= 10 ? v : nb(v)} ${f[v >= 2 || (lang === 'en' && v > 1) ? 1 : 0]}`; }));
 
+// « Put it all on my list », for the dinners and for the boxes. What you already have is left out: the message names it, and the button then adds it.
+export function addAll(need) {
+  const own = new Set(store.get('ing', [])), rest = need.filter(([k]) => own.has(k)), b = $('#all'), had = store.get('shop', []).some(z => !z.ok && need.some(([k]) => k === z.k)), undo = snap('shop'), n = rest.map(([k, q]) => L(ingName(k, q[1])).toLowerCase()).join(', ');
+  addShop(need.filter(([k]) => !own.has(k))); toast(n ? x('left', n) : x(had ? 'onTop' : 'put'), undo);
+  if (!n) return; b.textContent = x('also'); b.onclick = () => { const undo = snap('shop'); addShop(rest); toast(t('added'), undo); b.disabled = true; };
+}
+// « What do you have? » is the only stock: the shopping fills it, and cooking empties it. Seasonings are never in it: they are only ever « to check ».
+const stock = (keys, on) => { const s = new Set(store.get('ing', [])); keys.filter(k => ING[k] && !COND.has(k)).forEach(k => on ? s.add(k) : s.delete(k)); store.set('ing', [...s]); };
 // ---------- shopping list: one page, #/cook/list, and a button in the header while it is not empty ----------
 // Same thing, same unit: the amounts add up. Red lentils in grams and canned lentils are two lines.
 export const addShop = list => { const l = store.get('shop', []); list.forEach(([k, q]) => { const o = l.find(z => z.k === k && !z.ok && (!q || !z.q || z.q[1] === q[1])); if (!o) l.push(q ? { k, q } : { k }); else if (q) o.q = o.q ? [o.q[0] + q[0], q[1]] : q; }); store.set('shop', l); cart(); document.querySelectorAll('.golist').forEach(e => { e.outerHTML = goList(); }); };
 export const goList = () => { const n = store.get('shop', []).filter(z => ING[z.k] && !z.ok).length; return `<a class="link golist" href="#/cook/list" ${n ? '' : 'hidden'}>${x('seeL', n)}</a>`; };
 const buy = q => ['can', 'pack', 'clove', ''].includes(q[1]) ? [Math.ceil(q[0]), q[1]] : q, nameOf = z => L(ingName(z.k, z.q?.[1]));
+// What lasts for weeks once bought. Everything else is for this week.
+const DRY = new Set(['rice', 'pasta', 'oats', 'couscous', 'bulgur', 'polenta', 'noodles', 'ricenood', 'flour', 'peanut', 'nuts', 'raisin', 'honey', 'sugar', 'choc', 'cocoa', 'mustard', 'soy', 'powder']), lasts = z => DRY.has(z.k) || z.k === 'lentils' && z.q?.[1] === 'g';
 function shopping(view) {
   const render = () => {
     const list = store.get('shop', []).map((z, i) => ({ ...z, i })).filter(z => ING[z.k]);
-    view.innerHTML = field(t('shopT'), list.length ? x('listL') : '', art('bag')).replace('<h1>', back('#/cook', t('backCook'))) + `<div class="in"><section class="${list.length ? 'shop' : ''}" id="shop">${!list.length ? `<p class="empty">${x('list0')}</p><div class="acts"><a class="btn" href="#/cook">${x('find')}</a><a class="link" href="#/cook/plan">${x('planCard')}</a></div>`
-      : GROUPS.map(g => { const l = list.filter(z => ING[z.k][2] === g); return l.length ? `<h2><i class="dot g-${g}"></i> ${t('g' + g)}</h2><ul class="ticks">${l.map(z => `<li><label><input type="checkbox" data-i="${z.i}" ${z.ok ? 'checked' : ''}><span>${esc(nameOf(z))}${z.q ? ` <small>${amount(buy(z.q))}</small>` : ''}</span></label></li>`).join('')}</ul>` : ''; }).join('') + `<div class="acts"><button class="btn" id="shopsh">${x('shareB')}</button>${list.some(z => z.ok) ? `<button class="btn ghost" id="shopclr">${t('shopDone')}</button>` : ''}</div>`}</section></div>`;
+    const ul = (l, g) => l.length ? `${g ? `<h3><i class="dot g-${g}"></i> ${g === 'x' ? L(['Other', 'Autre']) : t('g' + g)}</h3>` : ''}<ul class="ticks">${l.map(z => `<li><label><input type="checkbox" data-i="${z.i}" ${z.ok ? 'checked' : ''}><span>${esc(nameOf(z))}${z.q ? ` <small>${amount(buy(z.q))}</small>` : ''}</span></label></li>`).join('')}</ul>` : '';
+    view.innerHTML = field(t('shopT'), list.length ? x('listL') : '', art('bag', 'gold')).replace('<h1>', back('#/cook', t('backCook'))) + `<div class="in"><section class="${list.length ? 'shop' : ''}" id="shop">${!list.length ? `<p class="empty">${x('list0')}</p><div class="acts"><a class="btn" href="#/cook">${x('find')}</a><a class="link" href="#/cook/plan">${x('planCard')}</a></div>`
+      : [['week', z => !lasts(z)], ['cup', lasts]].map(([h, f]) => { const l = list.filter(f); return l.length ? `<h2>${x(h)}</h2>${(h === 'cup' ? ul(GROUPS.flatMap(g => l.filter(z => ING[z.k][2] === g))) : GROUPS.map(g => ul(l.filter(z => ING[z.k][2] === g), g)).join(''))}` : ''; }).join('') + `<div class="acts"><button class="btn" id="shopsh">${x('shareB')}</button>${list.some(z => z.ok) ? `<button class="btn ghost" id="shopclr">${t('shopDone')}</button>` : ''}</div>`}</section></div>`;
     cart(); if (!list.length) return;
     $('#shop').onchange = e => { const l = store.get('shop', []), i = e.target.dataset.i; l[+i].ok = e.target.checked; store.set('shop', l); const y = scrollY; render(); scrollTo(0, y); land(`[data-i="${i}"]`); };
     $('#shopsh').onclick = () => share(t('shopT'), store.get('shop', []).filter(z => !z.ok && ING[z.k]).map(z => `- ${nameOf(z)}${z.q ? ` (${amount(buy(z.q))})` : ''}`).join('\n'));
-    if ($('#shopclr')) $('#shopclr').onclick = e => { const undo = snap('shop'); store.set('shop', store.get('shop', []).filter(z => !z.ok)); render(); land('h1'); toast(x('cleared'), undo, !e.detail); };
+    if ($('#shopclr')) $('#shopclr').onclick = e => { const undo = snap('shop', 'ing'), l = store.get('shop', []); stock(l.filter(z => z.ok).map(z => z.k), 1); store.set('shop', l.filter(z => !z.ok)); render(); land('h1'); toast(x('cleared'), undo, !e.detail); };
   };
   render();
 }
@@ -96,7 +111,8 @@ const THEME = {
   nohob: { n: ['Without a hob', 'Sans plaque'], l: ['Microwave, kettle or nothing at all.', 'Micro-ondes, bouilloire, ou rien du tout.'], ok: r => r.k < 2 && !r.sweet, by: i => REC[i].k * 100 + REC[i].m, p: 23 },
   sweet: { n: ['Breakfast and sweet', 'Petit-déj et sucré'], l: ['Porridge, pancakes, and a mug cake for the bad days.', 'Porridge, pancakes, et un mug cake pour les mauvais jours.'], ok: r => r.sweet, by: i => REC[i].m, p: 174 },
 };
-const inTheme = k => REC.map((r, i) => i).filter(i => THEME[k].ok(REC[i], nut(i))).sort((a, b) => THEME[k].by(a) - THEME[k].by(b));
+const gear = () => store.get('f', {}).k ?? 2;
+const inTheme = k => REC.map((r, i) => i).filter(i => REC[i].k <= gear() && THEME[k].ok(REC[i], nut(i))).sort((a, b) => THEME[k].by(a) - THEME[k].by(b));
 const plus = (k, i) => ({ p: () => `<span class="meta full">${Math.round(nut(i).p)}\u00a0g ${L(['of protein', 'de protéines'])}</span>`, b: () => `<span class="meta full">${Math.round(nut(i).b)}\u00a0g ${L(['of fibre', 'de fibres'])}</span>` })[k]?.() || '';
 // A long list comes in pages: 24 dishes, then a button.
 const PAGE = 24;
@@ -115,13 +131,13 @@ function browse(out) {
     + `<div class="duo">${prepCard()}${planCard()}${worldCard()}</div><h2 class="allh">${x('all', REC.length)}</h2>${Object.keys(FAMS).map(k => { const l = all.filter(i => fam(i) === k); return `<section class="fam" data-fam="${k}"><h3>${L(FAMS[k])}</h3><div><div class="recipes">${four(l).map(i => card(REC[i], i)).join('')}</div>${l.length > 5 ? `<button class="link" data-all="${k}">${x('seeN', l.length)}</button>` : ''}</div></section>`; }).join('')}<p class="muted">${t('priceNote')}</p>`;
   out.querySelectorAll('[data-all]').forEach(b => b.onclick = () => { const l = all.filter(i => fam(i) === b.dataset.all), el = b.previousElementSibling; el.innerHTML = l.map(i => card(REC[i], i)).join(''); b.remove(); el.firstElementChild.focus(); });
 }
-const COMMON = ['egg', 'pasta', 'rice', 'potato', 'onion', 'tomato', 'cheese', 'carrot', 'bread', 'tuna'];
+const COMMON = ['egg', 'pasta', 'rice', 'potato', 'onion', 'tomato', 'cheese', 'carrot', 'bread', 'tuna'], ORDER = [...new Set([...COMMON, ...Object.keys(ING)])];
 const LENS = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>';
 const back = (href, txt) => `<a class="back" href="${href}">${txt}</a><h1>`;
 function theme(view, k) {
   const T = THEME[k], l = inTheme(k);
   document.body.dataset.fam = fam(T.p);
-  view.innerHTML = field(L(T.n), L(T.l), dish(T.p, false)).replace('<h1>', back('#/cook', t('backCook'))) + `<div class="in"><h2>${x('nn', l.length)}</h2><div id="out"></div><p class="muted">${t('priceNote')}</p></div>`;
+  view.innerHTML = field(L(T.n), L(T.l) + (gear() < 2 ? ` ${x('my' + gear())}` : ''), dish(T.p, false)).replace('<h1>', back('#/cook', t('backCook'))) + `<div class="in"><h2>${x('nn', l.length)}</h2><div id="out"></div><p class="muted">${l.length ? t('priceNote') : x('noQ')}</p></div>`;
   pages($('#out'), l.map(i => card(REC[i], i, plus(T.u, i))));
 }
 export function cook(view, arg, sub) {
@@ -138,11 +154,11 @@ export function cook(view, arg, sub) {
   const chip = k => `<button class="chip" data-k="${k}" aria-pressed="${sel.has(k)}">${esc(L(ING[k]))}</button>`;
   view.innerHTML = field(t('cookT'), '', dish(5, false), `<div class="search">${LENS}<input type="search" id="cq" placeholder="${x('q')}" aria-label="${t('recipes')}" autocomplete="off" value="${esc(q)}"></div>`) + `<div class="in cook-list">
     <section class="have" id="have"><h2>${x('haveT')}</h2><div class="row wrap" id="ings" role="group" aria-label="${x('haveT')}"></div></section>
-    <details class="filt"><summary><b>${x('filt')}</b><span class="count" id="fn"></span></summary><h3>${x('gear')}</h3>${seg('gear', [['2', x('g2')], ['1', x('g1')], ['0', x('g0')]], String(f.k), x('gear'))}<div class="row togs">${TOG.map(([k, n]) => `<label class="chip tg"><input type="checkbox" data-f="${k}" ${f[k] ? 'checked' : ''}>${n}</label>`).join('')}</div></details>
+    <details class="filt"><summary><b>${x('filt')}</b><span class="count" id="fn"></span></summary><h3>${x('gear')}</h3>${seg('gear', [['2', x('g2')], ['1', x('g1')], ['0', x('g0')]], String(f.k), x('gear'))}<div class="row togs">${TOG.map(([k, n]) => `<label class="chip tg"><input type="checkbox" data-f="${k}" ${f[k] ? 'checked' : ''}>${n}</label>`).join('')}</div><p class="fine" id="halal" ${f.pork ? '' : 'hidden'}>${x('halal')}</p></details>
     <div id="out" aria-live="polite"></div></div>`;
   const found = REC.map(r => norm(r.n.join(' '))), words = REC.map((r, i) => found[i] + ' ' + norm(r.i.map(k => ING[k].slice(0, 2).join(' ')).join(' ')));
   // Ten common things and whatever is already picked; everything else is one tap away, in a sheet.
-  const chips = () => { $('#ings').innerHTML = [...new Set([...COMMON, ...sel])].map(chip).join('') + `<button class="chip plus" id="ingm">+ ${x('other')}</button>${sel.size ? `<button class="link" id="clr">${t('reset')}</button>` : ''}`; };
+  const chips = () => { $('#ings').innerHTML = [...new Set([...sel, ...COMMON])].slice(0, Math.max(COMMON.length, sel.size)).sort((a, b) => ORDER.indexOf(a) - ORDER.indexOf(b)).map(chip).join('') + `<button class="chip plus" id="ingm">+ ${x('other')}</button>${sel.size ? `<button class="link" id="clr">${t('reset')}</button>` : ''}`; };
   const toggle = b => { const k = b.dataset.k; sel.has(k) ? sel.delete(k) : sel.add(k); b.setAttribute('aria-pressed', sel.has(k)); draw(); };
   const draw = () => {
     store.set('ing', [...sel]); store.set('f', f); const nf = TOG.filter(([k]) => f[k]).length + (f.k < 2); $('#fn').textContent = nf || '';
@@ -162,7 +178,7 @@ export function cook(view, arg, sub) {
   };
   $('#ings').onclick = e => { const b = e.target.closest('button'); if (!b) return; if (b.id === 'ingm') return all(); if (b.id === 'clr') { sel.clear(); chips(); draw(); return land('#ings button'); } toggle(b); if (!$('#clr') === !!sel.size) { const k = b.dataset.k; chips(); land(`#ings [data-k="${k}"]`); } };
   $('#cq').oninput = e => { q = e.target.value; draw(); };
-  $('.togs').onchange = e => { f[e.target.dataset.f] = e.target.checked; draw(); };
+  $('.togs').onchange = e => { f[e.target.dataset.f] = e.target.checked; $('#halal').hidden = !f.pork; draw(); };
   $('[data-seg=gear]').onclick = e => { const b = e.target.closest('button'); if (!b) return; f.k = +b.dataset.v; $('[data-seg=gear]').querySelectorAll('button').forEach(z => z.setAttribute('aria-pressed', z === b)); draw(); };
   chips(); draw(); if (arg === 'have') requestAnimationFrame(() => $('#have')?.scrollIntoView({ block: 'start' }));
 }
@@ -195,7 +211,7 @@ function recipe(view, i, sub = '') {
     $('#fav').onclick = () => { store.set('fav', on ? favs().filter(z => z !== i) : [...favs(), i]); render(); $('#fav').focus(); };
     $('#rw').onclick = () => logRecipe(i);
     $('[data-seg=ppl]').onclick = e => { const b = e.target.closest('button'); if (b) { p = +b.dataset.v; if (!boxes) store.set('people', p); render(); $(`[data-seg=ppl] [data-v="${p}"]`).focus(); } };
-    $('#rs').onclick = () => { const miss = r.i.filter(k => !sel.has(k)); addShop((miss.length ? miss : r.i).map(k => { const b = buyQ(i, k); return [k, [b[0] * p, b[1]]]; })); toast(t('added')); };
+    $('#rs').onclick = () => { const miss = r.i.filter(k => !sel.has(k)), undo = snap('shop'); addShop((miss.length ? miss : r.i).map(k => { const b = buyQ(i, k); return [k, [b[0] * p, b[1]]]; })); toast(t('added'), undo); };
   };
   document.body.dataset.fam = fam(i);
   render();
@@ -219,7 +235,7 @@ function ring() {
 const clock = () => { iv ||= setInterval(ring, 500); };
 if (Object.values(live()).some(z => Object.values(z.t).some(T => !T.over))) clock();
 function go(i, p, kind, old, boxes, closed) {
-  const r = REC[i], N = r.s.length, key = keyOf(i, boxes, old), was = live()[key]; let s = Math.min(was?.s || 0, N), lock, qty = false;
+  const r = REC[i], N = r.s.length, used = r.i.filter(k => store.get('ing', []).includes(k)), key = keyOf(i, boxes, old), was = live()[key]; let s = Math.min(was?.s || 0, N), lock, qty = false;
   const timers = () => live()[key]?.t || {}, save = (t = timers()) => { const end = live()[key]?.end || (s >= N ? Date.now() : 0); keep(key, { s, t, ...(end && { end }) }); }, off = () => live()[key]?.end || Date.now();   // `end`: when the dish came off the heat. Answering later does not give more time.
   const awake = async () => { try { lock = await navigator.wakeLock?.request('screen'); } catch { /* the screen may sleep */ } };
   const d = sheet('<div id="gob"></div>', 'go');
@@ -227,14 +243,14 @@ function go(i, p, kind, old, boxes, closed) {
   const paint = paintGo = () => { const all = timers(); d.querySelectorAll('[data-t]').forEach(b => { const T = all[b.dataset.t], on = T && !T.over; b.classList.toggle('on', !!on); b.classList.toggle('over', !!T?.over); b.textContent = T?.over ? x('ding') : on ? `${mm(T.end - Date.now())}  ${x('stop')}` : x('run', b.dataset.m); });
     const other = Object.entries(all).find(([k, T]) => !T.over && +k.split('-')[0] !== s), o = $('#other'); if (o) o.textContent = other ? mm(other[1].end - Date.now()) : ''; };
   const draw = () => {
-    const txt = s < N ? scale(L(r.s[s]), p) : '', mins = [...new Set([...txt.matchAll(/(\d+)(?:–\d+)? min/g)].map(m => +m[1]))];
+    const txt = s < N ? scale(L(r.s[s]), p) : '', mins = [...new Set([...txt.matchAll(/(\d+)(?:–\d+)?\smin/g)].map(m => +m[1]))];
     save();
     $('#gob').innerHTML = `<header class="ghead"><span>${esc(L(r.n))}</span><span class="num" id="other" aria-live="off"></span><button class="x" data-close aria-label="${t('close')}">×</button></header>
       <div class="gprog" aria-hidden="true">${r.s.map((_, k) => `<i class="${k < s ? 'past' : k === s ? 'cur' : ''}"></i>`).join('')}</div>
       ${s < N ? `<div class="gbody" tabindex="-1"><h2>${x('step', `${s + 1}/${N}`)}</h2><p class="gtxt">${esc(txt)}</p>${p > 1 && /micro/i.test(txt) ? `<p>${x('one')}</p>` : ''}<div class="acts">${mins.map(m => `<button class="btn timer" data-t="${s}-${m}" data-m="${m}"></button>`).join('')}</div>
         <details class="gq" ${qty ? 'open' : ''}><summary>${x('qty')}, ${x('forN', p).toLowerCase()}</summary><ul>${r.i.map(k => `<li>${esc(L(ingName(k, r.q[k][1])))}<b>${amount(r.q[k], p)}${k === 'rice' && r.cooked ? ' ' + x('cookedW') : ''}</b></li>`).join('')}</ul></details></div>
       <footer class="gfoot"><button class="btn line" id="gp" ${s ? '' : 'disabled'}>${x('prev')}</button><button class="btn light" id="gn">${x(s === N - 1 ? 'done' : 'next')}</button></footer>`
-      : `<div class="gbody end" tabindex="-1">${dish(i, false)}<h2>${x('endT')}</h2><p class="gtxt">${x(boxes ? 'boxQ' : old ? 'oldT' : 'endQ')}</p><div class="acts col">${boxes ? `<button class="btn light" id="gx">${x('boxB')}</button>` : `${old ? '' : `<button class="btn light" id="gy">${x('yes')}</button>`}<button class="btn ${old ? 'light' : 'line'}" id="gz">${x(old ? 'close' : 'no')}</button>${old ? '' : `<p>${x('oldQ')}</p>`}<button class="link" id="gw">${x('logIt')}</button>`}</div></div>`}`;
+      : `<div class="gbody end" tabindex="-1">${dish(i, false)}<h2>${x('endT')}</h2><p class="gtxt">${x(boxes ? 'boxQ' : old ? 'oldT' : 'endQ')}</p><div class="acts col">${boxes ? `<button class="btn light" id="gx">${x('boxB')}</button>` : `${old ? '' : `<button class="btn light" id="gy">${x('yes')}</button>`}<button class="btn ${old ? 'light' : 'line'}" id="gz">${x(old ? 'close' : 'no')}</button>${old ? '' : `<p>${x('oldQ')}</p>`}<button class="link" id="gw">${x('logIt')}</button>`}</div>${used.length ? `<div class="used" role="group" aria-labelledby="usedT"><p id="usedT">${x('used')}</p><div class="row">${used.map(k => `<button class="chip" data-u="${k}" aria-pressed="${!store.get('ing', []).includes(k)}">${esc(L(ING[k]))}</button>`).join('')}</div></div>` : ''}</div>`}`;
     // Only an answer ends the recipe: closing the last screen by mistake loses nothing.
     const end = f => () => { keep(key, null); f?.(); d.close(); };
     if (s < N) { $('#gp').onclick = () => { s--; draw(); }; $('#gn').onclick = () => { s++; draw(); }; d.querySelector('.gq').ontoggle = e => { qty = e.target.open; }; } else {
@@ -242,6 +258,7 @@ function go(i, p, kind, old, boxes, closed) {
       if (boxes) $('#gx').onclick = () => { const at = off(); end()(); potOf(i, at); };
       else if (!old) $('#gy').onclick = () => { const at = off(); end()(); setPot(L(r.n), kind, r.a, at); location.hash = '#/now'; };
       if (!boxes) $('#gz').onclick = end();
+      d.querySelectorAll('[data-u]').forEach(b => b.onclick = () => { const gone = b.getAttribute('aria-pressed') === 'false'; stock([b.dataset.u], !gone); b.setAttribute('aria-pressed', gone); });
       if (!boxes) $('#gw').onclick = e => { logRecipe(i); e.target.disabled = true; };
     }
     d.querySelectorAll('[data-t]').forEach(b => b.onclick = () => { const k = b.dataset.t, T = timers(); try { ac ||= new AudioContext(); ac.resume(); } catch { /* no sound */ } if (T[k]) delete T[k]; else T[k] = { end: Date.now() + b.dataset.m * 6e4 }; save(T); clock(); paint(); });
@@ -255,21 +272,27 @@ function go(i, p, kind, old, boxes, closed) {
 
 // ---------- the dinners ----------
 const sum = list => { const m = {}; list.forEach(([k, [n, u]]) => { (m[k + '|' + u] ||= [k, [0, u]])[1][0] += n; }); return m; };   // { 'tomato|can': ['tomato', [1.5, 'can']] }
-export function build(n, f, rnd = Math.random) {
-  const P = pool(f), out = [], off = offSeason();
+// What the dinners start with: raw products of the fridge, with the days they have left, then what is ticked in « What do you have? » (99: no hurry).
+export const mine = () => { const m = {}; store.get('ing', []).forEach(k => { if (ING[k] && !COND.has(k)) m[k] = 99; }); tracked().forEach(r => { if (r.k === 'open' && !r.over && !r.ask && RAW[r.a]) m[RAW[r.a]] = Math.min(m[RAW[r.a]] ?? 99, left(r)[3]); }); return m; };
+export function build(n, f, rnd = Math.random, own = {}) {
+  const P = pool(f), out = [], off = offSeason(), some = Object.keys(own).length;
   while (out.length < n && out.length < P.length) {
     const have = sum(out.flatMap(i => Object.entries(REC[i].q)));
     const best = P.filter(i => !out.includes(i)).map(i => { const r = REC[i]; let v = rnd() * 2.5 - r.i.filter(k => off.has(k)).length * 3;
       for (const k of r.i) { if (COND.has(k)) continue; const [n, u] = r.q[k], h = have[k + '|' + u]; if (h) v += u === 'can' && h[1][0] % 1 && n % 1 ? 3 : .6; else if (u === 'can' && n % 1) v -= 1; }
+      // Each food you have pulls two dinners towards it, then leaves room for something else; a dish with nothing to buy comes first.
+      if (some) { for (const k of r.i) if (k in own) v += out.filter(j => REC[j].i.includes(k)).length > 1 ? -3 : own[k] < 99 ? 5 : 2; if (!r.i.some(k => !(k in own) && !side(k, r))) v += 4; }
       out.slice(-2).forEach(j => { if (REC[j].i[0] === r.i[0]) v -= 3; if (REC[j].a === r.a) v -= 1.5; }); return [v, i]; }).sort((a, b) => b[0] - a[0])[0];
     out.push(best[1]);
   }
-  return arrange(out);
+  return arrange(out, own);
 }
 // Days between two uses of the same opened can. The order of the week keeps them as close as possible.
 export const gaps = l => { const at = {}, g = []; l.forEach((i, d) => Object.entries(REC[i].q).forEach(([k, [n, u]]) => { if (u === 'can' && n % 1) { if (at[k] === undefined) at[k] = d; else { g.push(d - at[k]); delete at[k]; } } })); return g; };
-function arrange(l) {
-  const cost = o => gaps(o).reduce((a, g) => a + (g - 1) * 4, 0) + o.slice(1).reduce((a, i, d) => a + (REC[i].i[0] === REC[o[d]].i[0] ? 2 : 0) + (REC[i].a === REC[o[d]].a ? 1 : 0), 0);
+// What you have is cooked in the first evenings, and before its date.
+function arrange(l, own = {}) {
+  const has = i => REC[i].i.filter(k => k in own), early = o => o.reduce((a, i, d) => a + d * (has(i).filter(k => own[k] < 99).length * 3 + (has(i).length === REC[i].i.length ? 2 : has(i).length * .5)) + (has(i).some(k => own[k] < d && !o.slice(0, d).some(j => REC[j].i.includes(k))) ? 50 : 0), 0);
+  const cost = o => early(o) + gaps(o).reduce((a, g) => a + (g - 1) * 4, 0) + o.slice(1).reduce((a, i, d) => a + (REC[i].i[0] === REC[o[d]].i[0] ? 2 : 0) + (REC[i].a === REC[o[d]].a ? 1 : 0), 0);
   let best = l, c = cost(l);
   const walk = (o, rest) => { if (!rest.length) { const z = cost(o); if (z < c) { c = z; best = o; } return; } rest.forEach((v, j) => walk([...o, v], rest.filter((_, m) => m !== j))); };
   if (c) walk([], l);
@@ -278,23 +301,24 @@ function arrange(l) {
 function plan(view) {
   const f = { k: 2, ...store.get('f', {}), quick: false }, p = { n: 5, p: 1, list: [], ...store.get('plan', {}) };
   p.list = p.list.filter(i => REC[i]);
-  const make = () => { p.list = build(p.n, f); }, set = () => store.set('plan', p);
+  const make = () => { p.list = build(p.n, f, Math.random, mine()); }, set = () => store.set('plan', p);
   if (!p.list.length) make();
   const render = () => {
     set();
     const need = sum(p.list.flatMap(i => Object.keys(REC[i].q).map(k => { const [a, u] = buyQ(i, k); return [k, [a * p.p, u]]; }))), half = Object.values(need).filter(([, q]) => q[1] === 'can' && q[0] % 1).map(([k, q]) => L(ingName(k, q[1])).toLowerCase());
+    const eat = tracked().filter(r => !r.over && !r.ask && !r.box && r.k !== 'open').slice(0, 3);
     const cost = p.list.reduce((a, i) => a + REC[i].c * p.p, 0);
     view.innerHTML = field(x('planT'), x('planL'), `<div class="plates big" aria-hidden="true">${p.list.slice(0, 5).map(i => dish(i, false)).join('')}</div>`, `<div class="opts"><div><h3>${x('dinners')}</h3>${seg('pn', [['3', '3'], ['5', '5'], ['7', '7']], String(p.n), x('dinners'))}</div><div><h3>${x('people')}</h3>${seg('pp', [['1', '1'], ['2', '2'], ['3', '3'], ['4', '4']], String(p.p), x('people'))}</div></div>`)
         .replace('<h1>', `<a class="back" href="#/cook">${t('backCook')}</a><h1>`) + `<div class="in">
       <div class="h2r sum"><p><span class="num">${euro(cost)}</span> ${x('total')}</p><button class="btn ghost" id="again">${x('again')}</button></div><p class="muted">${x('totalL')}</p>
-      ${p.list.length < p.n ? `<p class="note">${x('few')}</p>` : ''}
+      ${eat.length ? `<p class="tip">${x('first', eat.map(r => `${esc(r.t)} (${until(r)})`).join(', '))}</p>` : ''}${p.list.length < p.n ? `<p class="note">${x('few')}</p>` : ''}
       <ol class="plan n${p.list.length}">${p.list.map((i, d) => `<li><a href="#/cook/${i}">${dish(i)}<span><small>${x('days', d + 1)}</small><b>${esc(L(REC[i].n))}</b><small>${meta(REC[i])}</small></span></a><button class="link" data-swap="${d}" aria-label="${x('swap')}${col()} ${esc(L(REC[i].n))}">${x('swap')}</button></li>`).join('')}</ol>
       <p class="tip">${half.length ? x('half', half.map(esc).join(', ')) : x('half0')}</p>
       <div class="acts"><button class="btn" id="all">${x('toShop')}</button>${goList()}</div></div>`;
     view.querySelectorAll('[data-seg]').forEach(g => { g.onclick = e => { const b = e.target.closest('button'); if (!b) return; if (g.dataset.seg === 'pn') { p.n = +b.dataset.v; make(); } else p.p = +b.dataset.v; const s = g.dataset.seg; render(); $(`[data-seg=${s}] [aria-pressed=true]`).focus(); }; });
     $('#again').onclick = () => { make(); render(); };
     view.querySelectorAll('[data-swap]').forEach(b => b.onclick = () => { const d = +b.dataset.swap, rest = pool(f).filter(i => !p.list.includes(i)); if (!rest.length) return toast(x('few')); const wide = i => gaps(p.list.map((v, j) => j === d ? i : v)).reduce((a, g) => a + g - 1, 0); p.list[d] = rest.map(i => [wide(i) + Math.random() * .9, i]).sort((a, b) => a[0] - b[0])[0][1]; render(); $(`[data-swap="${d}"]`).focus(); });
-    $('#all').onclick = () => { const own = new Set(store.get('ing', [])); addShop(Object.values(need).filter(([k]) => !own.has(k))); toast(t('added')); };
+    $('#all').onclick = () => addAll(Object.values(need));
   };
   render();
 }

@@ -1,7 +1,7 @@
 // The LastCrumb – my fridge: what is in it, until when, where to put it, and what to finish before leaving.
 import { Z, I, R, REC } from './data.js';
 import { kindOf } from './portion.js';
-import { $, store, lang, L, esc, norm, t, col, srcLine, rule, toast, snap, land, seg, field, art, loc, sheet, head } from './ui.js';
+import { $, store, lang, L, esc, norm, t, col, srcLine, rule, toast, snap, land, seg, field, art, loc, sheet, head, hhmm, page, calendar } from './ui.js';
 import { ART } from './art.js';
 import { D } from './food.js';
 import { ymd, addDays, daysBetween, parse } from './nutri.js';
@@ -20,16 +20,19 @@ const X = {
   over: ['This date has passed.', 'Cette date est passée.'], bin: ['Throw it away: the strict date has passed, even if it looks and smells fine.', 'À jeter : la date stricte est passée, même si l’aspect et l’odeur sont normaux.'], binO: ['Throw it away: the time after opening is over.', 'À jeter : le délai après ouverture est passé.'], notIn: ['not added', 'pas ajouté'], overB: ['Date passed', 'Date passée'],
   whoT: ['Cooked or bought?', 'Cuit ou acheté ?'], whoC: ['I cooked it', 'Je l’ai cuit'], whoB: ['Bought', 'Acheté'], who: ['The app does not know this name. Did you cook it, or buy it?', 'L’appli ne connaît pas ce nom. Tu l’as cuit, ou acheté ?'],
   kinds: ['Rice, pasta, soup or mash in it? Choose « 48\u00a0h ». Raw eggs? « 24\u00a0h ».', 'Avec du riz, des pâtes, de la soupe ou de la purée ? Choisis « 48\u00a0h ». Des œufs crus ? « 24\u00a0h ».'],
-  empty: ['Your list is empty. Add what is in your fridge first.', 'Ta liste est vide. Ajoute d’abord ce qu’il y a dans ton frigo.'],
+  noon: ['lunchtime', 'midi'], eve: ['evening', 'soir'], before: ['before {n}', 'avant {n}'], now: ['Now', 'Maintenant'], noHour: ['Without the hour it was cooked, we count from noon.', 'Sans l’heure de cuisson, on compte depuis midi.'], stale: ['Your list has changed', 'Ta liste a changé'],
+  calE: ['Eat: {n}', 'À manger : {n}'], ring: ['Remind me', 'Me le rappeler'],
 };
 const x = (k, n) => L(X[k]).replace('{n}', n);
 let back = '';
 function trip(rows) {
   const el = $('#trip'), today = ymd(new Date());
-  const li = r => `<li>${art(r.a)}<span class="nm"><b>${esc(r.t)}</b><span class="muted">${r.ask ? x('askL') : `${t('eatBy')} ${fmt(r.by)}`}</span></span></li>`;
-  const bad = rows.filter(r => !r.ask && r.by < today), go = rows.filter(r => r.ask || r.by >= today && r.by < back), stay = rows.filter(r => !r.ask && r.by >= back);
-  el.innerHTML = `<h2>${x('tripT')}</h2><p>${x('tripL')}</p><label class="lab">${x('back')}<input type="date" id="tb" min="${addDays(today, 1)}" value="${back}"></label>
-    ${!back ? '' : !rows.length ? `<p class="hint">${x('empty')}</p>` : `${bad.length ? `<h3>${x('bad')}</h3><ul class="items">${bad.map(li).join('')}</ul>` : ''}${go.length ? `<h3>${x('eat')}</h3><ul class="items">${go.map(li).join('')}</ul>` : `<p class="hint">${x('none')}</p>`}${stay.length ? `<p class="muted">${x('rest')} ${stay.map(r => esc(r.t)).join(', ')}.</p>` : ''}`}`;
+  const li = r => `<li>${art(r.a)}<span class="nm"><b>${esc(r.t)}</b><span class="muted">${r.ask ? x('askL') : until(r)}</span></span></li>`, waits = r => r.by > back || r.by === back && r.m !== 0;   // a limit at noon does not wait for somebody who comes back that day
+  el.hidden = !rows.length; if (el.hidden) return;
+  if (back <= today) back = '';
+  const bad = rows.filter(r => !r.ask && r.over), go = rows.filter(r => r.ask || !r.over && !waits(r)), stay = rows.filter(r => !r.ask && !r.over && waits(r));
+  if (!$('#tb') || $('#tb').value !== back) el.innerHTML = `<h2>${x('tripT')}</h2><p>${x('tripL')}</p><label class="lab">${x('back')}<input type="date" id="tb" min="${addDays(today, 1)}" value="${back}"></label><div id="trO"></div>`;
+  $('#trO').innerHTML = `${!back ? '' : `${bad.length ? `<h3>${x('bad')}</h3><ul class="items">${bad.map(li).join('')}</ul>` : ''}${go.length ? `<h3>${x('eat')}</h3><ul class="items">${go.map(li).join('')}</ul>` : `<p class="hint">${x('none')}</p>`}${stay.length ? `<p class="muted">${x('rest')} ${stay.map(r => esc(r.t)).join(', ')}.</p>` : ''}`}`;
   $('#tb').onchange = e => { back = e.target.value; trip(rows); };
 }
 
@@ -42,7 +45,7 @@ export const guess = name => {
 };
 // What a name says about the time it keeps. One source: the answers of « Still good? » (I). 48 h, 24 h or 3 days there is the same here;
 // a date on the pack, or no number of days at all, is « see the label »: no date is made up. When a name fits several answers, the strictest wins.
-const SAYS = { '48 h': 'starch', '24 h': 'egg', '3 days': 'left', '2 h': 'left' };
+const SAYS = { '48 h': 'starch', '24 h': 'egg', '3 days': 'left', 'In the fridge within 2 h': 'left' };
 const LINK = /^(les|des|aux|une|sur|avec|pour|dans|and|the|with|from|for|reste|restant|leftover|part|portion|maison|homemade|fait|faite|made|half|demi|moitie|cuit|cuite|cooked)$/;
 const one = w => /^(pates?|couscous)$/.test(w) ? w : w.replace(/oes$/, 'o').replace(/(?<=..)[sx]$/, '');   // « pate » is not « pates »
 const raw = s => norm(s).replace(/pommes? de terre/g, 'potato').split(/[^a-z]+/).filter(w => w.length > 2).map(one);
@@ -56,6 +59,15 @@ const DISH = /^(curry|chili|chilli|ragout|stew|gratin|quiche|tarte|pie|pizza|keb
 const list = rx => rx.source.slice(2, -2).split('|').flatMap(w => w.includes('?') ? [w.replace(/.\?/, ''), w.replace('?', '')] : w), flat = w => w.replace(/(.)\1/g, '$1');
 const KNOWN = new Set([...[EGGY, RAW, STARCHY, PACK, HEAT, DISH, LINK].flatMap(list), ...GUIDE.flatMap(g => [...g.w])]), FLAT = new Map([...KNOWN].filter(w => w.length > 3).map(w => [flat(w), w]));
 const words = s => raw(s).map(w => KNOWN.has(w) ? w : w.length > 3 && FLAT.get(flat(w)) || w);
+// A question of several words, or one no answer has in full (« pâtes d’hier », « sauce tomate ouverte »): the answers with the most of its words, then only those of the right kind. No other food.
+export const lookup = q => {
+  const ws = [...new Set(norm(q).split(/[^a-z]+/).filter(w => w.length > 3 || w === 'riz').map(w => w.replace(/s$/, '')))], kd = kindName(q);
+  const l = GUIDE.map((g, i) => ({ i, kind: g.kind, s: ws.filter(w => norm(`${g.it.n.join(' ')} ${g.it.k} ${g.it.q || ''}`).split(/[^a-z]+/).some(z => z.startsWith(w))).length })).filter(o => o.s), near = l.some(o => o.kind === kd) ? l.filter(o => o.kind === kd) : l, top = Math.max(...near.map(o => o.s));
+  return near.filter(o => o.s === top).map(o => o.i);
+};
+export const answerKind = i => GUIDE[i].kind;
+// « Cooked when? »: today, yesterday, the day before, earlier. Same rule as the form: no hour is ever made up, the day is counted from noon. Earlier than that: three days have gone.
+export const cookedOn = (k, ago) => { const now = Date.now(), d = addDays(ymd(new Date()), -ago), at = !ago && new Date(now).getHours() < 12 ? now : 0, r = { k, d, n: TYPES[k][0], ok: 1, ...(at && { at }) }; return { ...r, ...timing(r), over: ago > 2 || timing(r).over }; };
 const EGG = I.find(it => it.a === 'shell'), HARD = /^(dur|dure|hard)$/;
 const NAMES = new Map(REC.flatMap((r, i) => r.n.map(n => [norm(n), i])));
 const hits = ws => GUIDE.map(g => ({ ...g, s: ws.filter(w => g.w.has(w)).length })).filter(g => g.s).sort((a, b) => b.s - a.s);
@@ -121,26 +133,51 @@ export const setPots = l => l.length ? store.set('pot', l.length > 1 ? l : l[0])
 // and ham, which got three days by itself, has no date any more: it asks for the label (« ask »). Its old date only stays as the day it is thrown away.
 const nights = r => r.ok || r.box || r.k === 'open' ? r.n : Math.min(r.n, TYPES[strict(r.k, r.t)][0]);
 const asks = r => r.k === 'left' && !r.ok && !r.box && kindName(r.t) === 'open';
+// When it ends. The hour it left the heat is known (« at »): 48 hours is 48 hours, even through a clock change, not « in two days ». Only the day is known:
+// we count from noon, the earliest meal, and the page says so. A date on a pack, or a box thawed last night for today, lasts the whole day.
+const whole = r => r.k === 'open' || asks(r) || r.box && r.k === 'left' && r.n < 2;
+export const endOf = (r, n = nights(r)) => whole(r) ? parse(addDays(r.d, n + 1)).getTime() : r.at && ymd(new Date(r.at)) === r.d ? r.at + n * 864e5 : parse(addDays(r.d, n)).setHours(13);
+// The last meal that fits before the end, half an hour to eat it included: [day, 0 noon | 1 evening].
+export const lastMeal = end => { const z = new Date(end), h = z.getHours() + z.getMinutes() / 60, d = ymd(z); return h >= 19.5 ? [d, 1] : h >= 12.5 ? [d, 0] : [addDays(d, -1), 1]; };
+const timing = r => { const end = endOf(r), [by, m] = whole(r) ? [addDays(r.d, nights(r))] : lastMeal(end); return { end, by, m, over: Date.now() >= end }; };
 // « soft »: a flexible date, or one the wording decides. Once it has passed the app does not say « throw away », it shows the guide (ask 2).
 // When only the wording decides, « eaten » is not offered either (no): the date may be the strict one.
-export const tracked = () => store.get('track', []).map((x, i) => { const by = addDays(x.d, nights(x)); return { ...x, i, by, a: x.a || guess(x.t), ...(asks(x) && by >= ymd(new Date()) ? { ask: 1 } : x.soft && by < ymd(new Date()) ? { ask: 2, no: dateOf(x.t) !== 'ddm' } : {}) }; }).sort(urgent);
+export const tracked = () => store.get('track', []).map((x, i) => { const w = timing(x); return { ...x, i, id: JSON.stringify(x), ...w, a: x.a || guess(x.t), ...(asks(x) && !w.over ? { ask: 1 } : x.soft && w.over ? { ask: 2, no: dateOf(x.t) !== 'ddm' } : {}) }; }).sort(urgent);
 // The only order of urgency, for every list, shelf and title: throw away, tonight, date passed to check, no date yet (unless the guide says flexible), tomorrow, then by date.
-export const level = r => { const n = daysBetween(ymd(new Date()), r.by); return r.ask > 1 ? 2 : r.ask && dateOf(r.t) !== 'ddm' ? 3 : r.ask ? 5 : n < 0 ? 0 : n < 2 ? [1, 4][n] : 5; };
-export const urgent = (a, b) => level(a) - level(b) || (a.by < b.by ? -1 : a.by > b.by ? 1 : 0);
-export const left = r => { const n = daysBetween(ymd(new Date()), r.by); return r.ask ? [x('askB'), 'k-soon', x('askS'), r.no ? -1 : 9] : n < 0 ? [t('toss'), 'k-dlc', L(['Bin it', 'À jeter']), n] : n === 0 ? [L(['Tonight', 'Ce soir']), 'k-dlc', L(['Tonight', 'Ce soir']), n] : n === 1 ? [t('tomorrow'), 'k-soon', t('tomorrow'), n] : n > 60 ? [far(n), 'k-ok', far(n), n] : [t('inDays', n), 'k-ok', t('inDays', n), n]; };
+export const level = r => { const n = daysBetween(ymd(new Date()), r.by); return r.ask > 1 ? 2 : r.ask && dateOf(r.t) !== 'ddm' ? 3 : r.ask ? 5 : r.over ? 0 : n < 1 ? 1 : n < 2 ? 4 : 5; };
+export const urgent = (a, b) => level(a) - level(b) || a.end - b.end;
+export const left = (r, tiny) => { const n = daysBetween(ymd(new Date()), r.by); return r.ask ? [x('askB'), 'k-soon', x('askS'), r.no ? -1 : 9] : r.over ? [t('toss'), 'k-dlc', L(['Bin it', 'À jeter']), Math.min(n, -1)] : n < 1 ? [moment(r), 'k-dlc', tiny && nowOr(r) === 'now' ? L(['Now', 'Vite']) : moment(r), 0] : n === 1 ? [t('tomorrow'), 'k-soon', t('tomorrow'), n] : n > 60 ? [far(n), 'k-ok', far(n), n] : [t('inDays', n), 'k-ok', t('inDays', n), n]; };
+// On the last day: which meal is left. After lunch, or when it ends before dinner, it is now.
+export const nowOr = r => r.m === undefined || r.m && r.by === ymd(new Date()) ? 'tod' : !r.m && r.by === ymd(new Date()) && new Date().getHours() < 14 ? 'noon' : 'now';
+const moment = r => ({ tod: L(['Tonight', 'Ce soir']), noon: L(['This lunch', 'Ce midi']), now: x('now') })[nowOr(r)];
+// « jusqu’au mar. 29 déc., midi », and on the last day the hour itself.
+export const until = r => r.m !== undefined && !r.over && r.by <= ymd(new Date()) ? x('before', hhmm(r.end)) : `${t('eatBy')} ${fmt(r.by)}${r.m === undefined ? '' : `, ${x(r.m ? 'eve' : 'noon')}`}`;
+// What is on screen follows the clock. This changes when a day begins, when a time runs out, or when the list is not the same any more.
+export const stamp = () => JSON.stringify([ymd(new Date()), tracked().map(r => [r.id, left(r)[0], until(r)]), store.get('pot', 0), store.get('frz', 0)]);
+export const live = fn => { page.live = fn; page.stamp = stamp(); };
 const far = n => L([`${Math.round(n / 30)} months`, `${Math.round(n / 30)} mois`]);
-export const track = (name, k, d, n, a, more) => { const l = store.get('track', []); l.push({ t: name.slice(0, NAME), k, d, n: n || TYPES[k][0], ...(a && { a }), ...more }); store.set('track', l); };
+export const track = (name, k, d, n, a, more) => { const l = store.get('track', []); l.push({ t: name.slice(0, NAME), k, d, n: n || TYPES[k][0], ...(a && { a }), ...more }); store.set('track', l); if (store.get('tip', null) === null) store.set('tip', ymd(new Date())); };
+// An event in the phone’s own calendar, before the last meal that fits.
+export const remind = r => { const w = Math.min(new Date(`${r.by}T${r.m === 0 ? '11:30' : '18:30'}`), r.end - 30 * 6e4), soon = Date.now() + 10 * 6e4; if (soon < r.end) calendar(x('calE', r.t), Math.max(w, soon)); };   // never in the past: in ten minutes at the earliest
+// The button of the message, for what was just written down.
+export const bell = () => { const r = tracked().reduce((a, b) => b.i > a?.i ? b : a || b, 0); return r && Date.now() + 10 * 6e4 < r.end && [x('ring'), () => remind(r)]; };
 // Boxes in the freezer wait there without a limit of ours. Out, they thaw in the fridge and are eaten the next day.
-export const frozen = () => store.get('frz', []).map((r, i) => ({ ...r, i }));
-export const thaw = i => { const l = store.get('frz', []), [r] = l.splice(i, 1); if (!r) return; store.set('frz', l); const d = ymd(new Date()); track(r.t, 'left', d, 1, r.a, { rec: r.rec, box: 1, on: addDays(d, 1), eve: r.eve }); };
-const unfreeze = i => { const l = store.get('frz', []); l.splice(i, 1); store.set('frz', l); };
-export const out = (i, key) => { const l = store.get('track', []); l.splice(i, 1); store.set('track', l); const s = store.get('saved', { e: 0, t: 0 }); s[key]++; store.set('saved', s); };
+// An action names the leftover it was shown for, not its place in the list: another tab may have moved everything. Not there any more: false, and the page is drawn again.
+const find = (l, r) => { const same = z => JSON.stringify(z) === r.id; return l[r.i] && same(l[r.i]) ? r.i : l.findIndex(same); };
+export const frozen = () => store.get('frz', []).map((r, i) => ({ ...r, i, id: JSON.stringify(r) }));
+export const thaw = z => { const l = store.get('frz', []), i = find(l, z); if (i < 0) return false; const [r] = l.splice(i, 1); store.set('frz', l); const d = ymd(new Date()); track(r.t, 'left', d, 1, r.a, { rec: r.rec, box: 1, on: addDays(d, 1), eve: r.eve }); return true; };
+const unfreeze = z => { const l = store.get('frz', []), i = find(l, z); if (i < 0) return false; l.splice(i, 1); store.set('frz', l); return true; };
+// « Eaten » is checked again at the very moment of the tap: the page may have been open since yesterday.
+export const out = (r, key) => { const l = store.get('track', []), i = find(l, r); if (i < 0 || key === 'e' && left(tracked().find(z => z.i === i))[3] < 0) return false; l.splice(i, 1); store.set('track', l); const s = store.get('saved', { e: 0, t: 0 }); s[key]++; store.set('saved', s); return true; };
 const fmt = s => parse(s).toLocaleDateString(loc(), daysBetween(ymd(new Date()), s) > 180 ? { day: 'numeric', month: 'short', year: 'numeric' } : { weekday: 'short', day: 'numeric', month: 'short' });
 const day = s => fmt(s).replace(/\.$/, '');   // before a full stop
+const pill = s => Math.min(68, 16 + s.length * 7);
 const at = (k, x, y, s) => `<svg x="${x}" y="${y}" width="${s}" height="${s}" viewBox="0 0 64 64">${ART[k]}</svg>`;
 export function fridge(view, zoneArg) {
   let cold = store.get('cold', '?'), zone = Z[zoneArg] ? zoneArg : 'cold';
-  const render = () => {
+  const top = `<h2 id="listT">${t('trackT')}</h2><div id="rows"></div><section class="trip plain" id="trip"></section>`;
+  // `again`: only the list, the map and « Going away? » are drawn again. What is being typed in the form stays there.
+  const render = again => {
     const today = ymd(new Date());
     const rows = tracked(), fz = frozen();
     const shelf = pos => cold === pos ? 'cold' : 'mid';
@@ -152,42 +189,46 @@ export function fridge(view, zoneArg) {
     const onShelf = (id, s) => id === 'cold' ? open : s === 2 ? home : [];
     const svg = `<svg class="fr" viewBox="0 0 330 446" role="group" aria-label="${esc(t('mapT'))}"><rect x="30" y="430" width="40" height="16" rx="4" fill="#2B1238"/><rect x="258" y="430" width="40" height="16" rx="4" fill="#2B1238"/><rect width="330" height="438" rx="28" fill="#fff"/>
       ${shelves.map(([id, y, h, n, a], s) => `<g class="z${id === zone ? ' on' : ''}" data-z="${id}" tabindex="0" role="button" aria-label="${esc(n)}"><rect class="zb" x="16" y="${y}" width="212" height="${h}" rx="10"/><text x="26" y="${y + 18}">${esc(n)}</text>
-        ${onShelf(id, s).length ? onShelf(id, s).map((r, i) => { const [, k, b] = left(r); return at(r.a, 35 + i * 69, y + 22, 40) + `<g class="bdg ${k}"><rect x="${22 + i * 69}" y="${y + 61}" width="66" height="18" rx="9"/><text x="${55 + i * 69}" y="${y + 74}" text-anchor="middle">${b}</text></g>`; }).join('') : a.map((k, i) => at(k, 28 + i * 64, y + (h > 70 ? 28 : 21), h > 70 ? 50 : 42)).join('')}</g>`).join('')}
+        ${onShelf(id, s).length ? onShelf(id, s).map((r, i) => { const [, k, b] = left(r, 1); return at(r.a, 35 + i * 69, y + 22, 40) + `<g class="bdg ${k}"><rect x="${55 + i * 69 - pill(b) / 2}" y="${y + 60}" width="${pill(b)}" height="19" rx="9.500"/><text x="${55 + i * 69}" y="${y + 74}" text-anchor="middle">${b}</text></g>`; }).join('') : a.map((k, i) => at(k, 28 + i * 64, y + (h > 70 ? 28 : 21), h > 70 ? 50 : 42)).join('')}</g>`).join('')}
       <g class="z${zone === 'door' ? ' on' : ''}" data-z="door" tabindex="0" role="button" aria-label="${esc(L(Z.door.n))}"><rect class="zb" x="238" y="16" width="76" height="408" rx="10"/><text x="276" y="36" text-anchor="middle">${esc(L(Z.door.n).split(' (')[0])}</text>${['shell', 'butter', 'milk', 'juice'].map((k, i) => at(k, 250, 58 + i * 92, 54)).join('')}</g></svg>`;
-    const sv = store.get('saved', { e: 0, t: 0 });
     const map = field(t('mapT'), t('mapL'), svg, `<div class="zone" aria-live="polite"><h3>${esc(L(Z[zone].n))}</h3><p>${esc(L(Z[zone].d))}</p>${zone === 'cold' && cold === '?' ? `<p>${t('coldNote')}</p>` : ''}</div>
         <div class="coldq"><h3>${t('coldQ')}</h3>${seg('cold', [['top', t('top')], ['bottom', t('bottom')], ['?', t('dunno')]], cold, t('coldQ'))}<p class="fine">${t('coldL')}</p></div>`, 'f-fridge').replace('<h1>', '<h2>').replace('</h1>', '</h2>');
-    view.innerHTML = field(t('fridgeT'), t('trackL'), art('milk'), sv.e + sv.t ? `<p class="score"><b class="num">${t('savedN', sv.e)}</b><br>${t('tossN', sv.t)}</p>` : '') + `
-      <div class="in"><h2 id="listT">${t('trackT')}</h2>
-        ${rows.length ? `<ul class="items">${rows.map(r => { const [s, k] = left(r); return `<li>${art(r.a)}<span class="nm"><b>${esc(r.t)}</b>${r.ask ? `<button class="link askb" data-ask="${r.i}">${x(r.ask > 1 ? 'overB' : 'askG')}</button>` : `<span class="muted">${t('eatBy')} ${fmt(r.by)}</span>`}</span>
-          <span class="left ${k}">${r.ask ? left(r)[2] : s}</span><span class="two-b">${left(r)[3] < 0 ? '' : `<button class="btn sm" data-e="${r.i}">${t('ate')}</button>`}<button class="btn sm ghost" data-t="${r.i}">${t('threw')}</button></span></li>`; }).join('')}</ul>` : `<p class="empty">${t('emptyTrack')}</p>`}
-        ${fz.length ? `<h2>${x('frzT')}</h2><p>${x('frzL')}</p><ul class="items">${fz.map(r => `<li>${art(r.a || 'pot')}<span class="nm"><b>${esc(r.t)}</b><span class="muted">${x('since')} ${fmt(r.d)}</span></span><span class="two-b"><button class="btn sm" data-thaw="${r.i}">${x('thaw')}</button><button class="btn sm ghost" data-gone="${r.i}">${x('gone')}</button></span></li>`).join('')}</ul>${srcLine(['guide'])}` : ''}
+    if (!again) view.innerHTML = field(t('fridgeT'), t('trackL'), art('fridge', 'whole'), '', 'f-low') + `
+      <div class="in">${top}
         <form class="form addf" id="add"><h3>${x('addT')}</h3>
           <label>${t('what')}<input id="tn" required maxlength="${NAME}" placeholder="${esc(t('ex'))}"></label>
           <div class="lab" id="who" role="group" aria-labelledby="whoT" hidden><span id="whoT">${x('whoT')}</span><div class="who"><button type="button" class="btn ghost" data-who="left">${x('whoC')}</button><button type="button" class="btn ghost" data-who="open">${x('whoB')}</button></div></div>
           <label>${t('type')}<select id="tt">${Object.entries(TYPES).map(([k, v]) => `<option value="${k}">${t(v[1])}</option>`).join('')}</select></label>
           ${packFields('t')}<label><span id="tdn">${t('made')}</span><input type="date" id="td" value="${today}" max="${today}" required></label>
-          <button class="btn">${t('add')}</button><p class="keepd" id="th" aria-live="polite"></p></form>
-        <section class="trip plain" id="trip"></section></div>
-      ${map}<div class="in">${zone === 'frz' ? `<div class="rules">${rule('freeze')}</div>` : ''}
-        <h2>${t('care')}</h2><ul class="care">${['care1', 'care2', 'care3', 'care4'].map(k => `<li>${t(k)}</li>`).join('')}</ul>${srcLine(['guide', 'fridge'])}</div>`;
-    trip(rows);
+          <button class="btn">${t('add')}</button><p class="keepd" id="th" aria-live="polite"></p></form></div>
+      <div id="map"></div><div class="in"><h2>${t('care')}</h2><ul class="care">${['care1', 'care2', 'care3', 'care4'].map(k => `<li>${t(k)}</li>`).join('')}</ul>${srcLine(['guide', 'fridge'])}</div>`;
+    $('#rows').innerHTML = `${rows.length ? `<ul class="items">${rows.map(r => { const [s, k] = left(r); return `<li>${art(r.a)}<span class="nm"><b>${esc(r.t)}</b>${r.ask ? `<button class="link askb" data-ask="${r.i}">${x(r.ask > 1 ? 'overB' : 'askG')}</button>` : `<span class="muted">${until(r)}</span>`}</span>
+          <span class="left ${k}">${r.ask ? left(r)[2] : s}</span><span class="two-b">${left(r)[3] < 0 ? '' : `<button class="btn sm" data-e="${r.i}">${t('ate')}</button>`}<button class="btn sm ghost" data-t="${r.i}">${t('threw')}</button></span></li>`; }).join('')}</ul>` : `<p class="empty bare">${t('emptyTrack')}</p>`}
+        ${fz.length ? `<h2>${x('frzT')}</h2><p>${x('frzL')}</p><ul class="items">${fz.map(r => `<li>${art(r.a || 'pot')}<span class="nm"><b>${esc(r.t)}</b><span class="muted">${x('since')} ${fmt(r.d)}</span></span><span class="two-b"><button class="btn sm" data-thaw="${r.i}">${x('thaw')}</button><button class="btn sm ghost" data-gone="${r.i}">${x('gone')}</button></span></li>`).join('')}</ul>${srcLine(['guide'])}` : ''}`;
+    $('#map').innerHTML = map + (zone === 'frz' ? `<div class="in"><div class="rules">${rule('freeze')}</div></div>` : '');
+    trip(rows); live(() => render(true));
+    if (again) { if ($('#td').value === $('#td').max) $('#td').value = today; $('#td').max = today; } else form();
+    list(rows, fz);
+  };
+  const form = () => {
     // The type follows the name until the student picks one. The date to eat it by is written before adding. A choice is kept while its name is being typed, not for another name.
     // A name the app does not know has no type: two buttons take the place of the list, and nothing can be added before one is tapped.
-    let mine = '', whose = '', wait; const form = $('#add'), akin = (a, b) => a.startsWith(b) || b.startsWith(a);
+    let mine = '', whose = '', wait; const f = $('#add'), akin = (a, b) => a.startsWith(b) || b.startsWith(a);
     // A bought product: the date on the pack first. « Opened on » only shows once there is a number of days to count from it.
-    const lim = () => { const k = $('#tt').value, d = $('#td').value; return !k ? null : k === 'open' ? limit($('#tn').value, $('#tp').value, Math.round(+$('#tx').value), d) : d && { by: addDays(d, TYPES[k][0]), d, n: TYPES[k][0], past: '' }; };
+    const lim = () => { const k = $('#tt').value, d = $('#td').value; return !k ? null : k === 'open' ? limit($('#tn').value, $('#tp').value, Math.round(+$('#tx').value), d) : d && cooked(d, k); };
+    // « Cooked today », added in the morning: it cannot have been cooked at noon yet.
+    const cooked = (d, k) => { const w = Date.now(), at = d === ymd(new Date(w)) && new Date(w).getHours() < 12 ? { at: w } : {}, [by, m] = lastMeal(endOf({ k, d, n: TYPES[k][0], ok: 1, ...at })); return { by, m, d, n: TYPES[k][0], past: '', at }; };
     const hint = typing => {
       clearTimeout(wait); const n = $('#tn').value.trim(), low = norm(n), rule = kindName(n), g = says(n);
       if (!akin(low, whose)) mine = whose = ''; else if (mine && low.length > whose.length) whose = low;
       if (mine !== 'sel') $('#tt').value = rule || (mine === 'left' ? like(n) : mine);
-      const ask = !$('#tt').value; if (ask && typing) { wait = setTimeout(() => form.isConnected && hint(), 500); $('#th').textContent = ''; return; }   // not at every letter
+      const ask = !$('#tt').value; if (ask && typing) { wait = setTimeout(() => f.isConnected && hint(), 500); $('#th').textContent = ''; return; }   // not at every letter
       $('#who').hidden = !ask; $('#tt').parentNode.hidden = ask;
       const open = $('#tt').value === 'open', raw = words(n).some(w => RAW.test(w) || /^(avocat|avocado)$/.test(w)), max = TYPES[rule]?.[0] || 0, show = !open || !!$('#tx').value;
       for (const s of ['#tp', '#tx']) { $(s).disabled = !open; $(s).parentNode.hidden = !open; }
       $('#td').disabled = $('#td').parentNode.hidden = !show; $('#tdn').textContent = open ? x('opened') : t('made');
       const l = lim(); $('#tp').setCustomValidity(open && !l && !$('#tx').value ? x('label') : '');
-      $('#th').innerHTML = !n ? '' : ask ? `<b>${x('who')}</b>` : [l?.past ? `<b class="${l.past === 'bin' ? 'k-dlc' : ''}">${l.say}</b>` : l ? `${x('until')} <b>${day(l.by)}</b>.` : '',
+      $('#th').innerHTML = !n ? '' : ask ? `<b>${x('who')}</b>` : [l?.past ? `<b class="${l.past === 'bin' ? 'k-dlc' : ''}">${l.say}</b>` : l ? `${x('until')} <b>${day(l.by)}${l.m === undefined ? '' : `, ${x(l.m ? 'eve' : 'noon')}`}</b>.${l.at && !l.at.at ? ` ${x('noHour')}` : ''}` : '',
         rule === 'open' && !(open && l) ? g ? `<b>${x('guide', esc(g.replace(/\.$/, '')))}.</b>` : g === '' ? `<b>${x('noDay')}</b>` : '' : '', mine === 'left' && $('#tt').value === 'left' && !rule ? x('kinds') : '', open && !l ? `${g === '' ? '' : x('label')} ${rule === 'open' && !raw ? x('made3') : ''}` : '',
         !open && rule === 'open' ? x('only3') : '', l && !l.past && max && max < 3 && l.n > max ? `<b class="k-dlc">${x('longer', max === 1 ? '24 h' : '48 h')}</b>` : ''].filter(Boolean).join(' ');
       return l;
@@ -201,24 +242,27 @@ export function fridge(view, zoneArg) {
       const name = $('#tn').value.trim(); if (!name) return;
       const l = hint(), k = $('#tt').value; if (!k) return $('[data-who]').focus(); if (!l) return $('#tp').focus();
       if (l.past) { $('#tp').focus(); return toast(`${name}${col()} ${l.past === 'bin' ? t('toss') : x('notIn')}`); }
-      const undo = snap('track'); track(name, k, l.d, l.n, '', k !== 'open' ? mine ? { ok: 1 } : {} : l.soft ? { soft: 1 } : {}); render(); land('#tn'); toast(`${name}${col()} ${t('eatBy')} ${fmt(l.by)}`, undo);
+      const undo = snap('track'); track(name, k, l.d, l.n, '', k !== 'open' ? { ...(mine && { ok: 1 }), ...l.at } : l.soft ? { soft: 1 } : {}); render(); land('#tn'); toast(`${name}${col()} ${until(l)}`, undo, 0, bell());
     };
+  };
+  const list = (rows, fz) => {
+    const today = ymd(new Date());
     // Saved by an older version with a date of its own: the pack decides, or you cooked it. A flexible date that has passed: what the guide says.
     view.querySelectorAll('[data-ask]').forEach(b => b.onclick = () => {
       const i = +b.dataset.ask, r = rows.find(r => r.i === i);
       if (r.ask > 1) { store.set('q', r.t); return sheet(`${head(esc(r.t))}<p>${limit(r.t, r.by).say}</p><div class="acts"><a class="btn ghost" data-close href="#/check">${x('still')}</a></div>`, 'low'); }
       const d = sheet(`${head(x('askT', esc(r.t)))}<p>${x('askP')}</p><form class="form">${packFields('a')}<button class="btn">${x('askOk')}</button></form><p class="keepd" id="ah" aria-live="polite">${x('from', day(r.d))}</p><div class="acts a3"><button class="btn ghost" id="a3">${x('ask3')}</button></div>`, 'low');
-      const set = (o, by) => { const l = store.get('track', []), undo = snap('track'); Object.assign(l[i], o); store.set('track', l); d.close(); d.remove(); render(); land('#listT'); toast(by < today ? `${r.t}${col()} ${t('toss')}` : `${r.t}${col()} ${t('eatBy')} ${fmt(by)}`, undo); };
+      const set = (o, by) => { const l = store.get('track', []), undo = snap('track'), at = find(l, r); if (at >= 0) { Object.assign(l[at], o); store.set('track', l); } d.close(); d.remove(); render(true); land('#listT'); if (at < 0) return toast(x('stale')); toast(by < today ? `${r.t}${col()} ${t('toss')}` : `${r.t}${col()} ${t('eatBy')} ${fmt(by)}`, undo); };
       const see = () => { const l = limit(r.t, $('#ap').value, Math.round(+$('#ax').value), r.d); $('#ap').setCustomValidity(l || $('#ax').value ? '' : x('label')); $('#ah').innerHTML = !l ? x('from', day(r.d)) : l.past ? `<b class="${l.past === 'bin' ? 'k-dlc' : ''}">${l.say}</b>` : `${x('until')} <b>${day(l.by)}</b>.`; return l; };
       see(); d.querySelector('form').oninput = see;
       d.querySelector('form').onsubmit = e => { e.preventDefault(); const l = see(); if (!l || l.past === 'read') return $('#ap').focus(); set({ k: 'open', d: r.d, n: daysBetween(r.d, l.by), ok: 1, ...(l.soft && { soft: 1 }) }, l.by); };
       $('#a3').onclick = () => set({ k: 'left', n: 3, ok: 1 }, addDays(r.d, 3));
     });
     // Every tap that removes something can be undone for a few seconds.
-    const act = (key, f, msg) => view.querySelectorAll(`[data-${key}]`).forEach(b => b.onclick = e => { const i = +b.dataset[key], n = (key === 'thaw' || key === 'gone' ? fz : rows).find(r => r.i === i)?.t, undo = snap('track', 'saved', 'frz'); f(i); render(); land('#listT'); toast(`${msg}${col()} ${n}`, undo, !e.detail); });
-    act('e', i => out(i, 'e'), t('ate')); act('t', i => out(i, 't'), t('threw')); act('thaw', thaw, x('thawed')); act('gone', unfreeze, x('goneD'));
-    $('[data-seg=cold]').onclick = e => { const b = e.target.closest('button'); if (b) { cold = b.dataset.v; store.set('cold', cold); render(); } };
-    const fr = $('.fr'), pick = e => { const g = e.target.closest('.z'); if (g) { const i = [...fr.querySelectorAll('.z')].indexOf(g); zone = g.dataset.z; render(); view.querySelectorAll('.fr .z')[i].focus({ preventScroll: true }); } };
+    const act = (key, f, msg) => view.querySelectorAll(`[data-${key}]`).forEach(b => b.onclick = e => { const r = (key === 'thaw' || key === 'gone' ? fz : rows).find(r => r.i === +b.dataset[key]), undo = snap('track', 'saved', 'frz'), done = f(r); render(true); land('#listT'); done ? toast(`${msg}${col()} ${r.t}`, undo, !e.detail) : toast(x('stale')); });
+    act('e', r => out(r, 'e'), t('ate')); act('t', r => out(r, 't'), t('threw')); act('thaw', thaw, x('thawed')); act('gone', unfreeze, x('goneD'));
+    $('[data-seg=cold]').onclick = e => { const b = e.target.closest('button'); if (b) { cold = b.dataset.v; store.set('cold', cold); render(true); land(`[data-seg=cold] [data-v="${cold}"]`); } };
+    const fr = $('.fr'), pick = e => { const g = e.target.closest('.z'); if (g) { const i = [...fr.querySelectorAll('.z')].indexOf(g); zone = g.dataset.z; render(true); view.querySelectorAll('.fr .z')[i].focus({ preventScroll: true }); } };
     fr.onclick = pick; fr.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pick(e); } };
   };
   render();

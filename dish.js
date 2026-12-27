@@ -4,7 +4,7 @@
 import { REC } from './data.js';
 
 const INK = '#2B1238', W = '#FFFDF7', CR = '#FFF1D2', RED = '#D23411', RD = '#A3230A', OR = '#F28A22', YE = '#FFCB3D', GR = '#2F8F4E', DG = '#17693F', LG = '#BFE08E', BR = '#8A4B22', TAN = '#E8B565', PK = '#FF9FB0';
-let R = Math.random, bare = false, boxed = null;   // bare: no cloth, and no pan handle that would be cut off. boxed: the colour of the lunch box used instead of the plate
+let R = Math.random, bare = false, boxed = null, under = 'pasta';   // bare: no cloth, and no pan handle that would be cut off. boxed: the colour of the lunch box used instead of the plate
 const seeded = s => () => { s = (s + 0x6D2B79F5) | 0; let t = Math.imul(s ^ (s >>> 15), 1 | s); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
 const f = n => +n.toFixed(1), rr = (a, b) => a + R() * (b - a);
 const P = (d, fill, x = '') => `<path d="${d}" fill="${fill}"${x}/>`;
@@ -178,16 +178,19 @@ function build(d) {
   const o = it.map((z, i) => i === H ? half(r + 2, P(blob(100, 100, r + 5, .02), z.x) + L(spots(5, r * .9, 16).map(p => `M${f(p[0])} ${f(p[1])}q5-5 11-1`).join(''), '#fff', 2.4, ' opacity=".28"')) : put(z)).join('');
   return V[v](o, ...(VC[v]?.[c] || []));
 }
+// A dish the colour of its cloth would melt into it: it is served in another one.
+const RIM = { plate: W, bowl: DG, pot: '#EE4B2B', jar: '#CFEAF3', mug: '#EE4B2B' }, rgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)), same = (a, b) => Math.hypot(...rgb(a).map((v, i) => v - rgb(b)[i])) < 60;
+const other = (k, a) => !RIM[k] || !same(a[0] || RIM[k], CLOTH[under][0]) ? a : k === 'pot' ? [under === 'rice' ? '#F6A821' : DG] : k === 'plate' ? [W] : k === 'bowl' ? [W, '#E4D8EA'] : [W];
 // The same food in a lunch box: the plate is replaced by a box, the food fills it.
-for (const k in V) { const was = V[k]; V[k] = (food, ...a) => boxed ? lunch(food, k) : was(food, ...a); }
+for (const k in V) { const was = V[k]; V[k] = (food, ...a) => boxed ? lunch(food, k) : was(food, ...other(k, a)); }
 const lunch = (food, v) => { const z = { plate: 1.42, jar: 1.55, mug: 1.6, board: 1.12 }[v] || 1.26, id = 'l' + Math.floor(R() * 1e9), box = (x, y, w, h, q, c, e = '') => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${q}" fill="${c}"${e}/>`; return box(16, 40, 172, 134, 30, INK, SH) + box(12, 32, 176, 134, 30, boxed) + box(19, 39, 162, 120, 24, '#fff') + `<clipPath id="${id}">${box(25, 45, 150, 108, 19, '#fff')}</clipPath>` + box(25, 45, 150, 108, 19, v === 'pan' ? '#EFE6F3' : '#F6EFF8') + `<g clip-path="url(#${id})"><g transform="translate(${f(100 - 100 * z)} ${f(99 - 100 * z)}) scale(${z})">${food}</g></g>` + box(25, 45, 150, 108, 19, 'none', ` stroke="${INK}" stroke-opacity=".12" stroke-width="3"`); };
 const rec = i => T[i] || (REC[i]?.d ? T[i] = [REC[i].d.split(' ')[0], () => build(REC[i].d)] : null);
 export const has = i => !!rec(i) && CLOTH[rec(i)[0]] !== undefined;
 export const fam = i => rec(i)?.[0] || 'pasta';
-export const svg = (i, bg = true, lunchbox = null) => { const [fm, draw] = rec(i); R = seeded(i * 97 + 11); bare = !bg; boxed = lunchbox; const s = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="400" height="400">${bg ? cloth(fm, i) : ''}${draw()}</svg>`; boxed = null; return s; };
+export const svg = (i, bg = true, lunchbox = null) => { const [fm, draw] = rec(i); R = seeded(i * 97 + 11); bare = !bg; boxed = lunchbox; under = fm; const s = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="400" height="400">${bg ? cloth(fm, i) : ''}${draw()}</svg>`; boxed = null; return s; };
 // Drawn when it comes near the screen, once per visit, then reused everywhere as an ordinary picture.
 const seen = {}, url = k => { const [i, bg, c] = k.split('|'); return seen[k] ||= URL.createObjectURL(new Blob([svg(+i, bg === '1', c || null)], { type: 'image/svg+xml' })); };
-const BLANK = 'data:image/gif;base64,R0lGODlhAQABAAAAACw=';   // no grey frame while it waits
+const BLANK = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';   // no grey frame while it waits
 const img = (k, cls) => `<img class="dish ${cls}" ${seen[k] ? `src="${seen[k]}"` : `src="${BLANK}" data-dish="${k}"`} alt="" width="200" height="200" decoding="async">`;
 export const dish = (i, bg = true, cls = '') => has(i) ? img(`${i}|${bg ? 1 : 0}|`, cls) : '';
 export const boxDish = (i, color = '#6FB4D2') => has(i) ? img(`${i}|0|${color}`, 'boxd') : '';

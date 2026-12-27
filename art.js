@@ -12,7 +12,7 @@ const spag = (sauce, top) => bowl(mound(O) + l('M15 32c4-12 14-12 16-2M26 30c3-1
 const loaf = f => p('M8 30c0-9 7-14 24-14s24 5 24 14c0 4-2 6-4 7v13H12V37c-2-1-4-3-4-7z', f);
 
 export const ART = {
-  rice: bowl(mound(C) + dots(O, [24, 25, 1.5], [32, 21, 1.5], [40, 26, 1.5], [33, 28, 1.5]), G),
+  rice: bowl(mound('#F6E7C1') + dots(O, [24, 25, 1.5], [32, 21, 1.5], [40, 26, 1.5], [33, 28, 1.5]), G),
   pasta: bowl(mound(O) + l('M15 32c4-12 14-12 16-2M26 30c3-13 15-11 14 0M36 31c3-8 11-7 13 1', Y) + c(32, 17, 5, T), G),
   bolo: spag(T, dots(B, [25, 21, 2.2], [32, 19, 2.2], [39, 22, 2.2])),
   tomatop: spag(T, p('M32 18c1-6 6-8 10-7-1 5-5 8-10 7z', M)),
@@ -23,7 +23,7 @@ export const ART = {
   curry: bowl(p('M11 33a21 17 0 0 1 21-17v17z', C) + p('M32 16a21 17 0 0 1 21 17H32z', O) + dots(T, [38, 25, 3], [45, 29, 3]) + dots(M, [40, 31, 2]), T),
   couscous: bowl(mound(Y) + dots(T, [25, 25, 3.5]) + r(32, 17, 13, 5, T, 2, ' transform="rotate(25 38 20)"') + dots(M, [33, 28, 3]) + dots(O, [40, 29, 2.5], [20, 30, 2.5]), G),
   tajine: p('M32 8c3 0 4 3 3 6l17 26H12l17-26c-1-3 0-6 3-6z', T) + p('M20 28h24l4 6H16z', Y) + p('M6 41h52c-1 9-7 14-14 14H20C13 55 7 50 6 41z', B),
-  ricec: bowl(mound(C) + p('M27 20c6-7 17-5 19 2 1 6-6 7-10 6-5 0-11-3-9-8z', O) + dots(M, [21, 28, 2.5], [40, 31, 2]), G),
+  ricec: bowl(mound('#F6E7C1') + p('M27 20c6-7 17-5 19 2 1 6-6 7-10 6-5 0-11-3-9-8z', O) + dots(M, [21, 28, 2.5], [40, 31, 2]), G),
   noodles: bowl(mound(Y) + l('M14 32c6-9 10 2 16-6s10 5 18-1', O) + e(24, 24, 7, 5, C) + c(24, 24, 3, O) + l('M40 30L58 6M46 31L62 10', B, 2.2), T),
   soup: bowl(e(32, 33, 27, 7, O) + dots(M, [22, 32], [36, 30], [43, 34]) + l('M24 20c0-5 4-5 4-10M36 20c0-5 4-5 4-10', S), G),
   stew: bowl(mound(T) + dots(O, [22, 28, 4], [41, 28, 4]) + dots(M, [32, 22, 3.5], [31, 30, 2.5]), G),
@@ -73,8 +73,15 @@ export const ART = {
   avocado: p('M32 5c9 0 11 9 15 18 4 8 8 13 7 20-2 11-12 16-22 16S12 54 10 43c-1-7 3-12 7-20 4-9 6-18 15-18z', G) + p('M32 11c6 0 8 7 11 15 3 7 6 11 5 16-1 8-8 12-16 12s-15-4-16-12c-1-5 2-9 5-16 3-8 5-15 11-15z', Y) + c(32, 40, 9, B) + c(29, 37, 2.5, O),
   tofu: p('M6 26l10-10h42L48 26z', S) + r(6, 26, 42, 28, C, 2) + p('M48 26l10-10v28L48 54z', M) + dots(S, [16, 35, 1.8], [27, 42, 1.8], [38, 34, 1.8], [18, 47, 1.8], [39, 47, 1.8]),
   shrimp: p('M50 12C30 6 9 16 8 34c-1 13 11 22 24 21 5 0 9-3 9-7s-4-6-9-6c-6 0-10-3-9-8 1-7 12-10 25-7 7 1 10-13 2-15z', T) + l('M37 10l-1 14M24 14l4 12M13 24l11 7M11 40l12-3M22 52l5-10', P, 2.5) + c(47, 18, 2.2, K) + l('M50 12c4-4 8-5 11-4M51 16c4-2 7-2 9 0', O, 2) + p('M39 44l14 2-6 5 4 7-14-4z', O),
-  bag: p('M12 20h40l5 38H7z', T) + p('M22 26V15a10 10 0 0 1 20 0v11', 'none', ` stroke="${G}" stroke-width="4" stroke-linecap="round"`) + p('M24 45c0-8 7-9 8-4 1-5 8-4 8 4 0 5-6 7-8 7s-8-2-8-7z', C),
+  bag: p('M12 20h40l5 38H7z', T) + p('M22 26V15a10 10 0 0 1 20 0v11', 'none', ` stroke="${G}" stroke-width="4" stroke-linecap="round"`) + p('M32 53C20 45 20 36 26 35c3 0 5 2 6 4 1-2 3-4 6-4 6 1 6 10-6 18z', C),
+  // My fridge, open and lit: the same one as on the first page.
+  fridge: r(21, 58, 6, 5, K, 1.5) + r(46, 58, 6, 5, K, 1.5) + r(17, 2, 39, 58, K, 5) + r(21, 6, 31, 50, '#EAF6FA', 2.5) + p('M21 6h31v16c-9 5-22 5-31 0z', C) + r(30, 7.5, 13, 2.4, Y, 1.2)
+    + r(21, 25, 31, 2.4, '#A9D6E5') + r(21, 43, 31, 2.4, '#A9D6E5') + p('M17 3L3 8v51l14 1z', '#5A2B78') + p('M15 7L6 10.500v44L15 56z', '#7D4A9C') + r(6, 40, 9, 2, '#E4CAF2') + p('M7.500 40v-8l1.500-3h3l1.500 3v8z', C) + r(7.500, 34.500, 6, 3, T) + r(6, 23, 9, 2, '#E4CAF2') + c(10.500, 19.800, 3.300, O)
+    + p('M24 18.500h12a6 6.500 0 0 1-12 0z', G) + p('M25 18.500a5 4.500 0 0 1 10 0z', O) + r(39, 17, 10, 8, T, 2) + r(38, 15.500, 12, 2.500, G, 1.200) + r(24, 34, 13, 9, G, 2) + r(23, 32.500, 15, 2.500, T, 1.200) + p('M40 43l9-6c2 1 2 4 2 6z', Y) + c(28, 52, 4, T) + c(36, 52, 4, M) + p('M42 55c0-4 3-7 8-7-1 5-4 7-8 7z', S),
 };
+// How much is empty under each drawing, in hundredths of its height: on a shelf it comes down by that much, and touches it.
+const LOW = { tajine: 14, pot: 16, chicken: 7, steak: 23, fish: 30, tin: 22, ham: 17, egg: 21, shell: 9, milk: 13, yogurt: 13, cheese: 17, butter: 20, carrot: 11, apple: 11, banana: 12, veg: 13, bread: 22, can: 13, pack: 13, frost: 14, juice: 11, cola: 11, mug: 16, burger: 16, sandwich: 23, wrap: 6, pizza: 7, quiche: 25, lasagne: 17, sushi: 16, fries: 9, croissant: 31, cookie: 11, choc: 6, nuts: 11, crepe: 16, potato: 16, onion: 3, tofu: 16, shrimp: 10 };
+export const stand = k => art(k).replace('<svg', `<svg style="--low:${LOW[k] ?? (ART[k] ? 8 : LOW.pot)}%"`);
 export const art = (k, cls = '') => `<svg class="art ${cls}" viewBox="0 0 64 64" aria-hidden="true">${ART[k] || ART.pot}</svg>`;
 
 // The drawn plate: four sectors sized by what was eaten. w = [plants, starch, protein, dairy] in grams.

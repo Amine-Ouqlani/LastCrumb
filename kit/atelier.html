@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fiche d’atelier / Workshop sheet, The LastCrumb</title>
+<link rel="icon" href="../icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="kit.css">
+<style>
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:5mm}
+.time{border-collapse:collapse;width:100%}.time td{vertical-align:top;padding:.8mm 0;border-top:.3mm solid var(--line)}.time td:first-child{font-weight:800;white-space:nowrap;padding-right:3mm;color:var(--leaf)}
+.qty{list-style:none;padding:0;columns:2;column-gap:5mm;margin-bottom:1.6mm}.qty li{display:flex;justify-content:space-between;gap:2mm;margin:0;border-bottom:.3mm solid var(--line);break-inside:avoid}
+.qty b{white-space:nowrap}.count{grid-template-columns:1fr 1fr 1fr}
+.side{display:grid;grid-template-columns:24mm 1fr;gap:4mm;border-top:.3mm solid var(--line);margin-top:1.6mm;padding-top:1.6mm}
+.rec{border:.5mm solid var(--leaf);border-radius:4mm;padding:2.6mm 3.4mm;align-self:start}.note{margin-top:2mm}.rec h2{color:var(--leaf)}.rec p{margin-top:1mm}
+@media screen and (max-width:700px){.qty{columns:1}.side{display:block;padding-top:16px;margin-top:20px}.count{display:block}}
+</style>
+</head>
+<body>
+<nav class="bar" aria-label="Fiche / Sheet">
+  <a href="../index.html#/more">← The LastCrumb</a><a href="#fr" lang="fr">Français seul</a><a href="#en" lang="en">English only</a><a href="#">FR + EN</a><button type="button" onclick="print()">Imprimer / Print</button>
+</nav>
+
+<main>
+<section class="page" id="fr" lang="fr">
+  <header class="head">
+    <h1>Atelier « Cuisine étudiante à 1,50 € »</h1>
+    <p class="state">Modèle, atelier jamais encore animé.</p>
+    <p class="lead">8 personnes, 60 minutes, un plat vegan. But : chacun sait couper un oignon, ranger ses restes et refaire un dahl.</p>
+  </header>
+
+  <div class="fill">
+    <div>Lieu : <i></i></div><div>Date et heure : <i></i></div>
+    <div>Équipe (qui fait quoi) : <i></i></div><div>Assurance : <i></i></div>
+    <div>Accord de l’établissement : <i></i></div><div>Règles de la salle (feu, secours) : <i></i></div>
+    <div class="full">Essai entre nous avant l’atelier, fait le : <i></i> Temps réel : <i></i> Ce qu’on a changé : <i></i></div>
+  </div>
+
+  <div class="cols sec">
+    <div>
+      <h2>60 minutes</h2>
+      <table class="time">
+        <tr><td>Avant</td><td>Poser le matériel. Regarder les conserves et toutes les étiquettes. Afficher la liste des ingrédients.</td></tr>
+        <tr><td>0 à 5</td><td>Accueil. Demander les allergies. Tout le monde se lave les mains. L’eau du riz chauffe déjà.</td></tr>
+        <tr><td>5 à 15</td><td><b>Couteau.</b> Planche calée, doigts repliés. Par deux, chacun son tour : ½ oignon, épluché et émincé.</td></tr>
+        <tr><td>15 à 35</td><td><b>Cuisson</b>, étapes 1 à 4. Pendant que ça mijote, <b>le frigo</b> : où va chaque aliment, et « à consommer jusqu’au » (strict) contre « de préférence avant » (qualité).</td></tr>
+        <tr><td>35 à 50</td><td><b>On mange.</b> Ce qu’on emporte va tout de suite en boîte, en petites portions plates. Sur l’étiquette : l’heure de fin de cuisson.</td></tr>
+        <tr><td>50 à 55</td><td>Les deux questions de fin.</td></tr>
+        <tr><td>55 à 60</td><td>Ranger, laver, compter.</td></tr>
+      </table>
+    </div>
+    <div>
+    <div class="rec">
+      <h2>Dahl express, pour 8</h2>
+      <ul class="qty"><li>Lentilles corail <b>480 g</b></li><li>Tomates, 400 g <b>4 boîtes</b></li><li>Oignons <b>4</b></li><li>Riz <b>560 g</b></li></ul>
+      <ol>
+        <li>Lance le riz dans l’eau bouillante, le temps indiqué sur le paquet. Passe tout de suite à la suite.</li>
+        <li>Fais revenir l’oignon avec du curry, 2 min.</li>
+        <li>Ajoute 480 g de lentilles corail, 4 boîtes de tomates et 1,6 l d’eau.</li>
+        <li>Laisse mijoter 12 min en remuant, jusqu’à ce que ce soit crémeux.</li>
+      </ol>
+      <p>En plus : huile, curry, sel. Environ 0,90 € la portion, prix estimé, pas un total en caisse.</p>
+      <p><b>Allergènes :</b> nous n’avons pas repéré les principaux allergènes dans notre liste, mais ce n’est pas une garantie : vérifie chaque étiquette, et ce que tu ajoutes.</p>
+    </div>
+    <p class="small note">Minutage proposé, jamais essayé : une grande marmite chauffe moins vite qu’une petite.</p>
+    </div>
+  </div>
+
+  <div class="side">
+    <h2>Hygiène</h2>
+    <ul>
+        <li>Mains lavées avant de cuisiner. <span class="small">(Santé publique France)</span></li>
+        <li>Légumes lavés à l’eau potable. <span class="small">(Santé.fr, ANSES)</span></li>
+        <li>Conserve bombée, rouillée, ou odeur bizarre : on jette. <span class="small">(Santé.fr)</span></li>
+        <li>Jamais plus de 2 heures à température ambiante <span class="small">(Santé.fr)</span>. Le trajet compte ; au-delà, on jette.</li>
+        <li>Avec du riz : au frigo, à manger dans les 48 heures. <span class="small">(ANSES, à revérifier)</span></li>
+        <li>Réchauffer une seule fois, brûlant à cœur, plus de 70 °C. <span class="small">(ANSES, à revérifier)</span></li>
+      </ul>
+  </div>
+
+  <div class="side">
+    <h2>Matériel</h2>
+    <p>2 feux en même temps. 2 grandes casseroles : une pour le riz, une d’environ 6 litres pour le dahl (estimation). 4 planches, 4 couteaux, 1 cuillère en bois, 1 passoire, 1 ouvre-boîte, 1 balance, 1 verre doseur. 8 assiettes et couverts, 8 boîtes propres avec couvercle, étiquettes, stylo. Savon, éponges, torchons, sacs poubelle.</p>
+  </div>
+
+  <div class="side">
+    <h2>Pas de plaque ?</h2>
+    <p><b>Salade mexicaine, pour 8</b> (environ 1,20 € la portion, prix estimé). 4 boîtes de haricots rouges, 4 boîtes de maïs, 4 oignons. 1. Rince les haricots et le maïs. 2. Émince l’oignon très finement. 3. Assaisonne avec huile, citron ou vinaigre, paprika et sel. Bon avec du pain ou des chips de maïs si tu en as. <b>Contient, ou peut contenir selon la marque : gluten.</b> Lis toujours les étiquettes. En boîte : frigo dans les 2 heures, à manger dans les 3 jours <span class="small">(Santé.fr)</span>. Le temps de cuisson sert à parler du frigo.</p>
+  </div>
+
+  <div class="side">
+    <h2>À la fin</h2>
+    <ol><li>Qu’est-ce que tu vas refaire chez toi ? « Rien » est une réponse.</li><li>Qu’est-ce qu’il faut changer ou enlever dans cet atelier ?</li></ol>
+  </div>
+
+  <div class="side">
+    <h2>À compter</h2>
+    <div class="fill count"><div>Participants : <i></i></div><div>Portions mangées : <i></i></div><div>Boîtes emportées : <i></i></div><div>Jeté (kg) : <i></i></div><div>Ticket (€) : <i></i></div></div>
+  </div>
+
+  <p class="foot small">The LastCrumb, par trois étudiants, pour les étudiants. Les deux recettes et les sources d’hygiène (« Plus ») sont dans l’appli : <span class="url">amine-ouqlani.github.io/LastCrumb</span></p>
+</section>
+
+<section class="page" id="en" lang="en">
+  <header class="head">
+    <h1>€1.50 Student Kitchen workshop</h1>
+    <p class="state">Template, this workshop has never been run yet.</p>
+    <p class="lead">8 people, 60 minutes, one vegan dish. Goal: everyone can slice an onion, store leftovers and make dahl again.</p>
+  </header>
+
+  <div class="fill">
+    <div>Place: <i></i></div><div>Date and time: <i></i></div>
+    <div>Team (who does what): <i></i></div><div>Insurance: <i></i></div>
+    <div>Agreement of the school: <i></i></div><div>Room rules (fire, first aid): <i></i></div>
+    <div class="full">Trial run between us, done on: <i></i> Real time: <i></i> What we changed: <i></i></div>
+  </div>
+
+  <div class="cols sec">
+    <div>
+      <h2>60 minutes</h2>
+      <table class="time">
+        <tr><td>Before</td><td>Set out the equipment. Check the cans and every label. Put up the list of ingredients.</td></tr>
+        <tr><td>0 to 5</td><td>Welcome. Ask about allergies. Everyone washes their hands. The water for the rice is already heating.</td></tr>
+        <tr><td>5 to 15</td><td><b>Knife.</b> Steady board, fingertips tucked in. In pairs, taking turns: ½ onion each, peeled and sliced.</td></tr>
+        <tr><td>15 to 35</td><td><b>Cooking</b>, steps 1 to 4. While it simmers, <b>the fridge</b>: where each food goes, and « à consommer jusqu’au » (use by, strict) against « de préférence avant » (best before, quality).</td></tr>
+        <tr><td>35 to 50</td><td><b>We eat.</b> What goes home is boxed straight away, in small, flat portions. On the label: the time cooking ended.</td></tr>
+        <tr><td>50 to 55</td><td>The two closing questions.</td></tr>
+        <tr><td>55 to 60</td><td>Tidy up, wash up, count.</td></tr>
+      </table>
+    </div>
+    <div>
+    <div class="rec">
+      <h2>Quick lentil dahl, for 8</h2>
+      <ul class="qty"><li>Red lentils <b>480 g</b></li><li>Tomatoes, 400 g <b>4 cans</b></li><li>Onions <b>4</b></li><li>Rice <b>560 g</b></li></ul>
+      <ol>
+        <li>Put the rice on to boil, for the time on the pack. Go straight to the next step.</li>
+        <li>Fry the onion with curry powder, 2 min.</li>
+        <li>Add 480 g red lentils, 4 cans tomatoes and 1.6 l water.</li>
+        <li>Simmer 12 min, stirring, until creamy.</li>
+      </ol>
+      <p>Also needed: oil, curry powder, salt. About €0.90 a portion, an estimate, not the total at the till.</p>
+      <p><b>Allergens:</b> we did not spot any of the main allergens in our list, but this is no guarantee: check every label, and whatever you add.</p>
+    </div>
+    <p class="small note">Suggested timing, never tried: a big pot heats more slowly than a small one.</p>
+    </div>
+  </div>
+
+  <div class="side">
+    <h2>Hygiene</h2>
+    <ul>
+        <li>Hands washed before cooking. <span class="small">(Santé publique France)</span></li>
+        <li>Vegetables washed with drinking water. <span class="small">(Santé.fr, ANSES)</span></li>
+        <li>Bulging or rusty can, or odd smell: throw it away. <span class="small">(Santé.fr)</span></li>
+        <li>Never more than 2 hours at room temperature <span class="small">(Santé.fr)</span>. The journey counts; after that, bin it.</li>
+        <li>With rice: in the fridge, eat within 48 hours. <span class="small">(ANSES, to re-check)</span></li>
+        <li>Reheat only once, steaming hot all the way through, above 70 °C. <span class="small">(ANSES, to re-check)</span></li>
+      </ul>
+  </div>
+
+  <div class="side">
+    <h2>Equipment</h2>
+    <p>2 burners at the same time. 2 large pots: one for the rice, one of about 6 litres for the dahl (our estimate). 4 boards, 4 knives, 1 wooden spoon, 1 colander, 1 can opener, 1 set of scales, 1 measuring jug. 8 plates and cutlery, 8 clean boxes with lids, labels and a pen. Soap, sponges, clean tea towels, bin bags.</p>
+  </div>
+
+  <div class="side">
+    <h2>No hob?</h2>
+    <p><b>Mexican bean salad, for 8</b> (about €1.20 a portion, an estimate). 4 cans of kidney beans, 4 cans of corn, 4 onions. 1. Rinse the beans and the corn. 2. Slice the onion very thin. 3. Dress with oil, lemon or vinegar, paprika and salt. Good with bread or tortilla chips if you have some. <b>Contains, or may contain depending on the brand: gluten.</b> Always read the labels. In a box: fridge within 2 hours, eat within 3 days <span class="small">(Santé.fr)</span>. The cooking time is used to talk about the fridge.</p>
+  </div>
+
+  <div class="side">
+    <h2>At the end</h2>
+    <ol><li>What will you do again at home? “Nothing” is an answer.</li><li>What should we change or remove in this workshop?</li></ol>
+  </div>
+
+  <div class="side">
+    <h2>To count</h2>
+    <div class="fill count"><div>People: <i></i></div><div>Portions eaten: <i></i></div><div>Boxes taken home: <i></i></div><div>Thrown away (kg): <i></i></div><div>Till receipt (€): <i></i></div></div>
+  </div>
+
+  <p class="foot small">The LastCrumb, by three students, for students. Both recipes, and the hygiene sources (“More”), are in the app: <span class="url">amine-ouqlani.github.io/LastCrumb</span></p>
+</section>
+</main>
+</body>
+</html>

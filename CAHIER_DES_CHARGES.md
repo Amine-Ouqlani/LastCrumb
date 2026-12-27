@@ -4,152 +4,128 @@
 
 | | |
 |---|---|
-| Projet | Projet d'engagement citoyen, par des étudiants, pour des étudiants |
-| Version de l'application | 8 |
+| Projet | Projet d'engagement citoyen : fait par trois étudiants, pour les étudiants |
+| Application | <https://amine-ouqlani.github.io/LastCrumb/>, version 9 en ligne depuis le 27 décembre 2026 |
 | Date du document | 27 décembre 2026 |
-| Porteur | Ahmed Amine Ouqlani ; reste de l'équipe : *à compléter* |
-| Encadrant, échéances, date de rendu | *à compléter* |
+| Porteur | Ahmed Amine Ouqlani ; équipe de trois étudiants, noms et rôles des deux autres : *à remplir, avec leur accord* |
+| Structure qui porte le projet (association, école) | *à remplir* |
+| Encadrant, barème, date de rendu | *à remplir* |
 
-**État des exigences :** ✅ fait et testé dans le navigateur · 🟡 fait en partie · ⬜ à faire.
+**État :** ✅ fait et testé dans le navigateur · 🟡 fait en partie · ⬜ à faire.
+
+> **Où en est le projet.** L'application est en ligne. Sur le terrain, rien n'est encore fait : ni atelier, ni collecte, ni enquête, ni partenaire. Le § 11 dit comment agir et mesurer, le § 15 par quoi commencer.
 
 ---
 
 ## 1. Contexte et problème
 
-Beaucoup d'étudiants vivent seuls pour la première fois. Le projet part de trois constats :
+1. **Gaspillage.** On jette des aliments encore bons parce qu'on confond DLC et DDM, qu'on range mal un petit frigo ou qu'on doute d'un reste. *Hypothèse, à vérifier.*
+2. **Repas achetés tout prêts.** Sans bases de cuisine, sans temps ni idées, on mange plus cher et moins équilibré. *Hypothèse, à vérifier.*
+3. **Précarité.** En 2024, 29,6 % des étudiants étaient en insécurité alimentaire. 11,7 % ont demandé une aide sans l'obtenir ou en auraient eu besoin ([OVE, *Cahiers*, juillet 2026, p. 71](https://www.enseignementsup-recherche.gouv.fr/sites/default/files/2026-09/OVE%20-%20Cahiers%20de%20l%27OVE%20-%20juillet%202026%20-%20Bien-e%CC%82tre%20et%20sante%CC%81%20des%20e%CC%81tudiants_0.pdf), 5 242 étudiants pour cette partie).
 
-1. **Gaspillage et doutes sur la sécurité.** On jette des aliments encore bons parce qu'on confond DLC et DDM, qu'on range mal un petit frigo ou qu'on ne sait pas si un reste est encore sûr.
-2. **Dépendance au fast-food.** Sans bases de cuisine, sans temps ni idées pour de petits restes, on achète plus cher et moins équilibré.
-3. **Précarité alimentaire.** Pendant que des aliments sont jetés, d'autres étudiants ont du mal à payer leurs courses.
-
-Le troisième constat est appuyé par une enquête nationale : 29,6 % des étudiants étaient en insécurité alimentaire en 2024, et 11,7 % se sont vu refuser une aide alimentaire ou en auraient eu besoin (OVE, *Cahiers*, juillet 2026, 5 670 étudiants).
-
-> Les deux premiers constats restent des hypothèses, à vérifier par une enquête sur le campus (voir § 11).
+**Lien avec les objectifs de développement durable.** Le projet agit à petite échelle pour la cible 12.3 : d'ici 2030, diviser par deux les déchets alimentaires par habitant dans la distribution et la consommation ([ministère de la Transition écologique](https://www.statistiques.developpement-durable.gouv.fr/edition-numerique/economie-circulaire/9-gaspillage-alimentaire)).
 
 ## 2. Objectifs
 
-| Objectif | Comment on le mesure | Cible |
+| Objectif | Comment on le mesure (§ 11.2) | Cible (proposition, à valider par l'équipe) |
 |---|---|---|
-| Aider à décider si un aliment est encore bon | Temps pour trouver une réponse, sur un groupe de testeurs | *à fixer* |
-| Faire cuisiner les restes | Recettes essayées, déclarées par les testeurs | *à fixer* |
-| Aider à manger plus équilibré | Compréhension du bilan, avis des testeurs | *à fixer* |
-| Soutenir les étudiants en difficulté | Kilos collectés, paniers distribués | *à fixer* |
+| Moins jeter | Observation de ses propres restes, avant et après | 3 volontaires vont au bout des deux semaines d'observation |
+| Décider seul si un aliment est encore bon | Test avec des étudiants | au moins 4 testeurs sur 5 trouvent la réponse sans aide |
+| Apprendre à cuisiner ses restes | Atelier | 1 atelier, 8 participants |
+| Soutenir les étudiants en difficulté | Bénévolat, puis collecte | 1 séance avec une association existante ; kilos : à fixer avec elle |
+| Vérifier nos hypothèses | Questionnaire | 20 réponses |
 
-L'application ne collecte aucune donnée. Ces mesures viendront donc de questionnaires et des actions sur le campus, pas de l'application.
+Ces nombres ne viennent d'aucune norme. L'application ne collecte rien : toutes les mesures viennent du terrain.
 
 ## 3. Public
 
 - **Principal :** étudiants qui cuisinent peu, avec un petit budget et un petit frigo.
-- **Secondaire :** étudiants qui reçoivent un panier solidaire, participants aux ateliers.
-- **Contexte d'usage :** téléphone à la main, dans la cuisine ou au supermarché, parfois sans réseau.
+- **Aussi :** étudiants qui reçoivent un panier solidaire, participants aux ateliers, étudiants étrangers (tout existe en anglais).
+- **Usage :** téléphone à la main, dans la cuisine ou au supermarché, parfois sans réseau.
 
 ## 4. Périmètre
 
-**Compris dans le projet**
+**Compris :** une application web gratuite, en français et en anglais ; des ateliers d'une heure, « Cuisine étudiante à 1,50 € » ; des collectes solidaires, avec une carte de recettes dans chaque panier.
 
-- une application web gratuite, en français et en anglais ;
-- des ateliers de cuisine d'une heure, « Cuisine étudiante à 1,50 € » ;
-- des collectes solidaires, avec une carte de recettes à QR code dans chaque panier.
+**Exclu volontairement :**
 
-**Exclu volontairement**
+- comptes, serveur, publicité, suivi des visiteurs ;
+- avis médical, régime, objectif de poids, IMC ;
+- durées inventées pour les produits crus : l'étiquette décide ;
+- règles sur les moisissures et aliments à éviter pendant la grossesse, tant qu'aucune page officielle n'a été relue ;
+- remplacer les associations : l'application aide après le panier (quoi cuisiner, combien de temps garder) et renvoie vers elles.
 
-- comptes utilisateurs, serveur, publicité et suivi des visiteurs ;
-- avis médical, régime, objectif de poids, affichage de l'IMC ;
-- durées de conservation inventées pour les produits crus : c'est l'étiquette qui décide ;
-- règles sur les moisissures et liste d'aliments à éviter pendant la grossesse, tant qu'aucune page officielle n'a été relue.
+## 5. Exigences fonctionnelles
 
-## 5. Exigences fonctionnelles de l'application
+Version 9 : 209 recettes, 39 aliments dans le guide, 141 aliments dans la table nutritionnelle (version 8 : 190, 38 et 141). Les états ci-dessous sont ceux de la version 9.
 
-### 5.0 Ce soir (accueil)
+### 5.1 Ce soir et « Encore bon ? »
 
-| N° | Exigence | Critère d'acceptation | État |
-|---|---|---|---|
-| F25 | Dire quoi finir en premier, sans rien chercher | Le frigo ouvert montre les restes, du plus urgent au moins urgent | ✅ |
-| F44 | Servir dès la première visite | Une phrase dit à quoi sert l'appli ; frigo vide : toucher 2 ou 3 aliments, trois recettes apparaissent juste dessous. 14 recettes se font avec seulement deux à quatre de ces huit aliments | ✅ |
-| F45 | Suivre plusieurs plats à la fois | Un compte à rebours par plat ; aucun plat ni aucune boîte ne disparaît sans un choix | ✅ |
-| F46 | Réparer un faux appui | « Annuler » pendant 8 secondes après « Mangé » ou « Jeté », avec la date et le compteur d'avant | ✅ |
-| F26 | Prévenir avant la question | « J'ai cuisiné », puis compte à rebours : restes au frigo avant 2 heures, sinon on jette | 🟡 compte à rebours testé ; rappel par le calendrier à essayer sur téléphone |
-| F27 | Suivre le reste sans le saisir | « C'est au frigo » l'ajoute au suivi avec sa durée | ✅ |
-| F28 | Envoyer une vraie notification | Relais en ligne (`relais/`) | 🟡 prototype testé sur ordinateur, pas relié à l'application |
-
-### 5.1 Vérifier : « Encore bon ? »
-
-| N° | Exigence | Critère d'acceptation | État |
-|---|---|---|---|
-| F1 | Chercher un aliment ou un reste, en français ou en anglais | 38 aliments, recherche instantanée, filtres par catégorie ; depuis l'accueil, réponse visible sans défiler à 375 × 760 px | ✅ |
-| F2 | Donner une réponse claire par aliment | Durée ou type de date, zone du frigo, congélation, lavage, règles applicables | ✅ |
-| F3 | Expliquer DLC et DDM | Les deux mentions de l'étiquette et leur sens sont affichés | ✅ |
-| F4 | Dire quoi laver et quoi ne jamais laver | Deux listes, avec la raison et la source | ✅ |
-| F5 | Citer la source de chaque règle | Lien visible ; « à revérifier » si la page n'a pas été lue directement | ✅ |
+| N° | Exigence et critère | État |
+|---|---|---|
+| F25 | Le frigo de l'accueil montre les restes, du plus urgent au moins urgent | ✅ |
+| F44 | Première visite : une phrase dit à quoi sert l'appli ; toucher 2 ou 3 aliments donne trois recettes | ✅ |
+| F45, F46 | Un compte à rebours par plat ; rien ne disparaît sans un choix ; « Annuler » pendant 8 secondes | ✅ |
+| F26 | « J'ai cuisiné » : restes au frigo avant 2 heures, sinon on jette | 🟡 rappel par le calendrier à essayer sur téléphone |
+| F27 | « C'est au frigo » ajoute le reste au suivi, avec sa durée | ✅ |
+| F28 | Notification par un relais en ligne (`relais/`) | 🟡 prototype, pas relié |
+| F1, F2 | Chercher un aliment et lire une réponse claire : durée ou type de date, zone du frigo, congélation, lavage | ✅ |
+| F3, F4 | Expliquer DLC et DDM ; dire quoi laver et quoi ne jamais laver, avec la raison | ✅ |
+| F5 | Chaque règle montre sa source, « à revérifier » si la page n'a pas été lue directement | ✅ |
 
 ### 5.2 Cuisiner
 
-| N° | Exigence | Critère d'acceptation | État |
-|---|---|---|---|
-| F6 | Proposer des recettes avec ce qu'on a | « Tu as quoi ? », parmi 76 ingrédients : les recettes les plus proches d'abord, avec ce qui manque ; jamais de réponse vide avec un ingrédient choisi | ✅ |
-| F7 | Rester rapide et peu cher | 190 recettes, dont 149 en 20 min ou moins (35 min maximum) ; 0,40 à 2,70 € par portion, 2 € ou moins pour 179 d'entre elles (prix estimés) | ✅ |
-| F8 | Filtrer | Matériel (plaque, micro-ondes, rien), 10 minutes maximum, attente au frigo comprise (46 recettes), végétarien (122), végan, sans porc, favoris ; 8 collections (fin de mois, veille d'examen, protéines, fibres, à emporter…) | ✅ |
-| F9 | Détailler chaque recette | Une page avec ingrédients et étapes numérotées ; tout ce qu'une étape demande est listé, dans le placard annoncé, ou « si tu en as » | ✅ |
-| F10 | Préparer les courses | Une page à elle (`#/cook/list`), ouverte par un bouton présent sur toutes les pages ; quantités, rayons, partage | ✅ |
-| F29 | Cuisiner pas à pas | Une étape par écran, quantités à portée de main, minuteurs, écran allumé si le téléphone le permet ; fermer et rouvrir retrouve l'étape et le minuteur | ✅ |
-| F30 | Adapter les portions | De 1 à 4 : les quantités changent aussi dans les étapes | ✅ |
-| F31 | Prévoir ses dîners | 3, 5 ou 7 dîners qui partagent les ingrédients pour finir les boîtes ouvertes | ✅ |
+| N° | Exigence et critère | État |
+|---|---|---|
+| F6 | « Tu as quoi ? » : les recettes les plus proches d'abord, avec ce qui manque ; jamais de réponse vide | ✅ |
+| F7 | Recettes courtes (35 min au plus) et peu chères (prix estimés par portion, pas un total en caisse) | ✅ |
+| F8 | Filtres : matériel, 10 minutes, végétarien, végan, sans porc, favoris ; collections | ✅ |
+| F9, F30 | Une page par recette, portions de 1 à 4 ; tout ce qu'une étape demande est listé | ✅ |
+| F29 | Pas à pas avec minuteurs, retrouvé après fermeture | ✅ |
+| F10 | Liste de courses avec quantités et rayons | ✅ |
+| F31, F42 | Dîners prévus et idées qui finissent les boîtes ouvertes | ✅ |
+| F38 | Nutrition et allergènes de chaque recette ; calories masquables partout | ✅ |
+| F39, F41 | Cuisiner en avance : 5 midis, ou midis et soirs ; chaque boîte est suivie | ✅ |
+| F40 | Aucune boîte ne dépasse 48 heures (féculents, soupes, purées) ou 3 jours ; au-delà, congélateur ★★★★ | ✅ |
+| F43 | Passeport de cuisine par pays | ✅ |
 
-| F38 | Donner les informations nutritionnelles | Énergie, protéines, glucides, lipides, fibres et allergènes de chaque recette, ingrédient par ingrédient ; table de 141 aliments et 79 plats avec recherche ; calories masquables partout | ✅ |
-| F39 | Cuisiner en avance (meal prep) | 5 midis, ou midis et soirs ; équilibre, prix ou protéines ; coût, nutrition, sessions de cuisine et liste de courses | ✅ |
-| F40 | Ne jamais dépasser les durées de conservation dans ce plan | 48 heures (féculents, soupes, purées) ou 3 jours ; au-delà, congélateur ★★★★ seulement | ✅ testé sur des milliers de semaines tirées au sort, et avec une 2ᵉ session cuisinée jusqu'à 2 jours trop tôt ou trop tard |
-| F41 | Suivre les boîtes | Le compte à rebours part au premier plat cuit ; pas de boîte pour un plat pas encore cuisiné, et l'accueil mène au plat suivant ; puis chaque boîte dans le suivi ; « ce soir, sors du congélateur » la veille | ✅ |
-| F42 | Finir ce qui est ouvert | Sur une recette, d'autres recettes qui utilisent la même boîte ou brique entamée | ✅ |
-| F43 | Donner envie de varier | Passeport de cuisine : 30 pays, tamponnés quand un plat est cuisiné jusqu'au bout | ✅ |
+### 5.3 Journal des repas (facultatif)
 
-### 5.3 Journal des repas
+| N° | Exigence et critère | État |
+|---|---|---|
+| F11, F12 | Noter ses plats, ou en composer un | ✅ |
+| F13, F14 | Voir l'équilibre du jour et les repères du § 6.2, avec leur source | ✅ |
+| F15 | Estimer une fourchette d'énergie et une référence en protéines | ✅ |
+| F16, F17 | 3 améliorations au plus, sur des plats vraiment notés | ✅ |
+| F18 | Profil facultatif, calories masquables, bouton d'effacement | ✅ |
 
-| N° | Exigence | Critère d'acceptation | État |
-|---|---|---|---|
-| F11 | Noter tous les plats de la semaine | 4 moments par jour ; 79 plats et les 190 recettes ; portion petite, normale ou grande | ✅ |
-| F12 | Noter un plat absent de la liste | « Composer un plat » à partir de ses ingrédients | ✅ |
-| F13 | Voir l'équilibre d'un coup d'œil | Une assiette par jour, remplie par groupe d'aliments ; semaines passées consultables | ✅ |
-| F14 | Dire si les repères sont atteints | Repères du § 6.2, avec un état clair et la source | ✅ |
-| F15 | Estimer si l'étudiant mange assez | Fourchette d'énergie et référence en protéines selon âge, taille, poids, sexe et activité | ✅ |
-| F16 | Proposer des améliorations | 3 au maximum, sur des plats vraiment notés, sans ajouter ce que le plat contient déjà | ✅ |
-| F17 | Rendre les plats plus intéressants | Une astuce pour chacun des 79 plats ; une variante si un plat revient souvent | ✅ |
-| F18 | Garder la main sur ses données | Profil facultatif, calories masquables, bouton d'effacement | ✅ |
+### 5.4 Frigo
 
-### 5.4 Mon frigo
+| N° | Exigence et critère | État |
+|---|---|---|
+| F19 | Plan du frigo ; l'étudiant indique sa zone la plus froide | ✅ |
+| F20 | Suivi des restes et produits ouverts. Plat cuit : la durée du guide. Produit acheté : la date de l'emballage ou les jours après ouverture, la plus proche gagne. Nom inconnu : aucune durée inventée | ✅ |
+| F21 | Compteurs « Mangé » et « Jeté » | ✅ |
+| F32 | « Tu pars ? » : la liste de ce qui n'attendra pas | ✅ |
 
-| N° | Exigence | Critère d'acceptation | État |
-|---|---|---|---|
-| F19 | Montrer où ranger chaque aliment | Plan interactif ; l'étudiant indique où est sa zone la plus froide | ✅ |
-| F20 | Suivre les restes et produits ouverts | Compte à rebours en jours. Un seul ordre partout : à jeter, ce soir, date passée à vérifier, produit sans date, demain, puis par date ; rien des quatre premiers rangs n'est caché. Nom non reconnu : aucune durée, l'étudiant dit « Je l'ai cuit » ou « Acheté » avant d'ajouter. Nom reconnu : le nom choisit la durée, la même que dans « Encore bon ? » (riz, pâtes, soupe : 48 h ; mayo ou mousse maison : 24 h ; plat cuit : 3 jours), affichée avant l'ajout. Produit acheté : la date de l'emballage, les jours après ouverture, ou les deux (la plus proche gagne) ; sans l'un des deux, pas d'ajout. Date déjà passée : pas d'ajout, « À jeter » si elle est stricte, sinon la règle du guide. Un choix à la main plus long que le guide est gardé, avec un avertissement | ✅ |
-| F21 | Voir ses progrès | Compteurs « Mangé » et « Jeté » | ✅ |
-| F32 | Partir sans rien perdre | « Tu pars ? » : la date de retour donne la liste de ce qui n'attendra pas | ✅ |
+### 5.5 Bons plans et projet
 
-### 5.5 Bons plans
-
-| N° | Exigence | Critère d'acceptation | État |
-|---|---|---|---|
-| F33 | Expliquer le repas à 1 € | Conditions et source officielle | ✅ |
-| F34 | Trouver un resto U | 961 lieux Crous, par nom ou par distance ; la position ne quitte pas le téléphone | ✅ |
-| F35 | Lister invendus, aides et remises | Conditions, source et date de vérification pour chaque offre ; une offre finie disparaît | 🟡 deux remises de supermarché restent à vérifier |
-| F36 | Montrer les produits de saison | Par mois, avec des recettes (ADEME) | ✅ |
-
-### 5.6 Plus
-
-| N° | Exigence | Critère d'acceptation | État |
-|---|---|---|---|
-| F22 | Annoncer ateliers et collectes | Date, lieu et lien d'inscription | 🟡 « Le projet » dit que rien n'a encore de date ; dates et liens à remplir |
-| F47 | Montrer l'engagement et le faire circuler | Devise, qui, pourquoi, état réel ; donner dès maintenant par HopHopFood (déjà cité dans Bons plans) ; partager l'appli en une touche | ✅ |
-| F23 | Orienter vers une aide alimentaire | Indications sur les services étudiants et le CROUS | ✅ |
-| F24 | Lister toutes les sources | 24 sources d'hygiène et de nutrition avec leur statut | ✅ |
-| F37 | Garder une copie de ses données | Un fichier à enregistrer, puis à restaurer sur un autre téléphone | ✅ |
+| N° | Exigence et critère | État |
+|---|---|---|
+| F33, F34 | Repas à 1 € (conditions, source) ; lieux Crous par nom ou distance, la position reste dans le téléphone | ✅ |
+| F35 | Invendus, aides et remises : conditions, source et date de vérification ; une offre finie disparaît | 🟡 deux remises à vérifier |
+| F36 | Produits de saison (ADEME) | ✅ |
+| F23 | Orienter vers une aide : service social du Crous d'abord, puis les associations | ✅ Crous en premier (aide ponctuelle, téléphone, source lue le 27 décembre 2026), puis Cop1, Linkee, AGORAé |
+| F22 | Ateliers et collectes : date, lieu, inscription | 🟡 aucune date, et l'appli le dit : « Rien n'est encore fixé » ; les trois fiches du `kit/` sont reliées |
+| F47 | Dire l'état réel du projet ; donner un aliment, donner du temps, partager l'appli | ✅ « Donner un aliment » (HopHopFood), « Donner deux heures » (Cop1), « Demander de l'aide » |
+| F24, F37 | Toutes les sources avec leur statut ; copie de ses données dans un fichier | ✅ |
 
 ## 6. Règles de calcul du bilan
 
 ### 6.1 Données de départ
 
-- Un plat est une liste d'aliments en grammes. Énergie, protéines, glucides, lipides et fibres viennent de la **table Ciqual 2025 de l'ANSES** (141 aliments, valeurs relues une par une).
-- Le poids d'une pièce, d'une boîte ou d'une cuillère, et celui d'un aliment sec une fois cuit, sont des estimations de l'équipe. Le sel n'est pas affiché : il dépend de la main et du cube de bouillon.
-- **Les grammes par portion et la composition des plats sont des estimations de l'équipe**, pas des chiffres officiels. Petite portion : × 0,7. Grande portion : × 1,4. Un verre : 200 ml.
+- Énergie, protéines, glucides, lipides et fibres : **table Ciqual 2025 de l'ANSES**.
+- **Estimations de l'équipe, pas des chiffres officiels :** grammes par portion, poids d'une pièce ou d'une boîte, aliment sec une fois cuit, composition des plats. Petite portion × 0,7, grande × 1,4, un verre 200 ml. Le sel n'est pas affiché.
 
 ### 6.2 Repères (Manger Bouger, Santé publique France, pour les adultes)
 
@@ -168,17 +144,16 @@ L'application ne collecte aucune donnée. Ces mesures viendront donc de question
 ### 6.3 Besoins personnels
 
 - **Énergie au repos** (Mifflin-St Jeor, 1990) : 10 × poids (kg) + 6,25 × taille (cm) − 5 × âge, puis + 5 pour un homme ou − 161 pour une femme.
-- **Fourchette par jour** : ce résultat × niveau d'activité (FAO/OMS/UNU, 2004) : 1,40 à 1,69 surtout assis ; 1,70 à 1,99 actif ; 2,00 à 2,40 très intense. Sexe non précisé : la fourchette couvre les deux formules.
+- **Fourchette par jour** : ce résultat × activité (FAO/OMS/UNU, 2004) : 1,40 à 1,69 surtout assis ; 1,70 à 1,99 actif ; 2,00 à 2,40 très intense. Sexe non précisé : la fourchette couvre les deux formules.
 - **Protéines** : 0,83 g par kg et par jour (ANSES).
 
 ### 6.4 Règles de prudence
 
 - Les résultats par jour n'utilisent que les jours cochés « J'ai tout noté ».
-- Un minimum par semaine n'est déclaré manquant qu'une fois la semaine finie, avec des repas notés sur au moins 5 jours.
-- Un maximum par semaine est signalé dès qu'il est dépassé.
+- Un minimum par semaine n'est déclaré manquant qu'une fois la semaine finie, avec des repas notés sur au moins 5 jours. Un maximum est signalé dès qu'il est dépassé.
 - L'application dit seulement « probablement pas assez ». Au-dessus de la fourchette, elle reste neutre et ne conseille jamais de maigrir.
 - Poids bas pour la taille : jamais « atteint » pour l'énergie ou les protéines, et un message oriente vers le service de santé étudiante.
-- Moins de 18 ans : ni repères ni calcul, seulement des idées. Plus de 59 ans : pas de calcul d'énergie ni de protéines.
+- Moins de 18 ans : ni repères ni calcul. Plus de 59 ans : pas de calcul d'énergie ni de protéines.
 - Végétariens : aucune idée à base de viande ou de poisson, et pas de repère sur ces aliments.
 - Le bilan ne s'applique pas en cas de grossesse, d'allaitement ou de maladie.
 
@@ -186,29 +161,24 @@ L'application ne collecte aucune donnée. Ces mesures viendront donc de question
 
 | N° | Exigence | Critère | État |
 |---|---|---|---|
-| N1 | Gratuité | Site statique, hébergeable gratuitement | ✅ |
-| N2 | Vie privée | Aucun compte, aucun cookie de suivi ; tout reste dans le navigateur | ✅ |
-| N3 | Hors ligne | L'application s'ouvre sans réseau après une première visite | ✅ |
-| N4 | Légèreté | Objectif de départ : moins de 50 Ko | 🟡 environ 710 Ko, 280 Ko compressés |
-| N5 | Téléphone d'abord | Aucun débordement à 360 px de large ; affichage ordinateur soigné | ✅ |
-| N6 | Bilingue | Tous les textes en français et en anglais | ✅ |
-| N7 | Lisibilité | Aucun texte sous 13 px, modes clair et sombre | ✅ |
-| N8 | Accessibilité | Audit complet (contrastes, clavier, lecteur d'écran) | 🟡 contrastes mesurés ; clavier testé sur l'accueil, le frigo et le lien d'évitement ; lecteur d'écran à faire |
+| N1 | Gratuité | Site statique, hébergé gratuitement | ✅ |
+| N2 | Vie privée | Ni compte ni suivi ; tout reste dans le navigateur | ✅ |
+| N3 | Hors ligne | S'ouvre sans réseau après une première visite | ✅ |
+| N4 | Légèreté | Objectif de départ : moins de 50 Ko. À l'équipe de choisir : relever l'objectif ou réduire le contenu | 🟡 version 9 : environ 950 Ko, 460 Ko compressés, dont 140 Ko pour les trois photos (version 8 : environ 710 Ko, 280 Ko compressés) |
+| N5 | Téléphone d'abord | Aucun débordement à 360 px | ✅ |
+| N6, N7 | Bilingue et lisible | Tout en français et en anglais ; rien sous 13 px ; clair et sombre | ✅ |
+| N8 | Accessibilité | Contrastes, clavier, lecteur d'écran | 🟡 lecteur d'écran à faire |
 | N9 | Vrais téléphones | Essai sur Android et iPhone | ⬜ |
-
-**Écart sur N4 :** la liste des lieux Crous (156 Ko), les deux polices (43 Ko), le journal, les 190 recettes et les dessins ont fait grossir l'application. L'équipe doit choisir entre relever l'objectif et réduire le contenu.
 
 ## 8. Contenus et sources
 
-- Chaque règle d'hygiène doit citer une source officielle française (ANSES, Santé.fr, Santé publique France, DGCCRF).
-- Une source est « lue » si sa page a été ouverte directement, sinon elle est « à revérifier ».
+Chaque règle d'hygiène cite une source officielle française (ANSES, Santé.fr, Santé publique France, DGCCRF). Une source est « lue » si sa page a été ouverte directement, sinon « à revérifier ».
 
-**Huit sources restent à relire à la main avant publication :**
+**L'application est déjà en ligne, et huit sources sont encore « à revérifier » à la main.** L'application le dit à côté de chacune.
 
 | Source | Ce qui en dépend |
 |---|---|
-| ANSES, DLC et DDM | sens des deux dates |
-| DGCCRF, DLC et DDM | sens des deux dates |
+| ANSES et DGCCRF, DLC et DDM (2 pages) | sens des deux dates |
 | ANSES, *Bacillus cereus* | riz, pâtes, soupes, purées : 48 h |
 | ANSES, bonnes pratiques à la maison | 48 h, réchauffage au-dessus de 70 °C, viande hachée |
 | Règlement (CE) n° 589/2008 | ne pas laver les œufs |
@@ -216,144 +186,145 @@ L'application ne collecte aucune donnée. Ces mesures viendront donc de question
 | ANSES, protéines | 0,83 g par kg et par jour |
 | Mifflin-St Jeor 1990 | énergie au repos |
 
-**Point faible :** le conseil de ne pas rincer la volaille n'a pas de source officielle française qui le dise directement, les étoiles des congélateurs viennent d'UFC-Que Choisir, et la règle sur les œufs vient d'un règlement européen. Il faut trouver une page officielle française pour chacun, ou retirer ces conseils.
+**Point faible :** volaille non rincée, étoiles des congélateurs et œufs non lavés n'ont pas de page officielle française. En trouver une pour chacun, ou retirer le conseil.
 
 ## 9. Design
 
-- **Principe :** la lumière du frigo la nuit. Un fond aubergine, un frigo ouvert et éclairé, et une couleur franche par rubrique.
-- **Image forte :** le frigo de l'accueil, avec les vrais restes de l'étudiant sur les étagères.
-- **Couleurs :** aubergine `#2B1238`, fond aubergine très clair `#F7F4F8`, beurre `#FFCB3D`, tomate `#D23411`, glace `#BDE4F1`, rose radis `#FFB0C4`, vert `#17693F`.
-- **Images des plats :** chaque recette a sa propre illustration vue du dessus, dessinée par le code à partir de ses vrais ingrédients (`dish.js`). Pas de photo : rien à télécharger, pas de question de droits, tout marche hors ligne. Les produits du frigo restent dessinés de face (`art.js`).
-- **Une couleur par famille de plats :** la nappe sous l'assiette et la page de la recette. Pâtes en tomate, riz en vert, légumes secs en violet, œufs en bleu, pain en rose, patates et soupes en orange, petit-déjeuner en jaune.
-- **Mise en page :** les listes n'ont pas de cadre, seulement un filet. Les cadres sont réservés aux formulaires, aux alertes et aux grandes images. Trois arrondis (28, 16 et pilule). Les offres ont la forme d'un ticket de repas, le prix sur le talon.
-- **Mouvement :** la lumière du frigo s'allume, l'assiette touchée s'ouvre en page. Rien d'autre ne bouge seul, et tout s'arrête si le téléphone demande moins d'animations.
-- **Lisibilité :** aucun défilement de côté, boutons sur une seule ligne, petits textes en graisse 500 au moins, urgence écrite en mots (« Ce soir », « À jeter »), anneau de focus toujours contrasté. L'aperçu de partage est `apercu.jpg`.
-- **Typographie :** Bagel Fat One pour les titres, Figtree pour le texte (licences libres, fichiers dans l'application).
-- **Navigation :** 5 onglets (Ce soir, Cuisiner, Frigo, Bons plans, Plus). Le « Journal des repas » (l'ancienne « Ma semaine ») est dans Plus, facultatif et sans rappel.
-- **Ton :** phrases courtes, tutoiement en français, jamais culpabilisant.
+- **Principe :** la lumière du frigo la nuit. Fond aubergine, frigo ouvert et éclairé avec les vrais restes, une couleur franche par rubrique et par famille de plats.
+- **Couleurs :** aubergine `#2B1238`, beurre `#FFCB3D`, tomate `#D23411`, glace `#BDE4F1`, rose radis `#FFB0C4`, vert `#17693F`. **Lettres :** Bagel Fat One et Figtree, licences libres.
+- **Images :** chaque recette a son dessin, fait par le code à partir de ses ingrédients. **Exception, trois photos :** des gens ou des choses vraies, jamais un plat ; une pour l'atelier et une pour les dons dans « Le projet », une dans « Les aides ». Licences libres (Unsplash, Pexels) ; l'auteur et « Photo d'illustration » sont écrits dessous. Aucune autre ailleurs.
+- **Règles :** phrases courtes, tutoiement, jamais culpabilisant ; boutons sur une ligne ; urgence écrite en mots ; rien ne bouge si le téléphone demande moins d'animations.
+- **Fiches imprimées (`kit/`) :** même style, noir sur blanc, une page A4 par langue.
 
 ## 10. Architecture technique
 
-HTML, CSS et JavaScript, sans framework ni dépendance extérieure.
+HTML, CSS et JavaScript, sans framework ni dépendance extérieure. Le `README.md` décrit chaque fichier. Tout ce que l'étudiant saisit reste dans le `localStorage` de son navigateur : l'effacer supprime tout, et rien n'est synchronisé entre deux appareils.
 
-| Fichier | Rôle |
-|---|---|
-| `index.html`, `app.css` | structure et style |
-| `app.js` | navigation, Encore bon ?, Plus |
-| `today.js` | accueil, compte à rebours |
-| `cook.js` | « Tu as quoi ? », recettes, pas à pas, dîners prévus, courses |
-| `recipes.js` | recettes 37 à 189, une ligne chacune, et prix à l'unité |
-| `portion.js`, `nutrition.js` | grammes, nutrition, allergènes ; affichage |
-| `boxes.js`, `prep.js` | meal prep : calcul avec les durées limites ; page |
-| `world.js` | passeport de cuisine |
-| `fridge.js` | suivi des restes, plan du frigo, départ |
-| `deals.js`, `ru.json` | bons plans, lieux Crous, saisons |
-| `relais/` | prototype des notifications, pas encore relié |
-| `week.js` | journal, bilan, profil |
-| `nutri.js` | calculs seuls, testables sans navigateur |
-| `food.js` | aliments, plats, améliorations |
-| `data.js` | règles d'hygiène, recettes, événements, sources |
-| `ui.js`, `art.js`, `dish.js` | textes et outils communs, dessins des produits, illustrations des 190 plats, dans l'assiette et en boîte |
-| `sw.js`, `manifest.webmanifest` | hors ligne et installation sur le téléphone |
+## 11. Le terrain : agir, mesurer, transmettre
 
-**Données enregistrées :** langue, ingrédients choisis, liste de courses, suivi du frigo, repas, plats composés, profil, favoris, dîners prévus, semaine en boîtes, boîtes au congélateur, plats déjà cuisinés et resto U choisi. Tout est dans le `localStorage` du navigateur. Vider les données du navigateur efface tout, et rien n'est synchronisé entre deux appareils.
+### 11.1 Actions
 
-## 11. Actions sur le campus
+| N° | Action | Prêt | Manque | Faite |
+|---|---|---|---|---|
+| A1 | Atelier « Cuisine étudiante à 1,50 € », 1 heure, 8 personnes | [Fiche d'une page](https://amine-ouqlani.github.io/LastCrumb/kit/atelier.html), modèle jamais essayé | salle, date, équipe, assurance, accord de l'établissement, essai à blanc | ⬜ |
+| A2 | Collecte de produits fermés et non périssables | liste « Quoi donner » dans l'appli | association qui reçoit, lieu, date | ⬜ |
+| A3 | Carte de recettes pour les paniers, avec QR code et adresse écrite | [Carte d'une page](https://amine-ouqlani.github.io/LastCrumb/kit/panier.html), 5 recettes de placard, modèle ; QR code vérifié sur l'impression | recettes à cuisiner par l'équipe, à accorder aux produits donnés | ⬜ |
+| A4 | Enquête auprès des étudiants | [Questionnaire](https://amine-ouqlani.github.io/LastCrumb/kit/questionnaire.html), 6 questions, jamais distribué | essai sur 3 personnes, puis une promo | ⬜ |
 
-| N° | Action | Contenu | État |
-|---|---|---|---|
-| A1 | Atelier « Cuisine étudiante à 1,50 € » | 1 heure : bases du couteau, rangement du frigo, hygiène, un repas à emporter | ⬜ |
-| A2 | Collecte solidaire | Produits fermés et non périssables : pâtes, riz, lentilles, conserves, huile, épices | ⬜ |
-| A3 | Carte de recettes à QR code | 5 repas faits seulement avec les produits du panier, et un lien vers l'application | ⬜ |
-| A4 | Enquête auprès des étudiants | Vérifier les constats du § 1 et fixer les cibles du § 2 | ⬜ |
+Budget : *à remplir*. L'équipe commence par aider une association existante avant d'organiser sa propre collecte : elle connaît les règles des dons.
 
-À organiser : salle, matériel, budget, partenaires, assurance, règles d'hygiène de l'atelier, gestion des allergènes. *Rien n'est engagé à ce jour.*
+### 11.2 Mesurer
+
+**a) Ses propres déchets, avant et après.** Méthode de l'ADEME, [« Ma recette anti-gaspi »](https://librairie.ademe.fr/ged/7342/transcription-infographie-recette-anti-gaspillage-methode-de-mesure.pdf), niveau débutant :
+
+1. Pendant 7 jours, à chaque repas, noter dans un agenda ce qu'on a préparé et qu'on va jeter : une croix pour peu, plusieurs pour beaucoup.
+2. Choisir un geste et le tenir une à deux semaines. Ici : suivre ses restes dans l'application.
+3. Refaire les 7 jours de la même façon, dans une semaine de cours comparable, puis comparer.
+
+Plus précis : la pesée, 14 jours avant et 14 jours après. Le niveau débutant ne compte pas les produits oubliés jamais cuisinés : les noter à part. Avec quelques volontaires et sans groupe de comparaison, on décrit ce qui a changé, on ne prouve pas que l'application en est la cause. Un volontaire peut aussi donner lui-même ses compteurs « Mangé » et « Jeté ».
+
+| Volontaire | Croix avant | Croix après | Geste choisi | Dates |
+|---|---|---|---|---|
+| *à remplir* | | | | |
+
+**b) Questionnaire anonyme.** Il doit pouvoir nous donner tort. Règles fixées avant de lire les réponses *(proposition)* :
+
+- Question 2 : si « oublié », « pas le temps », « trop préparé » et « plus envie » dépassent ensemble « je ne savais pas » et « la date était passée », le constat 1 est faux ou secondaire.
+- Question 3 : si la plupart choisissent « encore bon s'il est intact », la DDM est déjà comprise.
+- Question 4 : si « pas le temps » et « pas envie » dominent « je ne sais pas quoi faire », les bases de cuisine ne sont pas le frein principal du constat 2.
+- Question 5 : si « Non, aucune » arrive en tête, il faut changer le projet, pas la question.
+
+Date : *à remplir*. Nombre de réponses : *à remplir*. Toujours donner les deux avec le résultat : une promo n'est pas « les étudiants ».
+
+**c) Atelier et collecte.**
+
+| | À compter le jour même | Un mois après |
+|---|---|---|
+| Atelier | participants, portions mangées, boîtes emportées, kilos jetés, ticket de caisse, réponses aux 2 questions | « As-tu refait un plat ? Ranges-tu tes restes autrement ? » |
+| Collecte | kilos reçus, kilos refusés, paniers remis par l'association | à l'association : « Qu'est-ce qui manquait ou n'a pas servi ? » |
+
+Pour la question à un mois, le moyen de contact est volontaire, séparé des réponses, puis effacé : *à remplir*.
+
+**d) Test avec 3 à 5 étudiants** qui ne connaissent pas l'application, un par un, sur leur téléphone. On ne les aide pas et on note : réussi seul, réussi avec aide, abandonné, et leurs mots exacts.
+
+1. Regarde l'accueil dix secondes. À quoi ça sert ?
+2. Il te reste du riz cuit hier soir. Jusqu'à quand peux-tu le manger ?
+3. Trouve un plat avec ce que tu as chez toi.
+4. Tu n'as plus d'argent pour manger. Où l'appli t'envoie-t-elle ?
+5. Qu'est-ce que tu enlèverais ?
+
+| Date | Avis reçu | Ce qu'on a changé |
+|---|---|---|
+| *à remplir* | | |
+
+### 11.3 Passation
+
+Responsable après l'équipe actuelle : *à remplir*. Accès à lui transmettre : dépôt du code, adresse du site, résultats des mesures.
+
+**À vérifier à chaque rentrée :**
+
+1. conditions et téléphone des aides, repas à 1 €, remises, puis la date de vérification dans `deals.js` ;
+2. liste des lieux Crous (`ru.json`, données ouvertes du CNOUS) ;
+3. sources du § 8 et tous les liens ;
+4. dates des ateliers et collectes (`EV` dans `data.js`), fiches du `kit/` ;
+5. un parcours complet sur un téléphone, avec et sans réseau.
+
+**Reprendre le projet :** copier le dépôt, lire le `README.md`, publier sur un hébergeur statique gratuit. Sans responsable, retirer les offres et les aides plutôt que laisser des informations périmées.
 
 ## 12. Vérifications
 
-**Faites sur la version 8 (ordinateur seulement, 27 décembre 2026)**
+**Sur ordinateur seulement :**
 
-- Cinq tests de données, dont un nouveau (`test-v8`) : durée déduite du nom pour toutes les recettes et comparée au guide pour ses 38 aliments (76 noms, 243 mots-clés), recettes proposées pour les 84 combinaisons de 2 ou 3 aliments de l'accueil, ingrédients des étapes et des titres, temps des étapes suivies dans l'ordre (à 2 min près), aucun nom coupé.
-- 30 parcours cliqués nouveaux (`test-parcours`), les 15 et les 8 anciens, et les 5 décalages de la 2ᵉ session. Les anciens scripts ont suivi deux changements voulus : la liste a sa page, et chaque plat d'une session se valide seul.
-- Mise à jour depuis la version 7 sans perte : riz enregistré à 3 jours ramené à 48 heures, mayo à 24 heures, jambon ou lait sans date inventée (l'appli demande l'étiquette), boîtes en attente, liste et session gardées.
-- Pas encore vu sur un vrai téléphone.
+- version 9 : tests de données, parcours cliqués, mise à jour depuis la version 8 sans perte, 209 recettes imprimées sur une page, écrans de 320 à 1280 px, clair et sombre, dans les deux langues ;
+- version 8 : tests de données (durées du guide pour ses 38 aliments, recettes proposées, ingrédients et temps des étapes), parcours cliqués, mise à jour depuis la version 7 sans perte ;
+- version 7 : 5 040 semaines de boîtes tirées au sort, sans dépassement de durée ; pages contrôlées de 320 à 1280 px, dans les deux langues ; hors ligne.
 
-**Faites sur la version 7 (ordinateur seulement, 27 décembre 2026)**
+**Faites sur le kit :** impression en PDF, une page A4 par langue ; quantités calculées par l'application elle-même.
 
-- Les 190 recettes contrôlées automatiquement : valeurs identiques à la table Ciqual, cohérence de l'énergie, prix, cuisson de la viande et des œufs, mêmes nombres en français et en anglais, dessin présent.
-- 5 040 semaines de meal prep tirées au sort (végétarien, végan, sans porc, sans plaque, avec et sans congélateur) : aucune boîte mangée après sa limite.
-- 13 scénarios nouveaux (session, 2ᵉ session décalée, rangement, congélateur, boîte du jour, retard de plus de 2 heures, recette du plan, collections, aliments) et les 15 anciens.
-- Pages à 320, 360, 820 et 1280 px, français et anglais ; mise à jour depuis la version 6 sans perte de données ; hors ligne.
-- Page des recettes avec un processeur ralenti 4 fois : environ 0,1 s, contre près d'1 s avant.
-- Les recettes n'ont pas été cuisinées par l'équipe, et rien n'a encore été vu sur un vrai téléphone.
-
-**Faites sur les finitions, version 6 (ordinateur seulement, 26 décembre 2026)**
-
-- Textes français et anglais relus : guillemets, espaces insécables, pluriels, traductions littérales. Contrôle automatique des 79 adresses de pages dans les deux langues.
-- 80 pages contrôlées comme en version 5, plus 13 pages à 320 px ; les 15 scénarios repassent ; mise à jour depuis la version 5 sans perte de données.
-- Au clavier : l'anneau de focus a un contraste d'au moins 3 pour 1, en clair et en sombre.
-- Animations avec un processeur ralenti 4 fois : 29 à 59 images par seconde en moyenne. Le retour à la liste des recettes garde un à-coup.
-- Pas encore vu sur un vrai téléphone. L'aperçu de partage se vérifie une fois en ligne.
-
-**Faites sur la refonte visuelle, version 5 (ordinateur seulement, 26 décembre 2026)**
-
-- 80 pages contrôlées (360, 820 et 1280 px, français et anglais) : aucun débordement, aucun texte superposé, aucune image manquante, aucune erreur.
-- Les 15 scénarios de la version 4 repassent, animations actives ; contraste en clair et en sombre ; mise à jour depuis la version 4.2 en ligne sans perte de données ; hors ligne.
-- Pas encore vu sur un vrai téléphone.
-
-**Faites sur la version 4 (ordinateur seulement)**
-
-- 19 adresses de pages, en français à 360 et 1280 px, en anglais à 360 et 820 px, en mode clair : aucun débordement.
-- Mode sombre : contrastes mesurés sur 13 pages en français, plus quelques captures.
-- Plat fait avec des restes : jamais suivi une deuxième fois depuis une recette.
-- Semaine prévue : jours entre deux usages d'une même boîte ouverte ; « Tu pars ? » avec un retour avant, entre et après les dates.
-- Compte à rebours avant, pendant et après 2 heures ; reste périmé ; minuteur ; portions × 2 et × 4 pour les 37 recettes.
-- Passage de la version 3 à la 4 sans perte de données ; hors ligne ; position refusée ou acceptée ; sauvegarde et restauration.
-
-**Faites sur la version 3**
-
-- Calculs testés automatiquement : semaine vide, jour partiel, semaine complète, végétarien, excès de charcuterie, 17 ans, 62 ans, profil vide, sexe non précisé, poids bas, changement d'heure.
-- Navigateur : 360 px et ordinateur, français et anglais, clair et sombre, rechargement, hors ligne, ajout et suppression de plats, effacement des données.
-
-**À faire**
-
-- Essai sur de vrais téléphones, et installation sur l'écran d'accueil.
-- Test avec quelques étudiants qui ne connaissent pas l'application.
-- Relecture du bilan par un professionnel de santé ou un diététicien.
-- Audit d'accessibilité.
+**À faire :** vrais téléphones ; test avec des étudiants (§ 11.2) ; recettes cuisinées par l'équipe ; relecture du bilan par un professionnel de santé ; lecteur d'écran.
 
 ## 13. Risques
 
-| Risque | Conséquence | Réponse |
-|---|---|---|
-| Règle d'hygiène fausse ou périmée | Intoxication | Sources officielles, relecture avant publication, « dans le doute, on jette » |
-| Bilan pris pour un avis médical | Inquiétude, restriction alimentaire | Règles du § 6.4, avertissement, renvoi vers le service de santé étudiante |
-| Recette nouvelle ratée ou prix faux | Perte de confiance | Recettes à cuisiner par l'équipe, prix annoncés comme estimés |
-| Portions mal estimées | Bilan inexact | Fourchettes, estimations annoncées dans l'application |
-| Journal trop long à remplir | Abandon | Plats récents, copie de la veille, profil facultatif |
-| Offre périmée ou resto U fermé | Déplacement inutile, perte de confiance | Date de vérification affichée, date de fin, relecture à chaque rentrée |
-| Peu de participants aux actions | Impact faible | Associations étudiantes et CROUS à contacter |
+| Risque | Réponse |
+|---|---|
+| Règle d'hygiène fausse ou périmée | Sources officielles, statut affiché, « dans le doute, on jette » |
+| Allergie ou intoxication pendant un atelier | Allergies demandées à l'accueil, étiquettes affichées, règles de la fiche, accord de l'établissement |
+| Bilan pris pour un avis médical | Règles du § 6.4, renvoi vers le service de santé étudiante |
+| Recette ratée, prix faux | Recettes à cuisiner par l'équipe, prix annoncés comme estimés |
+| Offre ou aide périmée | Date de vérification affichée, contrôle à chaque rentrée |
+| Peu de participants | Commencer avec une association existante |
+| Personne pour reprendre | § 11.3 |
 
 ## 14. Livrables
 
 | Livrable | État |
 |---|---|
-| Application web, version 4 | ✅ en ligne sur GitHub Pages |
-| Refonte visuelle, versions 5 et 6 | ✅ en ligne sur GitHub Pages |
-| Recettes, nutrition et meal prep, version 7 | ✅ en ligne sur GitHub Pages |
-| Corrections après une relecture critique, version 8 | ✅ en ligne sur GitHub Pages |
-| README technique | ✅ |
-| Cahier des charges | ✅ ce document |
-| Carte de recettes à QR code | ⬜ |
-| Déroulé de l'atelier | ⬜ |
-| Bilan de la collecte et des ateliers | ⬜ |
+| Application web | ✅ version 9 en ligne |
+| README et cahier des charges | ✅ |
+| Fiche d'atelier | 🟡 modèle écrit, atelier jamais animé |
+| Questionnaire | 🟡 modèle écrit, jamais distribué |
+| Carte de recettes pour les paniers | 🟡 modèle écrit, recettes pas encore cuisinées |
+| Bilan des actions et des mesures | ⬜ |
 
-## 15. Reste à faire, par ordre de priorité
+## 15. Reste à faire
 
-1. Cuisiner quelques recettes nouvelles et comparer les prix à de vrais tickets de caisse.
-2. Relire les 8 sources du § 8 et régler le point faible ; vérifier les deux remises de supermarché.
-3. Essayer l'application sur de vrais téléphones, puis avec quelques étudiants.
-4. Publier l'application : le QR code a besoin de son adresse définitive.
-5. Créer la carte de recettes et le déroulé de l'atelier.
-6. Fixer les dates et les lieux, puis les ajouter dans l'application.
-7. Compléter ce document : équipe, encadrant, échéances, cibles et budget.
+**Première semaine, tout à distance**
+
+| Jour | Action | Fait |
+|---|---|---|
+| 1 | Demander à l'encadrant : critères, date de rendu, preuve attendue | ⬜ |
+| 1 | Essayer la méthode d'observation dans sa propre cuisine pendant 7 jours. Le vrai « avant » se fait en semaine de cours (§ 11.2) | ⬜ |
+| 2 | Équipe de trois : écrire les noms et un rôle par personne, avec leur accord | ⬜ |
+| 3 | Écrire à **une** association, par exemple [Cop1](https://cop1.fr/devenir-benevole/) : « Peut-on vous aider une fois ? Que manque-t-il dans vos paniers ? » | ⬜ |
+| 4 | Essayer le questionnaire sur 3 personnes, corriger, puis l'envoyer à une promo. À distance : recopier les 6 questions dans l'outil d'enquête de l'établissement, sans demander ni nom ni adresse | ⬜ |
+| 5 | Ouvrir les huit pages du § 8 et mettre leur statut à jour | ⬜ |
+| 6 | Cuisiner le dahl de la fiche pour deux, garder le ticket, noter le temps réel | ⬜ |
+| 7 | Préparer le message pour la salle : assurance, règles d'hygiène, accessibilité | ⬜ |
+
+**Ensuite, dans l'ordre**
+
+1. Une séance de bénévolat avec l'association.
+2. Le test avec 3 à 5 étudiants, puis les changements dans l'application.
+3. L'atelier : essai à blanc pour 8, puis date et lieu dans l'application.
+4. La carte de recettes, avec des plats déjà cuisinés, puis la collecte.
+5. Le bilan, avec les nombres du § 11.2, même s'ils nous donnent tort.

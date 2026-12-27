@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Questionnaire, The LastCrumb</title>
+<link rel="icon" href="../icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="kit.css">
+<style>
+.page{font-size:10.6pt}
+.q{margin-top:4.6mm;break-inside:avoid;border:0;padding:0}.q legend{font-weight:700;font-size:11.4pt;padding:0;margin-bottom:1.4mm;color:var(--aub)}
+.q legend span{font-weight:400}
+.q ul{list-style:none;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:1.3mm 6mm}.q li{margin:0;display:flex;gap:2.4mm;align-items:flex-start}
+.q li::before{content:"";flex:none;width:3.8mm;height:3.8mm;border:.35mm solid #000;border-radius:1mm;margin-top:.5mm}
+.q li i{flex:1;border-bottom:.3mm solid #000;align-self:flex-end;min-width:10mm;height:4mm}
+.wr{height:9.5mm;border-bottom:.3mm solid #000}
+.team{margin-top:8mm;border:.4mm dashed var(--aub);border-radius:4mm;padding:3mm 4mm 4mm}
+.team p{font-weight:700;margin-bottom:1.6mm}
+@media screen and (max-width:700px){.page{font-size:16px}.q legend{font-size:17px}.q ul{grid-template-columns:1fr;gap:10px}.wr{height:40px}}
+</style>
+</head>
+<body>
+<nav class="bar" aria-label="Questionnaire">
+  <a href="../index.html#/more">← The LastCrumb</a><a href="#fr" lang="fr">Français seul</a><a href="#en" lang="en">English only</a><a href="#">FR + EN</a><button type="button" onclick="print()">Imprimer / Print</button>
+  <p>Modèle, jamais encore distribué : à essayer sur 3 personnes d’abord. <span lang="en">Template, never handed out yet: try it on 3 people first.</span></p>
+</nav>
+
+<main>
+<section class="page" id="fr" lang="fr">
+  <header class="head">
+    <h1>Manger quand on est étudiant</h1>
+    <p class="lead">6 questions, anonymes : n’écris ni ton nom ni ton adresse. Il n’y a pas de bonne réponse, et tu peux en laisser une vide.</p>
+  </header>
+
+  <fieldset class="q"><legend>1. Pendant ta dernière semaine de cours, combien de fois as-tu jeté chez toi de la nourriture qui aurait pu être mangée ?</legend>
+    <ul><li>Jamais</li><li>1 ou 2 fois</li><li>3 à 5 fois</li><li>Plus de 5 fois</li><li>Je ne sais plus</li><li>Je n’ai pas mangé chez moi</li></ul></fieldset>
+
+  <fieldset class="q"><legend>2. La dernière fois que tu en as jeté, pourquoi surtout ? <span>(une seule case)</span></legend>
+    <ul><li>Je l’avais oublié</li><li>Pas eu le temps de le cuisiner</li><li>J’en avais trop préparé ou trop acheté</li><li>Je n’en avais plus envie</li><li>Je ne savais pas si c’était encore bon</li><li>La date était passée</li><li>C’était visiblement abîmé</li><li>Je ne jette presque rien</li><li style="grid-column:1/-1">Autre : <i></i></li></ul></fieldset>
+
+  <fieldset class="q"><legend>3. Sur un paquet, « à consommer de préférence avant le… » veut dire qu’après cette date :</legend>
+    <ul><li>Il faut le jeter</li><li>On peut encore le manger s’il est intact</li><li>Ça dépend du magasin</li><li>Je ne sais pas</li></ul></fieldset>
+
+  <fieldset class="q"><legend>4. Quand tu ne cuisines pas, pourquoi surtout ? <span>(une seule case)</span></legend>
+    <ul><li>Pas le temps</li><li>Pas envie</li><li>Je mange au resto U ou en famille</li><li>Je ne sais pas quoi faire</li><li>Je n’ai pas le matériel</li><li>C’est trop cher</li><li>Je cuisine presque toujours</li><li>Autre : <i></i></li></ul></fieldset>
+
+  <fieldset class="q"><legend>5. Est-ce qu’une de ces choses te servirait vraiment ? <span>(2 cases au maximum)</span></legend>
+    <ul><li>Non, aucune</li><li>Des idées de repas avec ce que j’ai déjà</li><li>Un atelier de cuisine d’une heure</li><li>Savoir combien de temps se garde un aliment</li><li>De l’aide pour payer ou recevoir à manger</li><li>Autre : <i></i></li></ul></fieldset>
+
+  <fieldset class="q"><legend>6. Qu’est-ce qu’on a oublié, ou mal compris ?</legend><div class="wr"></div><div class="wr"></div></fieldset>
+
+  <div class="team"><p>Réservé à l’équipe</p>
+    <div class="fill"><div>Date : <i></i></div><div>Lieu ou promo : <i></i></div><div>Feuille n° : <i></i></div><div>Nombre total de réponses : <i></i></div></div></div>
+  <p class="foot small">The LastCrumb, par trois étudiants, pour les étudiants. Les réponses servent seulement à ce projet. Merci.</p>
+</section>
+
+<section class="page" id="en" lang="en">
+  <header class="head">
+    <h1>Eating as a student</h1>
+    <p class="lead">6 questions, anonymous: do not write your name or address. There is no right answer, and you can leave one blank.</p>
+  </header>
+
+  <fieldset class="q"><legend>1. In your last week of classes, how many times did you throw away food at home that could have been eaten?</legend>
+    <ul><li>Never</li><li>Once or twice</li><li>3 to 5 times</li><li>More than 5 times</li><li>I don’t remember</li><li>I did not eat at home</li></ul></fieldset>
+
+  <fieldset class="q"><legend>2. The last time you threw some away, what was the main reason? <span>(tick one)</span></legend>
+    <ul><li>I had forgotten it</li><li>No time to cook it</li><li>I had made or bought too much</li><li>I did not feel like it any more</li><li>I did not know if it was still good</li><li>The date had passed</li><li>It had clearly gone bad</li><li>I throw away almost nothing</li><li style="grid-column:1/-1">Other: <i></i></li></ul></fieldset>
+
+  <fieldset class="q"><legend>3. On a French pack, « à consommer de préférence avant le… » (best before) means that after this date:</legend>
+    <ul><li>You have to throw it away</li><li>You can still eat it if the pack is intact</li><li>It depends on the shop</li><li>I don’t know</li></ul></fieldset>
+
+  <fieldset class="q"><legend>4. When you don’t cook, what is the main reason? <span>(tick one)</span></legend>
+    <ul><li>No time</li><li>I don’t feel like it</li><li>I eat at the student canteen or with family</li><li>I don’t know what to make</li><li>I don’t have the equipment</li><li>It costs too much</li><li>I almost always cook</li><li>Other: <i></i></li></ul></fieldset>
+
+  <fieldset class="q"><legend>5. Would any of these really be useful to you? <span>(tick 2 at most)</span></legend>
+    <ul><li>No, none</li><li>Meal ideas with what I already have</li><li>A one-hour cooking workshop</li><li>Knowing how long a food keeps</li><li>Help to pay for food, or to get some</li><li>Other: <i></i></li></ul></fieldset>
+
+  <fieldset class="q"><legend>6. What did we forget, or get wrong?</legend><div class="wr"></div><div class="wr"></div></fieldset>
+
+  <div class="team"><p>For the team only</p>
+    <div class="fill"><div>Date: <i></i></div><div>Place or class: <i></i></div><div>Sheet no.: <i></i></div><div>Total number of answers: <i></i></div></div></div>
+  <p class="foot small">The LastCrumb, by three students, for students. The answers are used for this project only. Thank you.</p>
+</section>
+</main>
+</body>
+</html>
