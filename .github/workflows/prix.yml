@@ -1,0 +1,18 @@
+name: Prices
+on:
+  schedule: [{ cron: '17 5 * * 1' }]
+  workflow_dispatch:
+permissions: { contents: write, pages: write }
+jobs:
+  prices:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 outils/prix.py
+      - run: |
+          git diff --quiet prix.json && exit 0
+          git config user.name "$(git log -1 --format=%an)"; git config user.email "$(git log -1 --format=%ae)"
+          git add prix.json; git commit -m "Prices of the week"; git push
+          gh api -X POST "repos/$GITHUB_REPOSITORY/pages/builds"
+        env: { GH_TOKEN: '${{ github.token }}' }

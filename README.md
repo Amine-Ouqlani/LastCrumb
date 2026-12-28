@@ -8,7 +8,7 @@ A free web app that helps students finish their leftovers and cook with what the
 - **The project:** goals, state, what to measure, how to take over: [`CAHIER_DES_CHARGES.md`](CAHIER_DES_CHARGES.md) (in French)
 - **Act on campus:** the kit below
 
-**Version 9, 27 December 2026:** 209 recipes, about 950 KB, 460 KB once compressed (140 KB of it for three photos). Version 8 had 190 recipes, about 710 KB, 280 KB once compressed.
+**Version 10, 28 December 2026:** price comparison by town. 1.3 MB, 570 KB once compressed (140 KB of it for three photos). Version 9 was about 950 KB, 460 KB once compressed.
 
 ## The kit (`kit/`)
 
@@ -27,7 +27,7 @@ Add `#fr` or `#en` to the address to keep one language. The recipes and the hygi
 | Tab | |
 |---|---|
 | **Ce soir / Today** | What to finish first. « J'ai cuisiné » starts a countdown: leftovers in the fridge within 2 hours |
-| **Cuisiner / Cook** | Recipes from what you have, step by step, for 1 to 4, printed on one page; meal prep in boxes; shopping list; nutrition and allergens |
+| **Cuisiner / Cook** | Recipes from what you have, step by step, for 1 to 4, printed on one page; meal prep in boxes; shopping list, with real prices and shops by town; nutrition and allergens |
 | **Frigo / Fridge** | Leftovers and opened products, with the time each one keeps; fridge map |
 | **Bons plans / Deals** | €1 meal, Crous places, unsold food, food aid, discounts, produce in season |
 | **Plus / More** | « Encore bon ? », washing guide, optional food diary, the project, backup file, sources |
@@ -41,9 +41,28 @@ From this folder: `python -m http.server 8768`, then open <http://localhost:8768
 - **Hygiene** (`data.js`): each rule (`R`) cites its source (`S`). Foods (`I`) only point to rules, so no length of time is invented per food. Sources marked `cited` could not be opened automatically: the app shows « à revérifier » next to them, and section 8 of the cahier lists them.
 - **Left out on purpose:** how long raw products keep (the label decides), mould, foods to avoid when pregnant.
 - **Nutrition** (`food.js`, `nutri.js`, `portion.js`): ANSES, Ciqual 2025; benchmarks from Manger Bouger. Portions, weights of a piece or a can and the contents of each dish are **our estimates**. Lemon, mustard, soy sauce and baking powder are not counted, and the page says so. No weight-loss advice, no BMI; the rules of caution are in section 6.4 of the cahier.
-- **Prices:** estimates per portion (French supermarket, December 2026), from the unit prices at the top of `recipes.js`. They are not the total at the till.
+- **Prices:** estimates per portion (French supermarket, December 2026), from the unit prices at the top of `recipes.js`. They are not the total at the till, and they are never mixed with the prices below.
+- **Where to buy it** (`prix.json`, `magasins.json`): see the next section.
 - **Offers** (`deals.js`): conditions, source and day of checking. `sure: 0` shows « À vérifier »; after its `end` date an offer disappears.
 - **Crous places** (`ru.json`): CNOUS open data, Licence Ouverte 2.0, copied on 26 December 2026. **Seasons:** ADEME, Impact CO2, same day. Distances are computed on the phone; the position is never sent.
+
+## Prices by town
+
+Under the shopping list, the student chooses a town and sees the supermarkets inside its limits, how the chains compare, and what the list costs. Rules of this part:
+
+- **A price is always one real reading** by a volunteer of [Open Prices](https://prices.openfoodfacts.org/) (Open Food Facts), with its product, town, day and a link to the reading. No reading, no price: the page says so.
+- **The chains are compared on identical products only** (same bar code), with medians, for the whole of France. A brand sold by one chain only is not in that comparison. Aldi and Lidl have too few readings: they are listed with their shops and a link to their own offers, never ranked.
+- **Promotions are left out**, because their end date is missing. So are readings older than six months, dropped again by the app on the day it is opened.
+- **Two totals are always about the same foods.** « Seen in » another town is written as a guide, not as the price in the student's shop.
+- **Loose fruit and vegetables** only have a range for France over three months, without a shop.
+- Matching a product to a food is done by the rules at the top of `outils/prix.py`. After changing them, run it with `--list` and read the list: a wrong match is a wrong price.
+
+| Command | Makes | When |
+|---|---|---|
+| `python outils/prix.py` | `prix.json`, 10 seconds | every Monday, by `.github/workflows/prix.yml` |
+| `python outils/magasins.py` | `magasins.json`, 10 minutes | once or twice a year |
+
+Both refuse to write if the source looks broken. Python 3.9 or later, nothing to install. Licences: Open Prices and Open Food Facts, ODbL; © OpenStreetMap contributors, ODbL; town limits (geo.api.gouv.fr) and missing streets (Base Adresse Nationale), Licence Ouverte 2.0. `prix.json` and `magasins.json` are therefore under the ODbL too.
 
 ## Files
 
@@ -53,6 +72,8 @@ From this folder: `python -m http.server 8768`, then open <http://localhost:8768
 | `today.js`, `cook.js`, `fridge.js`, `deals.js`, `week.js` | the pages |
 | `prep.js`, `boxes.js` | meal prep: page, and calculation with the time limits |
 | `data.js`, `recipes.js`, `food.js`, `ru.json` | hygiene rules, recipes, foods, places. **Recipes are known by their position: add at the end only** |
+| `where.js`, `prices.js` | « Where to buy it? »: page, and calculation |
+| `prix.json`, `magasins.json`, `outils/` | real prices, shops, and the scripts that make them |
 | `portion.js`, `nutrition.js`, `nutri.js`, `world.js` | portions and allergens, nutrition display, diary calculation, passport |
 | `ui.js`, `art.js`, `dish.js` | texts and helpers, drawings |
 | `sw.js`, `manifest.webmanifest`, `icon*`, `apercu.jpg` | offline, installation, sharing picture |
@@ -76,6 +97,6 @@ Every dish is a drawing. The only photographs show people or real things, in « 
 ## Before each release
 
 1. Increase `VERSION` in `sw.js`, and add any new file to `FILES`.
-2. Check the offers in `deals.js` and update `CHECKED`.
+2. Check the offers in `deals.js` and update `CHECKED`. Run `python outils/prix.py`.
 3. A workshop or food drive appears in the app once its date, place and sign-up link are in `EV` (`data.js`).
 4. Print the sheets of `kit/`: one page per language.

@@ -5,8 +5,8 @@
 | | |
 |---|---|
 | Projet | Projet d'engagement citoyen : fait par trois étudiants, pour les étudiants |
-| Application | <https://amine-ouqlani.github.io/LastCrumb/>, version 9 en ligne depuis le 27 décembre 2026 |
-| Date du document | 27 décembre 2026 |
+| Application | <https://amine-ouqlani.github.io/LastCrumb/>, version 10 en ligne depuis le 28 décembre 2026 |
+| Date du document | 28 décembre 2026 |
 | Porteur | Ahmed Amine Ouqlani ; équipe de trois étudiants, noms et rôles des deux autres : *à remplir, avec leur accord* |
 | Structure qui porte le projet (association, école) | *à remplir* |
 | Encadrant, barème, date de rendu | *à remplir* |
@@ -83,6 +83,10 @@ Version 9 : 209 recettes, 39 aliments dans le guide, 141 aliments dans la table 
 | F9, F30 | Une page par recette, portions de 1 à 4 ; tout ce qu'une étape demande est listé | ✅ |
 | F29 | Pas à pas avec minuteurs, retrouvé après fermeture | ✅ |
 | F10 | Liste de courses avec quantités et rayons | ✅ |
+| F48 | « Où l'acheter ? » : l'étudiant choisit sa ville ; seuls les magasins situés dans les limites de la commune apparaissent (225 villes ayant un lieu Crous, 10 enseignes ou formats comparés, plus Aldi et Lidl sans classement) | ✅ |
+| F49 | Comparer les enseignes sur des produits au même code-barres, puis le coût de la liste dans un magasin ou dans plusieurs, en paquets entiers, prix au kilo affiché | ✅ |
+| F50 | Chaque prix est un relevé réel : produit, lieu, date, lien vers le relevé. Un prix absent est dit, jamais estimé ; un prix de plus de six mois disparaît ; aucune promotion sans date de fin | ✅ |
+| F51 | Mettre les prix à jour sans saisie à la main | 🟡 tâche GitHub chaque lundi (`.github/workflows/prix.yml`), premier passage à vérifier ; sinon une commande, `outils/prix.py` |
 | F31, F42 | Dîners prévus et idées qui finissent les boîtes ouvertes | ✅ |
 | F38 | Nutrition et allergènes de chaque recette ; calories masquables partout | ✅ |
 | F39, F41 | Cuisiner en avance : 5 midis, ou midis et soirs ; chaque boîte est suivie | ✅ |
@@ -113,7 +117,7 @@ Version 9 : 209 recettes, 39 aliments dans le guide, 141 aliments dans la table 
 | N° | Exigence et critère | État |
 |---|---|---|
 | F33, F34 | Repas à 1 € (conditions, source) ; lieux Crous par nom ou distance, la position reste dans le téléphone | ✅ |
-| F35 | Invendus, aides et remises : conditions, source et date de vérification ; une offre finie disparaît | 🟡 deux remises à vérifier |
+| F35 | Invendus, aides et remises : conditions, source et date de vérification ; une offre finie disparaît ; liens vers les promos officielles d'Aldi, Lidl et Auchan | 🟡 deux remises à vérifier |
 | F36 | Produits de saison (ADEME) | ✅ |
 | F23 | Orienter vers une aide : service social du Crous d'abord, puis les associations | ✅ Crous en premier (aide ponctuelle, téléphone, source lue le 27 décembre 2026), puis Cop1, Linkee, AGORAé |
 | F22 | Ateliers et collectes : date, lieu, inscription | 🟡 aucune date, et l'appli le dit : « Rien n'est encore fixé » ; les trois fiches du `kit/` sont reliées |
@@ -164,7 +168,7 @@ Version 9 : 209 recettes, 39 aliments dans le guide, 141 aliments dans la table 
 | N1 | Gratuité | Site statique, hébergé gratuitement | ✅ |
 | N2 | Vie privée | Ni compte ni suivi ; tout reste dans le navigateur | ✅ |
 | N3 | Hors ligne | S'ouvre sans réseau après une première visite | ✅ |
-| N4 | Légèreté | Objectif de départ : moins de 50 Ko. À l'équipe de choisir : relever l'objectif ou réduire le contenu | 🟡 version 9 : environ 950 Ko, 460 Ko compressés, dont 140 Ko pour les trois photos (version 8 : environ 710 Ko, 280 Ko compressés) |
+| N4 | Légèreté | Objectif de départ : moins de 50 Ko. À l'équipe de choisir : relever l'objectif ou réduire le contenu | 🟡 version 10 : environ 1 300 Ko, 570 Ko compressés, dont 140 Ko pour les trois photos (version 9 : environ 950 Ko, 460 Ko compressés) |
 | N5 | Téléphone d'abord | Aucun débordement à 360 px | ✅ |
 | N6, N7 | Bilingue et lisible | Tout en français et en anglais ; rien sous 13 px ; clair et sombre | ✅ |
 | N8 | Accessibilité | Contrastes, clavier, lecteur d'écran | 🟡 lecteur d'écran à faire |
@@ -185,6 +189,8 @@ Chaque règle d'hygiène cite une source officielle française (ANSES, Santé.fr
 | UFC-Que Choisir, volaille | ne pas rincer la volaille crue |
 | ANSES, protéines | 0,83 g par kg et par jour |
 | Mifflin-St Jeor 1990 | énergie au repos |
+
+**Prix et magasins :** Open Prices (Open Food Facts) et OpenStreetMap, licence ODbL ; contours des communes et adresses manquantes : services publics, Licence Ouverte. Les sites des enseignes et les comparateurs ne sont jamais copiés : leurs règles l'interdisent. **Limites :** 15 à 87 % des produits d'une liste ont un prix selon l'enseigne ; les relevés viennent surtout de Lyon, Nancy et Grenoble ; presque rien pour Aldi et Lidl.
 
 **Point faible :** volaille non rincée, étoiles des congélateurs et œufs non lavés n'ont pas de page officielle française. En trouver une pour chacun, ou retirer le conseil.
 
@@ -275,6 +281,7 @@ Responsable après l'équipe actuelle : *à remplir*. Accès à lui transmettre 
 
 **Sur ordinateur seulement :**
 
+- version 10 : calculs du comparateur sur des cas fixes, 644 relevés et 3 871 magasins contrôlés, parcours cliqué, prix périmés, hors ligne, mise à jour depuis la version 9 sans perte ;
 - version 9 : tests de données, parcours cliqués, mise à jour depuis la version 8 sans perte, 209 recettes imprimées sur une page, écrans de 320 à 1280 px, clair et sombre, dans les deux langues ;
 - version 8 : tests de données (durées du guide pour ses 38 aliments, recettes proposées, ingrédients et temps des étapes), parcours cliqués, mise à jour depuis la version 7 sans perte ;
 - version 7 : 5 040 semaines de boîtes tirées au sort, sans dépassement de durée ; pages contrôlées de 320 à 1280 px, dans les deux langues ; hors ligne.
@@ -292,6 +299,8 @@ Responsable après l'équipe actuelle : *à remplir*. Accès à lui transmettre 
 | Bilan pris pour un avis médical | Règles du § 6.4, renvoi vers le service de santé étudiante |
 | Recette ratée, prix faux | Recettes à cuisiner par l'équipe, prix annoncés comme estimés |
 | Offre ou aide périmée | Date de vérification affichée, contrôle à chaque rentrée |
+| Prix d'une autre ville pris pour celui du magasin | « Vu à… le… » sous chaque prix, « à titre indicatif » ; relevé de la ville utilisé en priorité |
+| Produits confondus | Règles par aliment (nom, catégorie, taille du paquet), liste relue à la main le 28 décembre 2026 ; à relire après chaque changement de règle |
 | Peu de participants | Commencer avec une association existante |
 | Personne pour reprendre | § 11.3 |
 
@@ -299,7 +308,7 @@ Responsable après l'équipe actuelle : *à remplir*. Accès à lui transmettre 
 
 | Livrable | État |
 |---|---|
-| Application web | ✅ version 9 en ligne |
+| Application web | ✅ version 10 en ligne |
 | README et cahier des charges | ✅ |
 | Fiche d'atelier | 🟡 modèle écrit, atelier jamais animé |
 | Questionnaire | 🟡 modèle écrit, jamais distribué |

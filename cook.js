@@ -9,6 +9,7 @@ import { logRecipe } from './week.js';
 import { setPot, RAW } from './today.js';
 import { tracked, left, until } from './fridge.js';
 import { offSeason, seasonVeg } from './deals.js';
+import { where } from './where.js';
 
 const X = {
   q: ['Pancakes, dahl, leek…', 'Pancakes, dahl, poireau…'], haveT: ['What do you have?', 'Tu as quoi ?'], haveL: ['Tap everything you have, the closest recipes come first.', 'Touche tout ce que tu as, les recettes les plus proches passent en premier.'], other: ['Something else', 'Autre chose'], filt: ['Filters', 'Filtres'], near: ['The closest first', 'Les plus proches d’abord'], need: ['Missing: {n}', 'Il te manque : {n}'], ess: ['You have what matters', 'Tu as l’essentiel'], chk: ['Check: {n}', 'À vérifier : {n}'], riceC: ['Made with rice you already cooked', 'Se fait avec du riz déjà cuit'], seeRes: ['See the recipes', 'Voir les recettes'],
@@ -89,9 +90,10 @@ function shopping(view) {
     const list = store.get('shop', []).map((z, i) => ({ ...z, i })).filter(z => ING[z.k]);
     const ul = (l, g) => l.length ? `${g ? `<h3><i class="dot g-${g}"></i> ${g === 'x' ? L(['Other', 'Autre']) : t('g' + g)}</h3>` : ''}<ul class="ticks">${l.map(z => `<li><label><input type="checkbox" data-i="${z.i}" ${z.ok ? 'checked' : ''}><span>${esc(nameOf(z))}${z.q ? ` <small>${amount(buy(z.q))}</small>` : ''}</span></label></li>`).join('')}</ul>` : '';
     view.innerHTML = field(t('shopT'), list.length ? x('listL') : '', art('bag', 'gold')).replace('<h1>', back('#/cook', t('backCook'))) + `<div class="in"><section class="${list.length ? 'shop' : ''}" id="shop">${!list.length ? `<p class="empty">${x('list0')}</p><div class="acts"><a class="btn" href="#/cook">${x('find')}</a><a class="link" href="#/cook/plan">${x('planCard')}</a></div>`
-      : [['week', z => !lasts(z)], ['cup', lasts]].map(([h, f]) => { const l = list.filter(f); return l.length ? `<h2>${x(h)}</h2>${(h === 'cup' ? ul(GROUPS.flatMap(g => l.filter(z => ING[z.k][2] === g))) : GROUPS.map(g => ul(l.filter(z => ING[z.k][2] === g), g)).join(''))}` : ''; }).join('') + `<div class="acts"><button class="btn" id="shopsh">${x('shareB')}</button>${list.some(z => z.ok) ? `<button class="btn ghost" id="shopclr">${t('shopDone')}</button>` : ''}</div>`}</section></div>`;
+      : [['week', z => !lasts(z)], ['cup', lasts]].map(([h, f]) => { const l = list.filter(f); return l.length ? `<h2>${x(h)}</h2>${(h === 'cup' ? ul(GROUPS.flatMap(g => l.filter(z => ING[z.k][2] === g))) : GROUPS.map(g => ul(l.filter(z => ING[z.k][2] === g), g)).join(''))}` : ''; }).join('') + `<div class="acts"><button class="btn" id="shopsh">${x('shareB')}</button>${list.some(z => z.ok) ? `<button class="btn ghost" id="shopclr">${t('shopDone')}</button>` : ''}</div>`}</section>${list.length ? '<section id="where" class="where"></section>' : ''}</div>`;
     cart(); if (!list.length) return;
-    $('#shop').onchange = e => { const l = store.get('shop', []), i = e.target.dataset.i; l[+i].ok = e.target.checked; store.set('shop', l); const y = scrollY; render(); scrollTo(0, y); land(`[data-i="${i}"]`); };
+    const w = $('#where'); where(w).then(() => { w.style.minHeight = ''; });   // the list first, the prices when they come: it must open without network
+    $('#shop').onchange = e => { const l = store.get('shop', []), i = e.target.dataset.i; l[+i].ok = e.target.checked; store.set('shop', l); const y = scrollY, h = $('#where').offsetHeight; render(); $('#where').style.minHeight = h + 'px'; scrollTo(0, y); land(`[data-i="${i}"]`); };
     $('#shopsh').onclick = () => share(t('shopT'), store.get('shop', []).filter(z => !z.ok && ING[z.k]).map(z => `- ${nameOf(z)}${z.q ? ` (${amount(buy(z.q))})` : ''}`).join('\n'));
     if ($('#shopclr')) $('#shopclr').onclick = e => { const undo = snap('shop', 'ing'), l = store.get('shop', []); stock(l.filter(z => z.ok).map(z => z.k), 1); store.set('shop', l.filter(z => !z.ok)); render(); land('h1'); toast(x('cleared'), undo, !e.detail); };
   };

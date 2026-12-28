@@ -107,7 +107,7 @@ const M = {
   data: ['Your data', 'Tes données'], dataL: ['Everything is on this phone. Save a copy before changing phones.', 'Tout est sur ce téléphone. Garde une copie avant d’en changer.'], exp: ['Save a copy', 'Faire une copie'], imp: ['Restore', 'Restaurer'], impNo: ['This file is not a LastCrumb copy.', 'Ce fichier n’est pas une copie LastCrumb.'], impBad: ['This copy is damaged: nothing was changed on this phone.', 'Cette copie est abîmée : rien n’a été changé sur ce téléphone.'], impQ: ['Replace what is on this phone with this copy?', 'Remplacer ce qu’il y a sur ce téléphone par cette copie ?'],
 };
 const x = k => L(M[k]), APP = 'https://amine-ouqlani.github.io/LastCrumb/';
-const KEYS = ['lang', 'track', 'saved', 'log', 'mine', 'recent', 'me', 'shop', 'ing', 'f', 'fav', 'plan', 'ru', 'cold', 'people', 'pot', 'hidek', 'frz', 'prep', 'done'];
+const KEYS = ['lang', 'track', 'saved', 'log', 'mine', 'recent', 'me', 'shop', 'ing', 'f', 'fav', 'plan', 'ru', 'cold', 'people', 'pot', 'hidek', 'frz', 'prep', 'done', 'city'];
 function more() {
   const big = (h, a, ti, tx, c) => `<a class="door ${c}" href="#/${h}">${art(a)}<span><b>${ti}</b><span>${tx}</span></span></a>`;
   view.innerHTML = field(x('title'), '', art('bag'), '', 'f-low') + `<div class="in">
@@ -132,7 +132,7 @@ const SHAPE = {
   lang: v => v === 'fr' || v === 'en', track: isA(z => isO(z) && isS(z.t) && !!z.t && z.k in TYPES && isD(z.d) && isN(z.n) && may(z.at, isN) && may(z.a, isS)), saved: v => isO(v) && isN(v.e) && isN(v.t),
   log: v => isO(v) && Object.entries(v).every(([d, z]) => isD(d) && isO(z) && ['b', 'l', 'd', 's'].every(s => may(z[s], isL))), mine: v => isO(v) && Object.values(v).every(dishOk), recent: isA(isS), me: isO,
   shop: isA(z => isO(z) && isS(z.k) && may(z.q, q => Array.isArray(q) && isN(q[0]) && isS(q[1]))), ing: isA(isS), f: isO, fav: isA(isN), plan: v => isO(v) && may(v.list, isA(isN)), ru: v => Array.isArray(v) && isS(v[0]), cold: isS, people: isN,
-  pot: v => isA(potOk)([v].flat()), hidek: v => typeof v === 'boolean', frz: isA(z => isO(z) && isS(z.t) && isD(z.d)), prep: v => isO(v) && isA(isN)(v.list) && isD(v.d) && may(v.did, isA(isN)) && may(v.ck, isA(isN)) && may(v.sh, isO), done: isA(isN),
+  pot: v => isA(potOk)([v].flat()), hidek: v => typeof v === 'boolean', frz: isA(z => isO(z) && isS(z.t) && isD(z.d)), prep: v => isO(v) && isA(isN)(v.list) && isD(v.d) && may(v.did, isA(isN)) && may(v.ck, isA(isN)) && may(v.sh, isO), done: isA(isN), city: isS,
 };
 
 // ---------- router, tabs, language ----------
