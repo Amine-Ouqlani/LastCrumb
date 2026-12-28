@@ -86,7 +86,7 @@ Version 9 : 209 recettes, 39 aliments dans le guide, 141 aliments dans la table 
 | F48 | « Où l'acheter ? » : l'étudiant choisit sa ville ; seuls les magasins situés dans les limites de la commune apparaissent (225 villes ayant un lieu Crous, 10 enseignes ou formats comparés, plus Aldi et Lidl sans classement) | ✅ |
 | F49 | Comparer les enseignes sur des produits au même code-barres, puis le coût de la liste dans un magasin ou dans plusieurs, en paquets entiers, prix au kilo affiché | ✅ |
 | F50 | Chaque prix est un relevé réel : produit, lieu, date, lien vers le relevé. Un prix absent est dit, jamais estimé ; un prix de plus de six mois disparaît ; aucune promotion sans date de fin | ✅ |
-| F51 | Mettre les prix à jour sans saisie à la main | 🟡 tâche GitHub chaque lundi (`.github/workflows/prix.yml`), premier passage à vérifier ; sinon une commande, `outils/prix.py` |
+| F51 | Mettre les prix à jour sans saisie à la main | ✅ tâche GitHub chaque lundi (`.github/workflows/prix.yml`), premier passage vérifié le 28 décembre 2026 ; à la main : `outils/prix.py` |
 | F31, F42 | Dîners prévus et idées qui finissent les boîtes ouvertes | ✅ |
 | F38 | Nutrition et allergènes de chaque recette ; calories masquables partout | ✅ |
 | F39, F41 | Cuisiner en avance : 5 midis, ou midis et soirs ; chaque boîte est suivie | ✅ |
