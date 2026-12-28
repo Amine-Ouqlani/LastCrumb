@@ -198,7 +198,7 @@ FOODS = {
         ''),
     'raisin': ('g', 200, 520, 'raisins|dried-raisins|dried-fruits|sultanas',
         'raisin|sultan',
-        'choco|noix|amande|mélange|mix|muesli|cranberr|frais|jus|pain|rhum',
+        'duo|choco|noix|amande|mélange|mix|muesli|cranberr|frais|jus|pain|rhum',
         ''),
     'nuts': ('g', 100, 260, 'walnut-kernels|walnuts|nuts',
         r'cerneau|noix\b(?! de)|walnut',

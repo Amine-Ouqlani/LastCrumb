@@ -2,6 +2,7 @@ name: Prices
 on:
   schedule: [{ cron: '17 5 * * 1' }]
   workflow_dispatch:
+  push: { branches: [main], paths: ['outils/prix.py', '.github/workflows/prix.yml'] }
 permissions: { contents: write, pages: write }
 jobs:
   prices:
