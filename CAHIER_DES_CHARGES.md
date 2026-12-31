@@ -5,7 +5,7 @@
 | | |
 |---|---|
 | Projet | Projet d'engagement citoyen : fait par trois étudiants, pour les étudiants |
-| Application | <https://amine-ouqlani.github.io/LastCrumb/>, version 10 en ligne depuis le 28 décembre 2026 |
+| Application | <https://amine-ouqlani.github.io/LastCrumb/>, version 10.1 en ligne depuis le 31 décembre 2026 |
 | Date du document | 28 décembre 2026 |
 | Porteur | Ahmed Amine Ouqlani ; équipe de trois étudiants, noms et rôles des deux autres : *à remplir, avec leur accord* |
 | Structure qui porte le projet (association, école) | *à remplir* |
@@ -21,7 +21,7 @@
 
 1. **Gaspillage.** On jette des aliments encore bons parce qu'on confond DLC et DDM, qu'on range mal un petit frigo ou qu'on doute d'un reste. *Hypothèse, à vérifier.*
 2. **Repas achetés tout prêts.** Sans bases de cuisine, sans temps ni idées, on mange plus cher et moins équilibré. *Hypothèse, à vérifier.*
-3. **Précarité.** En 2024, 29,6 % des étudiants étaient en insécurité alimentaire. 11,7 % ont demandé une aide sans l'obtenir ou en auraient eu besoin ([OVE, *Cahiers*, juillet 2026, p. 71](https://www.enseignementsup-recherche.gouv.fr/sites/default/files/2026-09/OVE%20-%20Cahiers%20de%20l%27OVE%20-%20juillet%202026%20-%20Bien-e%CC%82tre%20et%20sante%CC%81%20des%20e%CC%81tudiants_0.pdf), 5 242 étudiants pour cette partie).
+3. **Précarité.** En 2024, 29,6 % des étudiants étaient en insécurité alimentaire. 11,7 % ont demandé une aide sans l'obtenir ou en auraient eu besoin ([OVE, *Cahiers*, juillet 2026, p. 71](https://www.enseignementsup-recherche.gouv.fr/sites/default/files/2026-09/OVE%20-%20Cahiers%20de%20l%27OVE%20-%20juillet%202026%20-%20Bien-e%CC%82tre%20et%20sante%CC%81%20des%20e%CC%81tudiants_0.pdf), 5 242 étudiants pour cette partie). *Hypothèse, à vérifier :* savoir où sa liste de courses coûte moins cher aide un étudiant à petit budget. Celui qui n'a plus rien a besoin d'une aide, pas d'un comparateur : la page des prix renvoie donc vers le repas à 1 € et les aides.
 
 **Lien avec les objectifs de développement durable.** Le projet agit à petite échelle pour la cible 12.3 : d'ici 2030, diviser par deux les déchets alimentaires par habitant dans la distribution et la consommation ([ministère de la Transition écologique](https://www.statistiques.developpement-durable.gouv.fr/edition-numerique/economie-circulaire/9-gaspillage-alimentaire)).
 
@@ -45,19 +45,19 @@ Ces nombres ne viennent d'aucune norme. L'application ne collecte rien : toutes 
 
 ## 4. Périmètre
 
-**Compris :** une application web gratuite, en français et en anglais ; des ateliers d'une heure, « Cuisine étudiante à 1,50 € » ; des collectes solidaires, avec une carte de recettes dans chaque panier.
+**Compris :** une application web gratuite, en français et en anglais, avec les prix réels et les magasins de 225 villes ; des ateliers d'une heure, « Cuisine étudiante à 1,50 € » ; des collectes solidaires, avec une carte de recettes dans chaque panier.
 
 **Exclu volontairement :**
 
 - comptes, serveur, publicité, suivi des visiteurs ;
 - avis médical, régime, objectif de poids, IMC ;
-- durées inventées pour les produits crus : l'étiquette décide ;
-- règles sur les moisissures et aliments à éviter pendant la grossesse, tant qu'aucune page officielle n'a été relue ;
+- durées inventées pour les produits crus : l'étiquette décide, ou la règle officielle quand il n'y a pas d'étiquette ;
+- règles sur les moisissures ; liste complète des aliments à éviter pour les personnes fragiles : l'application prévient et renvoie à la page officielle ;
 - remplacer les associations : l'application aide après le panier (quoi cuisiner, combien de temps garder) et renvoie vers elles.
 
 ## 5. Exigences fonctionnelles
 
-Version 9 : 209 recettes, 39 aliments dans le guide, 141 aliments dans la table nutritionnelle (version 8 : 190, 38 et 141). Les états ci-dessous sont ceux de la version 9.
+Version 9 : 209 recettes, 39 aliments dans le guide, 141 aliments dans la table nutritionnelle (version 8 : 190, 38 et 141). F48 à F51 datent de la version 10. Les états ci-dessous sont ceux de la version 10.1.
 
 ### 5.1 Ce soir et « Encore bon ? »
 
@@ -66,12 +66,12 @@ Version 9 : 209 recettes, 39 aliments dans le guide, 141 aliments dans la table 
 | F25 | Le frigo de l'accueil montre les restes, du plus urgent au moins urgent | ✅ |
 | F44 | Première visite : une phrase dit à quoi sert l'appli ; toucher 2 ou 3 aliments donne trois recettes | ✅ |
 | F45, F46 | Un compte à rebours par plat ; rien ne disparaît sans un choix ; « Annuler » pendant 8 secondes | ✅ |
-| F26 | « J'ai cuisiné » : restes au frigo avant 2 heures, sinon on jette | 🟡 rappel par le calendrier à essayer sur téléphone |
+| F26 | « Tout juste cuit » : restes au frigo avant 2 heures, sinon on jette | 🟡 rappel par le calendrier à essayer sur téléphone |
 | F27 | « C'est au frigo » ajoute le reste au suivi, avec sa durée | ✅ |
 | F28 | Notification par un relais en ligne (`relais/`) | 🟡 prototype, pas relié |
 | F1, F2 | Chercher un aliment et lire une réponse claire : durée ou type de date, zone du frigo, congélation, lavage | ✅ |
 | F3, F4 | Expliquer DLC et DDM ; dire quoi laver et quoi ne jamais laver, avec la raison | ✅ |
-| F5 | Chaque règle montre sa source, « à revérifier » si la page n'a pas été lue directement | ✅ |
+| F5 | Chaque règle montre sa source, et chaque page citée a été lue | ✅ |
 
 ### 5.2 Cuisiner
 
@@ -83,8 +83,8 @@ Version 9 : 209 recettes, 39 aliments dans le guide, 141 aliments dans la table 
 | F9, F30 | Une page par recette, portions de 1 à 4 ; tout ce qu'une étape demande est listé | ✅ |
 | F29 | Pas à pas avec minuteurs, retrouvé après fermeture | ✅ |
 | F10 | Liste de courses avec quantités et rayons | ✅ |
-| F48 | « Où l'acheter ? » : l'étudiant choisit sa ville ; seuls les magasins situés dans les limites de la commune apparaissent (225 villes ayant un lieu Crous, 10 enseignes ou formats comparés, plus Aldi et Lidl sans classement) | ✅ |
-| F49 | Comparer les enseignes sur des produits au même code-barres, puis le coût de la liste dans un magasin ou dans plusieurs, en paquets entiers, prix au kilo affiché | ✅ |
+| F48 | « Où l'acheter ? » : l'étudiant choisit sa ville ; seuls les magasins situés dans les limites de la commune apparaissent (225 villes ayant un lieu Crous, 11 enseignes ou formats comparés, plus Aldi et Lidl sans classement) | ✅ |
+| F49 | Comparer les enseignes sur des produits au même code-barres, puis le coût de la liste dans un magasin ou dans deux, en paquets entiers, prix au kilo affiché | ✅ |
 | F50 | Chaque prix est un relevé réel : produit, lieu, date, lien vers le relevé. Un prix absent est dit, jamais estimé ; un prix de plus de six mois disparaît ; aucune promotion sans date de fin | ✅ |
 | F51 | Mettre les prix à jour sans saisie à la main | ✅ tâche GitHub chaque lundi (`.github/workflows/prix.yml`), premier passage vérifié le 28 décembre 2026 ; à la main : `outils/prix.py` |
 | F31, F42 | Dîners prévus et idées qui finissent les boîtes ouvertes | ✅ |
@@ -117,7 +117,7 @@ Version 9 : 209 recettes, 39 aliments dans le guide, 141 aliments dans la table 
 | N° | Exigence et critère | État |
 |---|---|---|
 | F33, F34 | Repas à 1 € (conditions, source) ; lieux Crous par nom ou distance, la position reste dans le téléphone | ✅ |
-| F35 | Invendus, aides et remises : conditions, source et date de vérification ; une offre finie disparaît ; liens vers les promos officielles d'Aldi, Lidl et Auchan | 🟡 deux remises à vérifier |
+| F35 | Invendus, aides et remises : conditions, source et date de vérification ; une offre finie disparaît ; liens vers les promos officielles d'Aldi, Lidl et Auchan | ✅ relu le 31 décembre 2026 |
 | F36 | Produits de saison (ADEME) | ✅ |
 | F23 | Orienter vers une aide : service social du Crous d'abord, puis les associations | ✅ Crous en premier (aide ponctuelle, téléphone, source lue le 27 décembre 2026), puis Cop1, Linkee, AGORAé |
 | F22 | Ateliers et collectes : date, lieu, inscription | 🟡 aucune date, et l'appli le dit : « Rien n'est encore fixé » ; les trois fiches du `kit/` sont reliées |
@@ -176,23 +176,18 @@ Version 9 : 209 recettes, 39 aliments dans le guide, 141 aliments dans la table 
 
 ## 8. Contenus et sources
 
-Chaque règle d'hygiène cite une source officielle française (ANSES, Santé.fr, Santé publique France, DGCCRF). Une source est « lue » si sa page a été ouverte directement, sinon « à revérifier ».
+Chaque règle d'hygiène cite sa source, lue directement. **Deux règles à connaître :**
 
-**L'application est déjà en ligne, et huit sources sont encore « à revérifier » à la main.** L'application le dit à côté de chacune.
+- **48 h pour riz, pâtes, soupes et purées.** Le [recueil des associations de consommateurs](https://www.cher.gouv.fr/sites/default/files/contenu/telechargement/6809/40087/file/GBPH-conso.pdf), validé par l'ANSES (2013, p. 36), dit « 2 ou 3 jours » pour un plat chaud, sans nommer le riz. L'application garde le plus court, à cause de [*Bacillus cereus*](https://agriculture.gouv.fr/les-bacillus-cereus) (ministère de l'Agriculture).
+- **Ne pas rincer la volaille crue.** Aucune page officielle française trouvée : la source est une association de consommateurs, UFC-Que Choisir, et l'application le dit.
 
-| Source | Ce qui en dépend |
-|---|---|
-| ANSES et DGCCRF, DLC et DDM (2 pages) | sens des deux dates |
-| ANSES, *Bacillus cereus* | riz, pâtes, soupes, purées : 48 h |
-| ANSES, bonnes pratiques à la maison | 48 h, réchauffage au-dessus de 70 °C, viande hachée |
-| Règlement (CE) n° 589/2008 | ne pas laver les œufs |
-| UFC-Que Choisir, volaille | ne pas rincer la volaille crue |
-| ANSES, protéines | 0,83 g par kg et par jour |
-| Mifflin-St Jeor 1990 | énergie au repos |
+Contrôle complet le 28 décembre 2026 : les règles ont été comparées aux pages officielles, et la plus prudente a été retenue. Corrigé dans la version 10.1 : œufs 2 semaines au plus, œuf sale ou fêlé jeté ; préparation aux œufs crus au frigo tout de suite ; congélation seulement en ★★★★ ; produits à la coupe 72 h, poisson et viande hachée 24 h ; conserve ouverte sans indication 48 h ; 1 heure au lieu de 2 par forte chaleur ; plats avec viande, poisson ou œuf dans la zone la plus froide ; toutes les personnes fragiles citées. Ce contrôle ne remplace pas la relecture par un professionnel de santé.
 
-**Prix et magasins :** Open Prices (Open Food Facts) et OpenStreetMap, licence ODbL ; contours des communes et adresses manquantes : services publics, Licence Ouverte. Les sites des enseignes et les comparateurs ne sont jamais copiés : leurs règles l'interdisent. **Limites :** 15 à 87 % des produits d'une liste ont un prix selon l'enseigne ; les relevés viennent surtout de Lyon, Nancy et Grenoble ; presque rien pour Aldi et Lidl.
+**Réglage actuel, à confirmer par l'équipe :** les restes d'un plat acheté chaud. Ici, l'application ne suit pas le texte le plus strict. Santé publique France admet 3 jours pour un plat cuisiné sans date ; un recueil validé par l'ANSES (2013) conseille de les jeter. L'application suit Santé publique France, donne 3 jours et dit que le plus prudent est de ne pas les garder.
 
-**Point faible :** volaille non rincée, étoiles des congélateurs et œufs non lavés n'ont pas de page officielle française. En trouver une pour chacun, ou retirer le conseil.
+**Offres et aides, relues le 31 décembre 2026 :** la remise d'Intermarché est retirée, car aucune page officielle lisible n'en donne le montant ; celle des Supermarchés Match est confirmée par son site jusqu'au 30 septembre 2027. Le repas à 1 € et l'aide ponctuelle renvoient à etudiant.gouv.fr. Le site lescrous.fr était en maintenance, retour annoncé le 4 janvier 2027.
+
+**Prix et magasins :** Open Prices (Open Food Facts) et OpenStreetMap, licence ODbL ; contours des communes et adresses manquantes : services publics, Licence Ouverte. Les sites des enseignes et les comparateurs ne sont jamais copiés : leurs règles l'interdisent. **Contrôle du 28 décembre 2026 :** les 644 prix de la version 10 ont été relus un par un ; 14 étaient faux (mauvais produit ou mauvaise taille) et sont retirés. Le script refuse maintenant un relevé quand le texte de l'étiquette ou du ticket contredit le produit, ou quand le prix s'écarte trop du prix habituel du même code-barres. Au 31 décembre 2026, le fichier compte 743 prix, tirés en partie de 199 relevés nouveaux : ceux-là ont été relus seulement par leur nom, leur taille et leur prix. Ces nombres changent chaque lundi. **Limites :** ce contrôle prouve la copie, pas le prix du jour ; les relevés viennent surtout de Lyon, Nancy et Grenoble ; le 28 décembre 2026, 22 villes sur 225 ont au moins un prix relevé sur place, pas Toulouse ; presque rien pour Aldi et Lidl ; entre deux enseignes à moins de 5 % d'écart, l'ordre n'est pas sûr.
 
 ## 9. Design
 
@@ -239,6 +234,7 @@ Plus précis : la pesée, 14 jours avant et 14 jours après. Le niveau débutant
 - Question 3 : si la plupart choisissent « encore bon s'il est intact », la DDM est déjà comprise.
 - Question 4 : si « pas le temps » et « pas envie » dominent « je ne sais pas quoi faire », les bases de cuisine ne sont pas le frein principal du constat 2.
 - Question 5 : si « Non, aucune » arrive en tête, il faut changer le projet, pas la question.
+- Tâche 3 du test (d) : si aucun testeur n'ouvre « Où l'acheter ? » de lui-même, ou si aucun ne changerait de magasin après l'avoir lu, le comparateur ne sert pas : on le retire ou on le réduit à la liste des magasins.
 
 Date : *à remplir*. Nombre de réponses : *à remplir*. Toujours donner les deux avec le résultat : une promo n'est pas « les étudiants ».
 
@@ -255,7 +251,7 @@ Pour la question à un mois, le moyen de contact est volontaire, séparé des r�
 
 1. Regarde l'accueil dix secondes. À quoi ça sert ?
 2. Il te reste du riz cuit hier soir. Jusqu'à quand peux-tu le manger ?
-3. Trouve un plat avec ce que tu as chez toi.
+3. Trouve un plat avec ce que tu as chez toi. Où achèterais-tu ce qui manque, et pourquoi ?
 4. Tu n'as plus d'argent pour manger. Où l'appli t'envoie-t-elle ?
 5. Qu'est-ce que tu enlèverais ?
 
@@ -270,17 +266,18 @@ Responsable après l'équipe actuelle : *à remplir*. Accès à lui transmettre 
 **À vérifier à chaque rentrée :**
 
 1. conditions et téléphone des aides, repas à 1 €, remises, puis la date de vérification dans `deals.js` ;
-2. liste des lieux Crous (`ru.json`, données ouvertes du CNOUS) ;
+2. données : lieux Crous (`ru.json`, CNOUS) ; magasins (`outils/magasins.py`, une ou deux fois par an) ; prix (`prix.json`, refait chaque lundi par une tâche GitHub : regarder dans l'onglet Actions qu'elle passe) ;
 3. sources du § 8 et tous les liens ;
 4. dates des ateliers et collectes (`EV` dans `data.js`), fiches du `kit/` ;
 5. un parcours complet sur un téléphone, avec et sans réseau.
 
-**Reprendre le projet :** copier le dépôt, lire le `README.md`, publier sur un hébergeur statique gratuit. Sans responsable, retirer les offres et les aides plutôt que laisser des informations périmées.
+**Reprendre le projet :** copier le dépôt, lire le `README.md`, publier sur un hébergeur statique gratuit. Dans une copie (« fork »), la tâche du lundi est arrêtée : l'activer dans l'onglet Actions. Les avis d'échec vont à la dernière personne qui a modifié son horaire. Si elle s'arrête, l'application prévient au bout d'un mois et cache les prix de plus de six mois. Sans responsable, retirer les offres et les aides plutôt que laisser des informations périmées.
 
 ## 12. Vérifications
 
 **Sur ordinateur seulement :**
 
+- version 10.1 : règles d'hygiène comparées aux pages officielles et prix relus (détail au § 8), mêmes tests que la version 10, 743 relevés et 3 816 magasins ;
 - version 10 : calculs du comparateur sur des cas fixes, 644 relevés et 3 871 magasins contrôlés, parcours cliqué, prix périmés, hors ligne, mise à jour depuis la version 9 sans perte ;
 - version 9 : tests de données, parcours cliqués, mise à jour depuis la version 8 sans perte, 209 recettes imprimées sur une page, écrans de 320 à 1280 px, clair et sombre, dans les deux langues ;
 - version 8 : tests de données (durées du guide pour ses 38 aliments, recettes proposées, ingrédients et temps des étapes), parcours cliqués, mise à jour depuis la version 7 sans perte ;
@@ -326,7 +323,7 @@ Responsable après l'équipe actuelle : *à remplir*. Accès à lui transmettre 
 | 2 | Équipe de trois : écrire les noms et un rôle par personne, avec leur accord | ⬜ |
 | 3 | Écrire à **une** association, par exemple [Cop1](https://cop1.fr/devenir-benevole/) : « Peut-on vous aider une fois ? Que manque-t-il dans vos paniers ? » | ⬜ |
 | 4 | Essayer le questionnaire sur 3 personnes, corriger, puis l'envoyer à une promo. À distance : recopier les 6 questions dans l'outil d'enquête de l'établissement, sans demander ni nom ni adresse | ⬜ |
-| 5 | Ouvrir les huit pages du § 8 et mettre leur statut à jour | ⬜ |
+| 5 | Rouvrir [lescrous.fr](https://www.lescrous.fr/) après le 4 janvier et vérifier que le lien marche | ⬜ |
 | 6 | Cuisiner le dahl de la fiche pour deux, garder le ticket, noter le temps réel | ⬜ |
 | 7 | Préparer le message pour la salle : assurance, règles d'hygiène, accessibilité | ⬜ |
 

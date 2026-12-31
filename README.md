@@ -26,7 +26,7 @@ Add `#fr` or `#en` to the address to keep one language. The recipes and the hygi
 
 | Tab | |
 |---|---|
-| **Ce soir / Today** | What to finish first. « J'ai cuisiné » starts a countdown: leftovers in the fridge within 2 hours |
+| **Ce soir / Today** | What to finish first. « Tout juste cuit » starts a countdown: leftovers in the fridge within 2 hours |
 | **Cuisiner / Cook** | Recipes from what you have, step by step, for 1 to 4, printed on one page; meal prep in boxes; shopping list, with real prices and shops by town; nutrition and allergens |
 | **Frigo / Fridge** | Leftovers and opened products, with the time each one keeps; fridge map |
 | **Bons plans / Deals** | €1 meal, Crous places, unsold food, food aid, discounts, produce in season |
@@ -38,8 +38,9 @@ From this folder: `python -m http.server 8768`, then open <http://localhost:8768
 
 ## Data and sources
 
-- **Hygiene** (`data.js`): each rule (`R`) cites its source (`S`). Foods (`I`) only point to rules, so no length of time is invented per food. Sources marked `cited` could not be opened automatically: the app shows « à revérifier » next to them, and section 8 of the cahier lists them.
-- **Left out on purpose:** how long raw products keep (the label decides), mould, foods to avoid when pregnant.
+- **Hygiene** (`data.js`): each rule (`R`) cites its source (`S`). Foods (`I`) only point to rules, so no length of time is invented per food. For the 48 hours of rice and pasta, the
+guide approved by ANSES says « 2 or 3 days » for a hot dish: the app keeps the shorter one. Section 8 of the cahier gives the details.
+- **Left out on purpose:** mould, and the full list of foods to avoid when pregnant (the app links to the official page).
 - **Nutrition** (`food.js`, `nutri.js`, `portion.js`): ANSES, Ciqual 2025; benchmarks from Manger Bouger. Portions, weights of a piece or a can and the contents of each dish are **our estimates**. Lemon, mustard, soy sauce and baking powder are not counted, and the page says so. No weight-loss advice, no BMI; the rules of caution are in section 6.4 of the cahier.
 - **Prices:** estimates per portion (French supermarket, December 2026), from the unit prices at the top of `recipes.js`. They are not the total at the till, and they are never mixed with the prices below.
 - **Where to buy it** (`prix.json`, `magasins.json`): see the next section.
@@ -52,6 +53,8 @@ Under the shopping list, the student chooses a town and sees the supermarkets in
 
 - **A price is always one real reading** by a volunteer of [Open Prices](https://prices.openfoodfacts.org/) (Open Food Facts), with its product, town, day and a link to the reading. No reading, no price: the page says so.
 - **The chains are compared on identical products only** (same bar code), with medians, for the whole of France. A brand sold by one chain only is not in that comparison. Aldi and Lidl have too few readings: they are listed with their shops and a link to their own offers, never ranked.
+- **Two Auchan lines:** the same products cost about 12% more in « Auchan Supermarché » than in the large Auchan shops, so they are apart.
+- **A reading is refused** when the words typed from its label or receipt contradict the product or its size (`denied` in `outils/prix.py`).
 - **Promotions are left out**, because their end date is missing. So are readings older than six months, dropped again by the app on the day it is opened.
 - **Two totals are always about the same foods.** « Seen in » another town is written as a guide, not as the price in the student's shop.
 - **Loose fruit and vegetables** only have a range for France over three months, without a shop.
@@ -62,7 +65,7 @@ Under the shopping list, the student chooses a town and sees the supermarkets in
 | `python outils/prix.py` | `prix.json`, 10 seconds | every Monday, by `.github/workflows/prix.yml` |
 | `python outils/magasins.py` | `magasins.json`, 10 minutes | once or twice a year |
 
-Both refuse to write if the source looks broken. Python 3.9 or later, nothing to install. Licences: Open Prices and Open Food Facts, ODbL; © OpenStreetMap contributors, ODbL; town limits (geo.api.gouv.fr) and missing streets (Base Adresse Nationale), Licence Ouverte 2.0. `prix.json` and `magasins.json` are therefore under the ODbL too.
+Both refuse to write if the source looks broken. Python 3.9 or later, nothing to install. Licences: Open Prices and Open Food Facts, [ODbL](https://opendatacommons.org/licenses/odbl/1-0/); © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), ODbL; town limits (geo.api.gouv.fr) and missing streets (Base Adresse Nationale), Licence Ouverte 2.0. `prix.json` and `magasins.json` are therefore under the ODbL too.
 
 ## Files
 

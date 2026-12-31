@@ -5,7 +5,7 @@
 A shop belongs to a town only when it stands inside the official limits of the commune.
 Towns: ru.json. Limits: geo.api.gouv.fr, missing streets: Base Adresse Nationale (both Licence Ouverte). Shops: OpenStreetMap contributors (ODbL), through Overpass.
 """
-import collections, csv, io, json, os, re, sys, tempfile, time, urllib.parse, urllib.request
+import collections, csv, io, json, math, os, re, sys, tempfile, time, urllib.parse, urllib.request
 from concurrent.futures import ThreadPoolExecutor
 from prix import HERE, chain, plain
 
@@ -70,8 +70,19 @@ def shops(codes):
 
 def brand(tags):
     c = chain({'osm_name': tags.get('name'), 'osm_brand': tags.get('brand')})
-    s = f"{tags.get('name') or ''} {tags.get('brand') or ''}".lower()
+    s = (tags.get('name') or tags.get('brand') or '').lower()
     return c or ('lidl' if 'lidl' in s else 'aldi' if re.search(r'\baldi\b', s) else None)
+
+
+NOT_A_SHOP = r'station.?(service|essence)|\bdrive\b|\brelais\b|click|pi[ée]ton'          # petrol stations and pick-up points: nobody shops there
+
+
+def once(l):
+    """The same shop drawn twice on the map: same name, less than 50 m apart. The one with its street is kept."""
+    out = []
+    for s in sorted(l, key=lambda s: s[1][:1] in ('', '~')):
+        if not any(plain(s[0]) == plain(z[0]) and math.hypot(s[2] - z[2], (s[3] - z[3]) * math.cos(math.radians(s[2]))) * 111320 < 50 for z in out): out.append(s)
+    return out
 
 
 def near(out):
@@ -95,17 +106,19 @@ def main():
         l, day = shops(g); print(n + 1, '/', len(groups), len(l), flush=True)
         for e in l:
             t, p = e.get('tags', {}), e.get('center') or e; b = brand(t)
-            if not b or (e['type'], e['id']) in seen or t.get('opening_hours') == 'closed' or any(k.startswith('disused') for k in t) or re.search(r'\bdrive\b', t.get('name') or '', re.I): continue
+            if not b or (e['type'], e['id']) in seen or t.get('opening_hours') == 'closed' or any(k.startswith('disused') for k in t) or re.search(NOT_A_SHOP, t.get('name') or '', re.I): continue
             k = next((k for k in g if inside(p['lat'], p['lon'], T[k]['contour'])), None)
             if not k: continue
             seen.add((e['type'], e['id']))
             street = ' '.join(filter(None, [t.get('addr:housenumber'), t.get('addr:street')])) or t.get('contact:street') or ''
             out[k][b].append([(t.get('name') or t.get('brand'))[:40], street[:60], round(p['lat'], 4), round(p['lon'], 4), *([t['addr:postcode']] if k == '75056' and t.get('addr:postcode') else [])])
         time.sleep(6)
+    for by in out.values():
+        for b in by: by[b] = once(by[b])
     near(out)
     v = {k: [T[k]['nom'], {b: sorted(l, key=lambda s: (s[1][:1] in ('', '~'), s[1])) for b, l in sorted(out[k].items())}] for k in sorted(order, key=lambda k: plain(T[k]['nom'])) if out[k]}
     if len(v) < 200 or len(seen) < 2500: sys.exit(f'Not written, too few shops: {len(v)} towns, {len(seen)} shops')
-    with open(os.path.join(HERE, 'magasins.json'), 'w', encoding='utf8', newline='\n') as f: json.dump({'date': day, 'v': v}, f, ensure_ascii=False, separators=(',', ':'))
+    with open(os.path.join(HERE, 'magasins.json'), 'w', encoding='utf8', newline='\n') as f: json.dump({'source': '© OpenStreetMap contributors, https://www.openstreetmap.org/copyright', 'licence': 'ODbL 1.0, https://opendatacommons.org/licenses/odbl/1-0/', 'date': day, 'v': v}, f, ensure_ascii=False, separators=(',', ':'))
     print(len(v), 'towns,', len(seen), 'shops, OpenStreetMap of', day)
 
 

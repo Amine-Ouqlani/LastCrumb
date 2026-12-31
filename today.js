@@ -14,11 +14,12 @@ const X = {
   pickT: ['Tap 2 or 3 things you have', 'Touche 2 ou 3 choses que tu as'], pickMore: ['Something else?', 'Autre chose ?'], pickRes: ['See the recipes', 'Voir les recettes'], resAll: ['See all {n} recipes', 'Voir les {n} recettes'],
   hToday: ['Tonight, finish: {n}', 'Ce soir, on finit : {n}'], hNoon: ['This lunch, finish: {n}', 'Ce midi, on finit : {n}'], hNow: ['Finish now: {n}', 'À finir maintenant : {n}'], hTom: ['Finish before tomorrow night: {n}', 'À finir avant demain soir : {n}'], hTom0: ['Finish by tomorrow lunch: {n}', 'À finir demain midi au plus tard : {n}'], hToss: ['Too late for: {n}', 'Trop tard pour : {n}'], hAsk: ['Check the date: {n}', 'Date à vérifier : {n}'], hOk: ['Nothing urgent tonight', 'Rien d’urgent ce soir'],
   tossL: ['The time is up. Throw it away, even if it smells fine.', 'Le délai est passé. On jette, même si ça sent bon.'],
-  cooked: ['I’ve cooked', 'J’ai cuisiné'],
+  cooked: ['Just cooked', 'Tout juste cuit'],
   what: ['What did you make?', 'Tu as fait quoi ?'], whatL: ['One tap is enough: it decides how long the leftovers keep.', 'Un appui suffit : ça décide combien de temps les restes se gardent.'], whatR: ['Made with leftovers? Eat it all: we only reheat once.', 'Fait avec des restes ? Mange tout : on ne réchauffe qu’une fois.'], opt: ['To set first, if you need to', 'À régler avant, si besoin'],
   since: ['Off the heat', 'Sorti du feu'], s0: ['just now', 'à l’instant'], s30: ['30 min ago', 'il y a 30 min'], s60: ['1 h ago', 'il y a 1 h'], name: ['Name it (optional)', 'Donne-lui un nom (facultatif)'],
   k_starch: ['Rice, pasta, soup, mash', 'Riz, pâtes, soupe, purée'], k_left: ['Another cooked dish', 'Un autre plat cuit'], k_egg: ['Something with raw eggs', 'Une préparation aux œufs crus'],
-  potT: ['Leftovers in the fridge before {n}', 'Les restes au frigo avant {n}'], potNow: ['Into the fridge now', 'Au frigo, maintenant'], potL: ['Let it cool in small, flat portions, then close the box. Never more than 2 hours out.', 'Laisse refroidir en petites portions plates, puis ferme la boîte. Jamais plus de 2 heures dehors.'],
+  potT: ['Leftovers in the fridge before {n}', 'Les restes au frigo avant {n}'], potNow: ['Into the fridge now', 'Au frigo, maintenant'], potL: ['Let it cool in small, flat portions, then close the box. 2 hours out at most, 1 in a heatwave.', 'Laisse refroidir en petites portions plates, puis ferme la boîte. 2 heures dehors au plus, 1 par forte chaleur.'],
+  eggIn: ['Into the fridge straight away, no waiting: {n}', 'Au frigo tout de suite, sans attendre : {n}'],
   potLate: ['More than 2 hours out: {n}', 'Plus de 2 heures dehors : {n}'], potLateL: ['The 2-hour limit has passed. When in doubt, throw it out.', 'La limite de 2 heures est passée. Dans le doute, on jette.'],
   inF: ['In the fridge', 'C’est au frigo'], inF2: ['It was in the fridge', 'Il était au frigo'], noL: ['No leftovers', 'Pas de reste'], ring: ['Remind me', 'Me le rappeler'], min: ['min left', 'min restantes'], minL: ['min to the limit', 'min avant la limite'], binned: ['I threw it away', 'Je l’ai jeté'],
   todo: ['Not cooked yet: do it now', 'Pas encore cuisiné : à faire'], todoT: ['Your session is not finished', 'Ta session n’est pas finie'],
@@ -39,7 +40,10 @@ const dayName = s => new Date(s + 'T12:00').toLocaleDateString(L(['en-GB', 'fr-F
 
 // A new dish never replaces the one already cooling down: each has its own countdown. The name can only shorten the time (« Riz » is 48 hours, « Mayo » 24). « Steak haché » is three days here: you just said it is cooked.
 export function setPot(name, k, a, at = Date.now()) {
-  noUndo(); const l = pots(); while (l.some(p => p.at === at)) at++;
+  noUndo();
+  // Raw eggs do not wait two hours: no countdown, straight into the fridge.
+  if (strict(k, name) === 'egg') { track(name, 'egg', ymd(new Date(at)), 0, a, { ok: 1, at }); toast(x('eggIn', name), 0, 0, bell()); return at; }
+  const l = pots(); while (l.some(p => p.at === at)) at++;
   l.push({ t: name, k: strict(k, name), a, at }); setPots(l); return at;
 }
 export function cookedSheet(done) {
@@ -52,7 +56,7 @@ export function cookedSheet(done) {
   d.querySelector('.kinds').onclick = e => {
     const b = e.target.closest('.kind'); if (!b) return;
     const [k, , a] = KIND.find(z => z[0] === b.dataset.k), n = $('#pn').value.trim();
-    const at = setPot(n || x('k_' + k), k, n ? '' : a, Date.now() - ago * MIN); d.close(); done?.(at);
+    d.close(); const at = setPot(n || x('k_' + k), k, n ? '' : a, Date.now() - ago * MIN); done?.(at);   // closed first: a message lives in the open window
   };
 }
 

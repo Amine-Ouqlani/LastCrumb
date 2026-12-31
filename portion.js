@@ -10,7 +10,7 @@ const GR = {
   noodles: ['noodles', { pack: 235 }], ricenood: ['ricenood', 4.2], gnocchi: ['gnocchi', 1], tortilla: ['wrapb', { '': 65 }], pita: ['pita', { '': 80 }], flour: ['flour', 1], sweetpot: ['sweetpot', { '': 220 }],
   lentils: ['redlentil', 2.67, 'clentils', { can: 265 }], chickpeas: ['cchick', { can: 260 }], beans: ['cbeans', { can: 250 }], wbeans: ['wbeans', { can: 250 }], houmous: ['houmous', 1], tofu: ['tofu', 1], peanut: ['pbutter', { spoon: 20 }],
   tuna: ['tuna', { can: 140 }], sardine: ['sardine', { can: 95 }], mackerel: ['mackerel', { can: 120 }], fish: ['whitefish', .75], salmon: ['salmon', .97], shrimp: ['shrimp', 1],
-  ham: ['ham', { slice: 40 }], chicken: ['chicken', .78], mince: ['mince', .9], lardons: ['lardons', .97], sausage: ['sausage', { '': 50 }],
+  ham: ['ham', { slice: 40 }], chicken: ['chicken', .78], mince: ['mince', .9], lardons: ['lardons', .97], sausage: ['sausage', { '': 35 }],
   tomato: ['ctomato', { can: 400 }], ftomato: ['tomato', { '': 120 }], onion: ['onion', { '': 100 }], garlic: ['garlic', { clove: 5 }], carrot: ['carrot', { '': 100 }], courgette: ['courgette', { '': 200 }], spinach: ['spinach', { portion: 50 }], leek: ['leek', { '': 150 }], cabbage: ['cabbage', .95],
   mushroom: ['mushroom', .75], pepper: ['pepper', { '': 150 }], aubergine: ['aubergine', { '': 220 }], cucumber: ['cucumber', { '': 300 }], salad: ['salad', 1], broccoli: ['broccoli', 1], cauli: ['cauli', .95], greenb: ['greenb', 1], peas: ['peas', 1], corn: ['corn', { can: 285 }], mixveg: ['veg', 1], pumpkin: ['pumpkin', .95], beet: ['beet', 1], avocado: ['avocado', { '': 140 }],
   fruit: ['fruit', { '': 120 }], apple: ['apple', { '': 150 }], banana: ['banana', { '': 120 }], raisin: ['raisin', 1],
@@ -43,7 +43,9 @@ export const shares = m => { const e = [m.c * 4, m.f * 9, m.p * 4, m.b * 2], s =
 
 // ---------- how long it keeps ----------
 const STARCH = ['rice', 'pasta', 'couscous', 'noodles', 'bulgur', 'polenta', 'ricenood', 'gnocchi'];
-export const kindOf = i => { const r = REC[i]; return r.wet || r.sweet || ['soup', 'mash'].includes(r.a) || r.i.some(k => STARCH.includes(k)) ? 'starch' : 'left'; };
+// A salad made from opened cans, nothing cooked: 48 hours too, like the opened can itself. The strictest rule wins.
+const CANNED = r => !r.k && r.i.some(k => r.q[k]?.[1] === 'can');
+export const kindOf = i => { const r = REC[i]; return CANNED(r) || r.wet || r.sweet || ['soup', 'mash'].includes(r.a) || r.i.some(k => STARCH.includes(k)) ? 'starch' : 'left'; };
 
 // ---------- who can eat it ----------
 const ALG = {

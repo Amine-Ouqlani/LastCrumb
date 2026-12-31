@@ -38,7 +38,7 @@ const T = {
   why: ['Why', 'Pourquoi'], doubt: ['When in doubt, throw it out. This guide does not replace the label.', 'Dans le doute, on jette. Ce guide ne remplace pas l’étiquette.'],
   src: ['Source', 'Source'], official: ['official', 'officiel'], consumer: ['consumer group', 'association de consommateurs'], toCheck: ['to re-check', 'à revérifier'],
   cookT: ['What’s cooking?', 'On cuisine quoi ?'],
-  pantry: ['We assume you have oil, vinegar, salt, pepper, a little sugar, spices, dried herbs and a stock cube.', 'On suppose que tu as de l’huile, du vinaigre, du sel, du poivre, un peu de sucre, des épices, des herbes sèches et un cube de bouillon.'],
+  pantry: ['We assume you have oil, vinegar, salt, pepper, a little sugar, spices (paprika, cumin, curry, chilli), dried herbs and a stock cube.', 'On suppose que tu as de l’huile, du vinaigre, du sel, du poivre, un peu de sucre, des épices (paprika, cumin, curry, piment), des herbes sèches et un cube de bouillon.'],
   veg: ['Vegetarian', 'Végétarien'], quick: ['10 min max', '10 min max'], reset: ['Clear', 'Effacer'],
   have: ['You have', 'Tu as'], missing: ['missing', 'manque'], perPortion: ['per portion', 'la portion'],
   gs: ['Starch', 'Féculents'], gp: ['Protein', 'Protéines'], gv: ['Veg and fruit', 'Légumes et fruits'], gd: ['Dairy', 'Produits laitiers'], gx: ['Cupboard', 'Placard'],
@@ -58,7 +58,7 @@ const T = {
   coldNote: ['Until you know, keep meat, fish and dairy where the manual says, and check with a thermometer.', 'En attendant, range viande, poisson et laitages là où la notice l’indique, et vérifie au thermomètre.'],
   care: ['Keep it working', 'Bien l’entretenir'],
   care1: ['Don’t overload it: cold air must circulate.', 'Ne le surcharge pas : l’air froid doit circuler.'],
-  care2: ['Never put a hot dish in, but refrigerate within 2 hours.', 'N’y mets pas de plat brûlant, mais range-le dans les 2 heures.'],
+  care2: ['Never put a hot dish in, but refrigerate within 2 hours, 1 hour in very hot weather.', 'N’y mets pas de plat brûlant, mais range-le dans les 2 heures, 1 heure s’il fait très chaud.'],
   care3: ['Clean it once a month: soapy water, then rinse with slightly bleached water.', 'Nettoie-le une fois par mois : eau savonneuse, puis rinçage à l’eau légèrement javellisée.'],
   care4: ['Closest use-by dates at the front.', 'Les DLC les plus proches devant.'],
   washT: ['Wash it or not?', 'Laver ou pas ?'], washL: ['Some foods must be washed. Others must never be: washing them spreads germs or removes a protection.', 'Certains aliments se lavent. D’autres jamais : les laver répand des microbes ou enlève une protection.'],
@@ -66,7 +66,7 @@ const T = {
   moreT: ['Community', 'Communauté'], signup: ['Sign up', 'S’inscrire'],
   giveL: ['Sealed, non-perishable staples only: pasta, rice, lentils, canned vegetables and tomatoes, oil, spices. No bulging or rusty cans.', 'Uniquement des produits fermés et non périssables : pâtes, riz, lentilles, légumes et tomates en conserve, huile, épices. Pas de conserves bombées ou rouillées.'],
   sources: ['Sources', 'Sources'],
-  sourcesL: ['Every rule in the app points to one of these. « To re-check »: page known through other sites quoting it.', 'Chaque règle de l’appli renvoie à l’une d’elles. « À revérifier » : page connue via d’autres sites qui la citent.'],
+  sourcesL: ['Every rule in the app points to one of these. Each page was read in December 2026.', 'Chaque règle de l’appli renvoie à l’une d’elles. Chaque page a été lue en décembre 2026.'],
   about: ['About', 'À propos'],
   aboutL: ['Works offline. No account, no ads, no tracking. Your fridge, your meals, your height and your weight stay on this phone. Not medical advice.', 'Fonctionne hors ligne. Pas de compte, pas de pub, pas de pistage. Ton frigo, tes repas, ta taille et ton poids restent sur ce téléphone. Pas un avis médical.'],
   week: ['Food diary', 'Journal des repas'], stillgood: ['Still good?', 'Encore bon ?'],
@@ -152,7 +152,7 @@ export function toast(msg, undo, key, also) {
 // After a page is drawn again, the focus goes to something useful, not back to the top of the document.
 export const land = s => { const e = $(s); if (!e) return; if (!e.matches('a,button,input,select')) e.tabIndex = -1; e.focus({ preventScroll: true }); };
 // The shopping list button of the header: there only when something is left to buy.
-export const cart = () => { const a = $('#cart'), n = store.get('shop', []).filter(z => !z.ok).length; if (!a) return; a.hidden = !store.get('shop', []).length; a.querySelector('b').textContent = n || '✓'; a.setAttribute('aria-label', `${t('shopT')}${n ? `, ${n}` : ''}`); };
+export const cart = () => { const a = $('#cart'), n = store.get('shop', []).filter(z => !z.ok).length; if (!a) return; a.hidden = false; a.querySelector('b').textContent = n || (store.get('shop', []).length ? '✓' : ''); a.setAttribute('aria-label', `${t('shopT')}${n ? `, ${n}` : ''}`); };
 export const seg = (name, opts, cur, label) => `<div class="seg" role="group" aria-label="${esc(label)}" data-seg="${name}">${opts.map(([v, txt]) => `<button type="button" data-v="${v}" aria-pressed="${v === cur}">${esc(txt)}</button>`).join('')}</div>`;
 // Every page opens on a full-width colour field with one large drawing.
 export const field = (h1, lead, pic, more = '', cls = '') => `<section class="field ${cls}"><div class="in hero"><div class="txt"><h1>${h1}</h1>${lead ? `<p class="lead">${lead}</p>` : ''}${more}</div><div class="pic">${pic}</div></div></section>`;

@@ -3,8 +3,8 @@
 // RULES a price is always one real reading, with its day and its town. No reading, no price: we never fill a gap with an estimate.
 //       A reading older than six months is dropped here too, in case the file has not been updated.
 export const CHAIN = {
-  leclerc: 'E.Leclerc', inter: 'Intermarché', carrefour: 'Carrefour', auchan: 'Auchan', u: 'Super U, Hyper U', interexp: 'Intermarché Express', uexpress: 'U Express, Utile',
-  monoprix: 'Monoprix', carcity: 'Carrefour City, Express, Contact', franprix: 'Franprix', lidl: 'Lidl', aldi: 'Aldi',
+  leclerc: 'E.Leclerc', inter: 'Intermarché', carrefour: 'Carrefour', auchan: 'Auchan', auchansup: 'Auchan Supermarché', u: 'Super U / Hyper U', interexp: 'Intermarché Express', uexpress: 'U Express / Utile',
+  monoprix: 'Monoprix', carcity: 'Carrefour City / Express / Contact', franprix: 'Franprix', lidl: 'Lidl', aldi: 'Aldi',
 };
 const DAYS = 183, CANS = new Set(['tomato', 'chickpeas', 'beans', 'wbeans', 'clentils', 'corn', 'tuna', 'sardine', 'mackerel']);
 export const oldest = today => { const d = new Date(today + 'T12:00'); d.setDate(d.getDate() - DAYS); return d.toISOString().slice(0, 10); };
@@ -30,7 +30,8 @@ export function needs(list) {
   for (const z of list) { const o = need(z); if (!o) { out.set('?' + z.k, { k: z.k, n: 0, by: '?' }); continue; } const was = out.get(o.k); if (was && was.by === o.by) was.n += o.n; else if (!was) out.set(o.k, o); }
   return [...out.values()];
 }
-const packs = (o, size) => o.by === 'can' ? o.n || 1 : Math.max(1, Math.ceil(o.n / size - .02));   // 2 % short is the same pack
+const packs = (o, size) => o.by === 'can' ? Math.ceil((o.n || 1) / (size >= 500 ? 2 : 1)) :   // a big can holds two
+  Math.max(1, Math.ceil(o.n / size - .02));   // 2 % short is the same pack
 // What this food costs in one chain: the cheapest way to buy enough of it, in whole packs. A reading made in your town comes before one made elsewhere.
 export function offer(P, o, chain, town, today) {
   const min = oldest(today), l = (P.foods[o.k]?.[1][chain] || []).map(([name, size, price, city, date, id, here]) => {
@@ -44,14 +45,16 @@ export function level(P, shops) {
   const l = Object.keys(shops).filter(c => P.chains[c]).map(c => ({ c, g: P.chains[c][0], n: P.chains[c][1], shops: shops[c] })).sort((a, b) => a.g - b.g), low = l.length ? 1 + l[0].g / 100 : 1;
   return l.map(z => ({ ...z, x: (1 + z.g / 100) / low }));
 }
-// The list in one shop, and the same foods picked chain by chain. The two totals are always about the SAME foods, or the comparison would lie.
+// The list in one shop, and the same foods in that shop plus ONE other, the one that saves the most: nobody visits six shops for four euros.
+// The two totals are always about the SAME foods, or the comparison would lie.
 export function basket(P, list, chain, chains, town, today) {
   const all = needs(list), veg = all.filter(o => P.veg[o.k] && !P.foods[o.k]), food = all.filter(o => !veg.includes(o));
-  const one = [], none = [], best = [];
+  const one = [], none = [];
   for (const o of food) {
     const l = chains.map(c => offer(P, o, c, town, today)).filter(Boolean).sort((a, b) => a.cost - b.cost || a.per - b.per), here = l.find(z => z.chain === chain);
-    if (here) { one.push(here); best.push(here.cost <= l[0].cost ? here : l[0]); } else none.push({ k: o.k, other: l[0] || null });
+    if (here) one.push(here); else none.push({ k: o.k, other: l[0] || null });
   }
-  const sum = l => Math.round(l.reduce((t, z) => t + z.cost, 0) * 100) / 100;
+  const sum = l => Math.round(l.reduce((t, z) => t + z.cost, 0) * 100) / 100, need = new Map(food.map(o => [o.k, o]));
+  const best = chains.filter(c => c !== chain).map(c => one.map(h => { const z = offer(P, need.get(h.k), c, town, today); return z && z.cost < h.cost ? z : h; })).reduce((a, b) => sum(b) < sum(a) ? b : a, one);
   return { one, best, none, veg: veg.map(o => o.k), total: sum(one), low: sum(best), shops: new Set(best.map(z => z.chain)).size, of: food.length };
 }

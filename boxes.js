@@ -14,9 +14,13 @@ const PLANS = {
   no10: [[1, [1, 4], [2, 5], [3, 6]], [7, [7, 9, 10], [8, 11]]],
   fz5: [[1, [1, 6], [2, 8], [4, 10]]],
   fz10: [[1, [1, 5, 8], [2, 6, 9], [3, 7, 10], [4, 11]]],
+  // Without a hob nearly every box is a salad made from opened cans: 48 hours, so three short sessions.
+  mi5: [[1, [2, 4]], [5, [6, 8]], [9, [10]]],
+  mi10: [[1, [1, 3], [2, 4]], [5, [5, 7], [6, 8]], [9, [9, 11], [10]]],
 };
-export const layout = (n, fz) => PLANS[(fz ? 'fz' : 'no') + n];
-export const place = (i, cooked, slot, fz) => slot === cooked ? 'now' : inFridge(kindOf(i), cooked, slot) ? 'fridge' : fz && REC[i].ice ? 'freezer' : null;
+// `fz`: true with a freezer, false without, 'mi' for three sessions.
+export const layout = (n, fz) => PLANS[(fz === 'mi' ? 'mi' : fz ? 'fz' : 'no') + n];
+export const place = (i, cooked, slot, fz) => slot === cooked ? 'now' : inFridge(kindOf(i), cooked, slot) ? 'fridge' : fz && fz !== 'mi' && REC[i].ice ? 'freezer' : null;
 const fits = (i, cooked, slots, fz) => slots.every(s => place(i, cooked, s, fz));
 export const candidates = (cooked, slots, fz, f = {}) => REC.map((_, i) => i).filter(i => { const r = REC[i]; return r.box && !r.cooked && r.k <= (f.k ?? 2) && (!f.veg || r.veg) && (!f.vegan || vegan(r)) && (!f.pork || !pork(r)) && fits(i, cooked, slots, fz); });
 

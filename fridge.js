@@ -13,10 +13,12 @@ const X = {
   rest: ['Not past its time before you’re back. Look again when you return:', 'Délai pas dépassé avant ton retour. À regarder de nouveau en rentrant :'], none: ['Nothing in your list runs out before then. Open the fridge for ten seconds to check what isn’t listed.', 'Rien dans ta liste n’expire d’ici là. Ouvre le frigo dix secondes pour ce qui n’y est pas noté.'],
   bad: ['Too late: throw away now', 'Délai dépassé : à jeter maintenant'],
   frzT: ['In the freezer', 'Au congélateur'], frzL: ['Take a box out the evening before, thaw it in the fridge and eat it the next day. Never refreeze it.', 'Sors la boîte la veille au soir, laisse-la décongeler au frigo et mange-la le lendemain. Ne la recongèle jamais.'], thaw: ['Move to the fridge', 'Passer au frigo'], gone: ['Remove', 'Retirer'], since: ['frozen on', 'congelé le'],
-  guide: ['Our guide: {n}', 'Notre guide : {n}'], label: ['Give the date on the pack, or the days after opening.', 'Donne la date de l’emballage, ou les jours après ouverture.'], noDay: ['Our guide gives no number of days for it: put yours.', 'Notre guide ne donne pas de nombre de jours : mets le tien.'], made3: ['Did you cook it? Choose « 3 days: other leftovers ».', 'Tu l’as cuit toi-même ? Choisis « 3 jours : autres restes ».'],
+  guide: ['Our guide: {n}', 'Notre guide : {n}'], label: ['Give the date on the pack, or the days after opening.', 'Donne la date de l’emballage, ou les jours après ouverture.'], can2: ['Opened can with nothing written: 2.', 'Conserve ouverte sans indication : 2.'],
+  loose: ['Bought loose, with no date? {n} Put that day as the date.', 'Acheté à la coupe, sans date ? {n} Mets ce jour-là comme date.'], noPack: ['With no date on the pack, our guide says {n} at most.', 'Sans date sur l’emballage, notre guide dit {n} au plus.'], sameD: ['the same day', 'le jour même'], noDay: ['Our guide gives no number of days for it: put yours.', 'Notre guide ne donne pas de nombre de jours : mets le tien.'], made3: ['Did you cook it? Choose « 3 days: other leftovers ».', 'Tu l’as cuit toi-même ? Choisis « 3 jours : autres restes ».'],
   longer: ['Careful, our guide says {n} at most for this name.', 'Attention, notre guide dit {n} maximum pour ce nom.'], only3: ['This length only if you cooked it yourself.', 'Cette durée seulement si tu l’as cuit toi-même.'],
   askL: ['Look at the date on the label', 'Regarde la date de l’étiquette'], askB: ['Check the label', 'Voir l’étiquette'], askS: ['Label', 'Étiquette'], askG: ['Set the date', 'Mettre la date'], askT: ['{n}: how long?', '{n} : combien de temps ?'], askP: ['An older version gave it 3 days by itself. For a bought product, only the label knows.', 'Une ancienne version lui a donné 3 jours d’office. Pour un produit acheté, seule l’étiquette le sait.'], askOk: ['Save', 'Enregistrer'], still: ['Still good?', 'Encore bon ?'], ask3: ['I cooked it: 3 days', 'Je l’ai cuit : 3 jours'],
   pack: ['Date on the pack', 'Date sur l’emballage'], after: ['Days after opening, if written', 'Jours après ouverture, si c’est écrit'], opened: ['Opened on', 'Ouvert le'], from: ['Days counted from {n}.', 'Jours comptés à partir du {n}.'],
+  eggs: ['Two weeks at most, counted from today: count from the day you bought them if it was earlier.', 'Deux semaines au plus, comptées d’aujourd’hui : compte depuis le jour d’achat si c’était avant.'], binE: ['Throw them away: eggs are never eaten after this date.', 'À jeter : les œufs ne se mangent jamais après cette date.'],
   over: ['This date has passed.', 'Cette date est passée.'], bin: ['Throw it away: the strict date has passed, even if it looks and smells fine.', 'À jeter : la date stricte est passée, même si l’aspect et l’odeur sont normaux.'], binO: ['Throw it away: the time after opening is over.', 'À jeter : le délai après ouverture est passé.'], notIn: ['not added', 'pas ajouté'], overB: ['Date passed', 'Date passée'],
   whoT: ['Cooked or bought?', 'Cuit ou acheté ?'], whoC: ['I cooked it', 'Je l’ai cuit'], whoB: ['Bought', 'Acheté'], who: ['The app does not know this name. Did you cook it, or buy it?', 'L’appli ne connaît pas ce nom. Tu l’as cuit, ou acheté ?'],
   kinds: ['Rice, pasta, soup or mash in it? Choose « 48\u00a0h ». Raw eggs? « 24\u00a0h ».', 'Avec du riz, des pâtes, de la soupe ou de la purée ? Choisis « 48\u00a0h ». Des œufs crus ? « 24\u00a0h ».'],
@@ -86,7 +88,7 @@ export const kindName = name => {
   const sure = ws.every(w => HEAT.test(w) || left.some(g => g.w.has(w)));   // « sauce tomate », not « sauce barbecue »
   if (!open.length) return left.length && sure ? 'left' : '';
   // Cooked at home: meat, fish, vegetables and dry lentils become a dish, and so do hard-boiled eggs. Ham, prawns and dairy products are sold « cooked ».
-  if ((has(HEAT) || has(HARD)) && open.every(({ it, kind }) => it === EGG || kind === 'egg' ? has(/^(oeuf|egg)$/) : !has(HARD) && ( it.c === 'veg' || ['pack', 'tofu'].includes(it.a) || (it.c === 'meat' && it.w === 'no')))) return 'left';
+  if ((has(HEAT) || has(HARD)) && open.every(({ it, kind }) => it === EGG || kind === 'egg' ? has(/^(oeuf|egg)$/) : !has(HARD) && ( it.c === 'veg' || ['pack', 'tofu'].includes(it.a) || ['chicken', 'steak', 'fish'].includes(it.a)))) return 'left';
   if (/\b(maison|homemade)\b/.test(norm(name)) && h.some(({ it }) => it.r.includes('left'))) return 'left';
   return (left[0]?.s || 0) <= open[0].s ? 'open' : sure ? 'left' : '';
 };
@@ -111,13 +113,25 @@ const says = name => {
   if (!g || g.kind !== 'open' || h.some(o => o.it !== g.it && title(o))) return h.length && h.every(o => !o.it.d) ? '' : null;
   return !g.it.d ? '' : g.it.d === 'ddm' && dateOf(name) !== 'ddm' ? null : `${L(g.it.b)}${g.it.n.some(n => words(n).some(w => !LINK.test(w) && ws.includes(w))) ? ` (${L(g.it.n)})` : ''}`;   // salmon: « strict date », without the name of another food
 };
+// Bought loose, with no date: the days our guide gives (rule « loose »). Null for what is sold in a can, a jar or frozen, and for a name that fits no such answer.
+const looseDays = name => {
+  const ws = words(name), h = hits(ws.filter(w => !LINK.test(w))).filter(g => g.kind === 'open'), g = h.filter(g => g.s === h[0].s).find(g => g.it.r.includes('loose'));
+  if (!g || ws.some(w => LONG.test(w) || /^(bocal|jar)$/.test(w))) return null;
+  return { shrimp: 0, fish: 1, steak: ws.some(w => /^(hache|hachee|mince|minced|burger)$/.test(w)) ? 1 : 3 }[g.it.a] ?? 3;
+};
+const isCan = name => { const ws = words(name).filter(w => !LINK.test(w)), h = hits(ws); return ws.some(w => /^(conserve|canned|can|bocal|jar)$/.test(w)) || h.some(g => g.s === h[0].s && g.it.a === 'can'); };
+const tip = name => [x('label'), looseDays(name) !== null ? x('loose', L(R.loose.x)) : isCan(name) ? x('can2') : ''].filter(Boolean).join(' ');
+// Days typed by hand, no date on the pack: beyond the time of our guide, the page says so, as it does for rice.
+const tooLong = (name, pack, l) => { const m = looseDays(name); return l && !l.past && !pack && m !== null && l.n > m ? x('noPack', m ? `${m * 24} h` : x('sameD')) : ''; };
 // A bought product: the date on the pack, the days after opening, or both. The nearest wins. « d » and « n » are saved as before.
 // past: '' still good, 'bin' strict date or time after opening over, 'read' the guide explains (flexible date, or one the wording decides).
 function limit(name, pack, days, opened) {
-  const today = ymd(new Date()), p = pack >= '2000' ? pack : '', o = days >= 1 && days <= 60 && opened ? addDays(opened, days) : '', by = [p, o].filter(Boolean).sort()[0];
-  if (!by) return null;
-  const from = o ? opened : today, k = dateOf(name), egg = k === 'ddm' && hits(words(name)).find(g => g.kind === 'open').it === EGG, past = by >= today ? '' : o && o < today || k === 'dlc' ? 'bin' : 'read';
-  return { by, d: from, n: daysBetween(from, by), past, soft: !o && k !== 'dlc' && !egg, say: !past ? '' : past === 'bin' ? x(o && o < today ? 'binO' : 'bin') : `${x('over')} ${egg ? `${x('guide', L(EGG.f))}.` : L(R[k].x)}` };
+  const today = ymd(new Date()), k = dateOf(name), egg = k === 'ddm' && hits(words(name)).find(g => g.kind === 'open').it === EGG;
+  const p = pack >= '2000' ? pack : '', o = days >= 1 && days <= 60 && opened ? addDays(opened, days) : '', near = [p, o].filter(Boolean).sort()[0];
+  if (!near) return null;
+  const top = addDays(today, 14), cut = egg && near > top, by = cut ? top : near;   // eggs: two weeks at most, whatever the box says
+  const from = o ? opened : today, past = by >= today ? '' : egg || o && o < today || k === 'dlc' ? 'bin' : 'read';
+  return { by, d: from, n: daysBetween(from, by), past, cut, soft: !o && k !== 'dlc' && !egg, say: !past ? '' : past === 'bin' ? x(egg ? 'binE' : o && o < today ? 'binO' : 'bin') : `${x('over')} ${L(R[k].x)}` };
 }
 const packFields = id => `<label>${x('pack')}<input type="date" id="${id}p"></label><label>${x('after')}<input type="number" id="${id}x" min="1" max="60" inputmode="numeric"></label>`;
 // « I cooked it », for a name the app does not know: three days, or less when a long word is one letter away from a 48 h or 24 h one (« spagetti », « rizotto »).
@@ -169,6 +183,8 @@ export const thaw = z => { const l = store.get('frz', []), i = find(l, z); if (i
 const unfreeze = z => { const l = store.get('frz', []), i = find(l, z); if (i < 0) return false; l.splice(i, 1); store.set('frz', l); return true; };
 // « Eaten » is checked again at the very moment of the tap: the page may have been open since yesterday.
 export const out = (r, key) => { const l = store.get('track', []), i = find(l, r); if (i < 0 || key === 'e' && left(tracked().find(z => z.i === i))[3] < 0) return false; l.splice(i, 1); store.set('track', l); const s = store.get('saved', { e: 0, t: 0 }); s[key]++; store.set('saved', s); return true; };
+// A dish with meat, fish or egg goes in the coldest zone. In doubt, there too.
+const chill = r => { const i = r.rec ?? NAMES.get(norm(r.t).trim()); if (i !== undefined) return !REC[i].veg || REC[i].i.includes('egg'); const h = hits(words(r.t)); return !h.length || h.some(g => g.it.z === 'cold'); };
 const fmt = s => parse(s).toLocaleDateString(loc(), daysBetween(ymd(new Date()), s) > 180 ? { day: 'numeric', month: 'short', year: 'numeric' } : { weekday: 'short', day: 'numeric', month: 'short' });
 const day = s => fmt(s).replace(/\.$/, '');   // before a full stop
 const pill = s => Math.min(68, 16 + s.length * 7);
@@ -184,8 +200,8 @@ export function fridge(view, zoneArg) {
     const lab = pos => cold === pos ? L(Z.cold.n).split(' (')[0] : L([pos === 'top' ? 'Top shelf' : 'Bottom shelf', pos === 'top' ? 'Étagère du haut' : 'Étagère du bas']) + (cold === '?' ? (lang === 'fr' ? '\u00a0?' : '?') : '');
     const shelves = [['frz', 16, 66, L(Z.frz.n) + ' ★', ['frost', 'bread']], [shelf('top'), 90, 82, lab('top'), cold === 'top' ? ['chicken', 'fish', 'ham'] : ['yogurt', 'cheese']],
       ['mid', 180, 82, L(Z.mid.n), ['pot', 'cheese', 'yogurt']], [shelf('bottom'), 270, 82, lab('bottom'), cold === 'bottom' ? ['chicken', 'fish', 'ham'] : ['stew', 'butter']], ['crisp', 360, 64, L(Z.crisp.n), ['carrot', 'veg', 'salad']]];
-    // Opened fresh products belong in the coldest zone: off the map while we don't know where it is.
-    const open = rows.filter(r => r.k === 'open').slice(0, 3), home = rows.filter(r => r.k !== 'open').slice(0, 3);
+    // Opened fresh products, and dishes with meat, fish or egg, belong in the coldest zone: off the map while we don't know where it is.
+    const open = rows.filter(r => r.k === 'open' || chill(r)).slice(0, 3), home = rows.filter(r => r.k !== 'open' && !chill(r)).slice(0, 3);
     const onShelf = (id, s) => id === 'cold' ? open : s === 2 ? home : [];
     const svg = `<svg class="fr" viewBox="0 0 330 446" role="group" aria-label="${esc(t('mapT'))}"><rect x="30" y="430" width="40" height="16" rx="4" fill="#2B1238"/><rect x="258" y="430" width="40" height="16" rx="4" fill="#2B1238"/><rect width="330" height="438" rx="28" fill="#fff"/>
       ${shelves.map(([id, y, h, n, a], s) => `<g class="z${id === zone ? ' on' : ''}" data-z="${id}" tabindex="0" role="button" aria-label="${esc(n)}"><rect class="zb" x="16" y="${y}" width="212" height="${h}" rx="10"/><text x="26" y="${y + 18}">${esc(n)}</text>
@@ -227,10 +243,10 @@ export function fridge(view, zoneArg) {
       const open = $('#tt').value === 'open', raw = words(n).some(w => RAW.test(w) || /^(avocat|avocado)$/.test(w)), max = TYPES[rule]?.[0] || 0, show = !open || !!$('#tx').value;
       for (const s of ['#tp', '#tx']) { $(s).disabled = !open; $(s).parentNode.hidden = !open; }
       $('#td').disabled = $('#td').parentNode.hidden = !show; $('#tdn').textContent = open ? x('opened') : t('made');
-      const l = lim(); $('#tp').setCustomValidity(open && !l && !$('#tx').value ? x('label') : '');
-      $('#th').innerHTML = !n ? '' : ask ? `<b>${x('who')}</b>` : [l?.past ? `<b class="${l.past === 'bin' ? 'k-dlc' : ''}">${l.say}</b>` : l ? `${x('until')} <b>${day(l.by)}${l.m === undefined ? '' : `, ${x(l.m ? 'eve' : 'noon')}`}</b>.${l.at && !l.at.at ? ` ${x('noHour')}` : ''}` : '',
-        rule === 'open' && !(open && l) ? g ? `<b>${x('guide', esc(g.replace(/\.$/, '')))}.</b>` : g === '' ? `<b>${x('noDay')}</b>` : '' : '', mine === 'left' && $('#tt').value === 'left' && !rule ? x('kinds') : '', open && !l ? `${g === '' ? '' : x('label')} ${rule === 'open' && !raw ? x('made3') : ''}` : '',
-        !open && rule === 'open' ? x('only3') : '', l && !l.past && max && max < 3 && l.n > max ? `<b class="k-dlc">${x('longer', max === 1 ? '24 h' : '48 h')}</b>` : ''].filter(Boolean).join(' ');
+      const l = lim(); $('#tp').setCustomValidity(open && !l && !$('#tx').value ? tip(n) : '');
+      $('#th').innerHTML = !n ? '' : ask ? `<b>${x('who')}</b>` : [l?.past ? `<b class="${l.past === 'bin' ? 'k-dlc' : ''}">${l.say}</b>` : l ? `${x('until')} <b>${day(l.by)}${l.m === undefined ? '' : `, ${x(l.m ? 'eve' : 'noon')}`}</b>.${l.at && !l.at.at ? ` ${x('noHour')}` : ''}${l.cut ? ` ${x('eggs')}` : ''}` : '',
+        rule === 'open' && !(open && l) ? g ? `<b>${x('guide', esc(g.replace(/\.$/, '')))}.</b>` : g === '' ? `<b>${x('noDay')}</b>` : '' : '', mine === 'left' && $('#tt').value === 'left' && !rule ? x('kinds') : '', open && !l ? `${g === '' && !isCan(n) ? '' : tip(n)} ${rule === 'open' && !raw ? x('made3') : ''}` : '',
+        !open && rule === 'open' ? x('only3') : '', l && !l.past && max && max < 3 && l.n > max ? `<b class="k-dlc">${x('longer', max === 1 ? '24 h' : '48 h')}</b>` : '', open && tooLong(n, $('#tp').value, l) ? `<b class="k-dlc">${tooLong(n, $('#tp').value, l)}</b>` : ''].filter(Boolean).join(' ');
       return l;
     };
     hint();
@@ -253,7 +269,7 @@ export function fridge(view, zoneArg) {
       if (r.ask > 1) { store.set('q', r.t); return sheet(`${head(esc(r.t))}<p>${limit(r.t, r.by).say}</p><div class="acts"><a class="btn ghost" data-close href="#/check">${x('still')}</a></div>`, 'low'); }
       const d = sheet(`${head(x('askT', esc(r.t)))}<p>${x('askP')}</p><form class="form">${packFields('a')}<button class="btn">${x('askOk')}</button></form><p class="keepd" id="ah" aria-live="polite">${x('from', day(r.d))}</p><div class="acts a3"><button class="btn ghost" id="a3">${x('ask3')}</button></div>`, 'low');
       const set = (o, by) => { const l = store.get('track', []), undo = snap('track'), at = find(l, r); if (at >= 0) { Object.assign(l[at], o); store.set('track', l); } d.close(); d.remove(); render(true); land('#listT'); if (at < 0) return toast(x('stale')); toast(by < today ? `${r.t}${col()} ${t('toss')}` : `${r.t}${col()} ${t('eatBy')} ${fmt(by)}`, undo); };
-      const see = () => { const l = limit(r.t, $('#ap').value, Math.round(+$('#ax').value), r.d); $('#ap').setCustomValidity(l || $('#ax').value ? '' : x('label')); $('#ah').innerHTML = !l ? x('from', day(r.d)) : l.past ? `<b class="${l.past === 'bin' ? 'k-dlc' : ''}">${l.say}</b>` : `${x('until')} <b>${day(l.by)}</b>.`; return l; };
+      const see = () => { const l = limit(r.t, $('#ap').value, Math.round(+$('#ax').value), r.d); $('#ap').setCustomValidity(l || $('#ax').value ? '' : tip(r.t)); $('#ah').innerHTML = !l ? x('from', day(r.d)) : l.past ? `<b class="${l.past === 'bin' ? 'k-dlc' : ''}">${l.say}</b>` : `${x('until')} <b>${day(l.by)}</b>.${tooLong(r.t, $('#ap').value, l) ? ` <b class="k-dlc">${tooLong(r.t, $('#ap').value, l)}</b>` : ''}`; return l; };
       see(); d.querySelector('form').oninput = see;
       d.querySelector('form').onsubmit = e => { e.preventDefault(); const l = see(); if (!l || l.past === 'read') return $('#ap').focus(); set({ k: 'open', d: r.d, n: daysBetween(r.d, l.by), ok: 1, ...(l.soft && { soft: 1 }) }, l.by); };
       $('#a3').onclick = () => set({ k: 'left', n: 3, ok: 1 }, addDays(r.d, 3));
