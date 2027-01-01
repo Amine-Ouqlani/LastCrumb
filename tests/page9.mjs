@@ -1,5 +1,5 @@
 // Version 9, étape 1 : un essai par défaut, dans Edge. LC_PORT=8811 node tests/page.mjs [numéros…]   Sur la version 8 : LC_ROOT=<dossier v8> LC_PORT=8812
-import assert from 'assert';import {browser,page,B,wait,PORT} from './lib.mjs';const p=await browser(),only=process.argv.slice(2);let ko=0,okn=0;setTimeout(()=>{console.log('LONG');process.exit(1)},+process.env.LC_LONG||24e4);
+import assert from 'assert';import {browser,page,B,wait,PORT} from './lib.mjs';const p=await browser(),only=process.argv.slice(2);let ko=0,okn=0;setTimeout(()=>{console.log('LONG');process.exit(1)},(+process.env.LC_LONG||24e4)*(process.env.CI?4:1));
 export const D=k=>{const x=new Date();x.setDate(x.getDate()+k);return x.toLocaleDateString('sv')},T=(k,h,m=0)=>new Date(`${D(k)}T${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}`).getTime();
 const [PART,OF]=(process.env.LC_PART||'1/1').split('/').map(Number);let seen=0;
 async function run(n,name,seed,fn,o={}){if(seen++%OF!==PART-1)return;if(only.length&&!only.includes(n))return;const g=await page(p,{w:375,h:667,seed:{lang:'fr',...seed},url:B+(o.u?'#/'+o.u:''),...o});const js=g.js,h={g,js,get:k=>js(`return JSON.parse(localStorage.getItem('lc.${k}'))`),

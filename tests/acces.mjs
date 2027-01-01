@@ -1,7 +1,7 @@
 // Accessibilité, ce qu'une machine peut voir : noms, champs, titres, contrastes, tailles, clavier, texte agrandi, trois langues, clair et sombre.
 // Ce n'est pas un essai avec un vrai lecteur d'écran, ni une déclaration de conformité. node tests/acces.mjs [pages…]
 import { browser, page, seed, B, wait } from './lib.mjs';
-const p = await browser(); setTimeout(() => { console.log('LONG'); process.exit(1); }, 100e3); const t0 = Date.now(); let bad = 0; const seen = new Set();
+const p = await browser(); setTimeout(() => { console.log('LONG'); process.exit(1); }, (100e3)*(process.env.CI?4:1)); const t0 = Date.now(); let bad = 0; const seen = new Set();
 const ko = (k, what, l) => { const fresh = l.filter(z => !seen.has(what + z)); fresh.forEach(z => seen.add(what + z)); if (fresh.length) { bad += fresh.length; console.log('KO', k, what, fresh.slice(0, 12)); } };
 const probe = `await document.fonts.ready;document.getAnimations().forEach(a=>{try{a.finish()}catch{}});document.querySelectorAll('#view details').forEach(d=>d.open=true);await new Promise(r=>setTimeout(r,60));const vis=e=>e.checkVisibility({opacityProperty:true,visibilityProperty:true})&&e.getBoundingClientRect().width>1;const id=e=>((e.className?.baseVal??e.className)||e.tagName)+' « '+(e.innerText||e.getAttribute('aria-label')||e.outerHTML).trim().replace(/\\s+/g,' ').slice(0,44)+' »';const o={};
 const cv=document.createElement('canvas').getContext('2d',{willReadFrequently:true});const rgb=s=>{cv.clearRect(0,0,1,1);cv.fillStyle=s;cv.fillRect(0,0,1,1);const d=cv.getImageData(0,0,1,1).data;return[d[0],d[1],d[2],d[3]/255]};

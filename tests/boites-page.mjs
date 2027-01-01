@@ -1,4 +1,4 @@
-import {browser,TMP,page,B,wait} from './lib.mjs';import assert from 'assert';const p=await browser();setTimeout(()=>{console.log('LONG');process.exit(1)},57e3);
+import {browser,TMP,page,B,wait} from './lib.mjs';import assert from 'assert';const p=await browser();setTimeout(()=>{console.log('LONG');process.exit(1)},(57e3)*(process.env.CI?4:1));
 const D=k=>{const x=new Date();x.setDate(x.getDate()+k);return x.toLocaleDateString('sv')};
 const run=async(name,seed,fn)=>{const g=await page(p,{w:375,seed:{lang:'fr',...seed},url:B});try{await fn(g,async h=>{await g.js(`location.hash='#/${h}'`);await wait(500)},k=>g.js(`return JSON.parse(localStorage.getItem('lc.${k}'))`),async s=>{await g.js(`document.querySelector(${JSON.stringify(s)}).click()`);await wait(350)});const e=g.errs();console.log(e.length?'ERR':'ok ',name,e.join().slice(0,300))}catch(e){console.log('KO ',name,e.message.slice(0,300))}g.close()};
 await run('congélateur : 5 midis, session, rangement',{},async(g,go,get,click)=>{await go('cook/prep');await click('[data-o=fz]');let pr=await get('prep');assert(pr.fz&&!pr.two);assert.equal(pr.list.length,3);

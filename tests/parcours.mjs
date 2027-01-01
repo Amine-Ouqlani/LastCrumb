@@ -4,7 +4,7 @@ import assert from 'assert';
 import { browser, page, seed, B, wait } from './lib.mjs'; import os from 'os'; import path from 'path';
 const SHOT = process.env.LC_SHOT || path.join(os.tmpdir(), 'lc-');
 const p = await browser(), only = process.argv.slice(2); let ko = 0;
-const busy = new Set(); setTimeout(() => { console.log('LONG, KO en cours :', [...busy].join(' | ')); process.exit(1); }, 90e3);
+const busy = new Set(); setTimeout(() => { console.log('LONG, KO en cours :', [...busy].join(' | ')); process.exit(1); }, (90e3)*(process.env.CI?4:1));
 const D = k => { const x = new Date(); x.setDate(x.getDate() + k); return x.toLocaleDateString('sv'); }, MIN = 6e4;
 const KEY = { Tab: 9, Enter: 13 };
 let free = process.env.LC_PART ? 3 : 6; const line = [];   // six pages at a time: more of them starve each other

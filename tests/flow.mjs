@@ -1,4 +1,4 @@
-import {browser,page,seed,B,wait} from './lib.mjs';import assert from 'assert';const p=await browser();setTimeout(()=>{console.log('LONG');process.exit(1)},55e3);
+import {browser,page,seed,B,wait} from './lib.mjs';import assert from 'assert';const p=await browser();setTimeout(()=>{console.log('LONG');process.exit(1)},(55e3)*(process.env.CI?4:1));
 const T=async(n,f)=>{if(process.argv[2]&&!process.argv.slice(2).includes(n))return;try{await Promise.race([f(),wait(25e3).then(()=>{throw new Error('trop long')})]);console.log('OK ',n)}catch(e){console.log('KO ',n,String(e.message).slice(0,300))}};
 const ls=(g,k)=>g.js(`return JSON.parse(localStorage.getItem('lc.${k}'))`);
 const click=(g,s)=>g.js(`let e;for(let i=0;i<40&&!(e=document.querySelector(${JSON.stringify(s)}));i++)await new Promise(r=>setTimeout(r,100));if(!e)throw new Error('absent ${s.replace(/'/g,'')}');e.click();await new Promise(r=>setTimeout(r,150))`);

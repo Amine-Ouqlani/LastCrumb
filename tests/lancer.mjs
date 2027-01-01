@@ -11,7 +11,7 @@ const PY = process.platform === 'win32' ? 'python' : 'python3', bad = []; let po
 const run = job => new Promise(end => {
   const [t, part] = job.split(':'), at = Date.now(), py = t.endsWith('.py'), env = { ...process.env, LC_PORT: String(port += 2), PYTHONIOENCODING: 'utf8', ...(part ? { LC_PART: part } : {}), ...(EVENING.has(t) ? { LC_HOUR: '19' } : {}) }; let out = '';
   const c = spawn(py ? PY : process.execPath, [path.join(DIR, py ? t : t + '.mjs')], { cwd: path.join(DIR, '..'), env }); c.stdout.on('data', d => out += d); c.stderr.on('data', d => out += d);
-  c.on('close', code => { const ko = code || /^ *(KO|PAGE KO|LONG)/m.test(out); if (ko) bad.push(job); console.log(`${ko ? 'KO ' : 'ok '} ${job} (${Math.round((Date.now() - at) / 1000)} s)`); if (ko) console.log(out.split('\n').filter(l => /KO|Error|LONG|^\s+at .*tests/.test(l)).slice(0, 12).join('\n') || out.slice(-900)); end(); });
+  c.on('close', code => { const ko = code || /^ *(KO|PAGE KO|LONG)/m.test(out); if (ko) bad.push(job); console.log(`${ko ? 'KO ' : 'ok '} ${job} (${Math.round((Date.now() - at) / 1000)} s)`); if (ko) { const why = out.split('\n').filter(l => /KO|Error|LONG|^\s+at .*tests/.test(l)).slice(0, 12).join('\n') || out.slice(-900); console.log(why); if (process.env.GITHUB_ACTIONS) console.log(`::error title=${job.replace(':', ' ')}::${why.slice(0, 1500).replace(/%/g, '%25').replace(/\r?\n/g, '%0A')}`); } end(); });
 });
 const page = j => PAGE.includes(j.split(':')[0]), queue = jobs.slice().sort((a, b) => page(b) - page(a) || b.includes(':') - a.includes(':')), lanes = process.env.CI ? 2 : Math.max(2, Math.min(4, Math.floor(os.cpus().length / 3)));
 await Promise.all(Array.from({ length: lanes }, async () => { while (queue.length) await run(queue.shift()); }));

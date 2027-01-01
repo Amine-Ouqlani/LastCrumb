@@ -2,7 +2,7 @@
 import {execFileSync} from 'child_process';import path from 'path';import http from 'http';import fs from 'fs';import assert from 'assert';import {browser,page,B,wait,PORT} from './lib.mjs';
 const NEW=path.resolve(import.meta.dirname,'..')+'/';let v8=true;const read=(f,cb)=>{if(!v8)return fs.readFile(NEW+f,cb);try{cb(null,execFileSync('git',['show','06205a3:'+f.slice(1)],{cwd:NEW,maxBuffer:1e8,stdio:['ignore','pipe','ignore']}))}catch(e){cb(e)}};const M={js:'text/javascript',css:'text/css',html:'text/html',svg:'image/svg+xml',json:'application/json',woff2:'font/woff2',png:'image/png',webmanifest:'application/manifest+json'};
 http.createServer((q,r)=>{let f=q.url.split('?')[0];if(f==='/')f='/index.html';read(f,(e,b)=>{if(e){r.writeHead(404);return r.end()}r.writeHead(200,{'content-type':M[f.split('.').pop()]||'text/plain'});r.end(b)})}).listen(PORT);
-setTimeout(()=>{console.log('LONG');process.exit(1)},55e3);const p=await browser();const g=await page(p,{w:375,h:760,seed:{lang:'fr'},url:B});
+setTimeout(()=>{console.log('LONG');process.exit(1)},(55e3)*(process.env.CI?4:1));const p=await browser();const g=await page(p,{w:375,h:760,seed:{lang:'fr'},url:B});
 const go=async h=>{await g.js(`document.querySelector('dialog')?.close();location.hash='#/${h}'`);await wait(450)},cl=async s=>{await g.js(`const e=document.querySelector(${JSON.stringify(s)});if(!e)throw new Error('absent '+${JSON.stringify(s)});e.click()`);await wait(300)},get=k=>g.js(`return JSON.parse(localStorage.getItem('lc.${k}'))`);
 // --- la version en ligne écrit
 const add=async n=>{await g.js(`document.querySelector('#tn').value='${n}';document.querySelector('#tn').dispatchEvent(new Event('input',{bubbles:true}));document.querySelector('#add').requestSubmit()`);await wait(250)};

@@ -1,6 +1,6 @@
 // Les pages de la version 11, cliquées dans un vrai navigateur. node tests/v11-page.mjs [nom…] ; LC_SHOT=dossier/ pour garder des images
 import assert from 'assert'; import { browser, page, B, wait } from './lib.mjs';
-const p = await browser(), only = process.argv.slice(2), SHOT = process.env.LC_SHOT; let ko = 0; setTimeout(() => { console.log('LONG'); process.exit(1); }, 75e3);
+const p = await browser(), only = process.argv.slice(2), SHOT = process.env.LC_SHOT; let ko = 0; setTimeout(() => { console.log('LONG'); process.exit(1); }, (75e3)*(process.env.CI?4:1));
 const D = k => { const x = new Date(); x.setDate(x.getDate() + k); return x.toLocaleDateString('sv'); };
 async function run(name, seed, fn, o = {}) {
   if (only.length && !only.includes(name)) return;

@@ -54,6 +54,7 @@ def main():
     for state in ('DEAD', 'by hand'):
         for u, s, why in res:
             if s == state: print(f'{s:8} {why:22} {todo[u]:14} {u}')
+            if s == state == 'DEAD' and os.environ.get('GITHUB_ACTIONS'): print(f'::error title=Dead link::{why} in {todo[u]}: {u}')
     n = {s: sum(r[1] == s for r in res) for s in ('ok', 'by hand', 'DEAD')}; print(f"{len(res)} links: {n['ok']} ok, {n['by hand']} by hand, {n['DEAD']} dead"); return n['DEAD'] > 0
 
 

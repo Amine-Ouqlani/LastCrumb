@@ -1,4 +1,4 @@
-import {browser,page,seed,B,wait} from './lib.mjs';const p=await browser();setTimeout(()=>{console.log('LONG');process.exit(1)},56e3);
+import {browser,page,seed,B,wait} from './lib.mjs';const p=await browser();setTimeout(()=>{console.log('LONG');process.exit(1)},(56e3)*(process.env.CI?4:1));
 const D=k=>{const x=new Date();x.setDate(x.getDate()-k);return x.toLocaleDateString('sv')};const day=(a,b,c)=>({b:[{d:a,q:'n'}],l:[{d:b,q:'n'}],d:[{d:c,q:'n'}],ok:1});
 const log={};[0,1,2,3].forEach(i=>log[D(i)]=day('r36','r'+(i+1),'r14'));
 const probe=`await document.fonts.ready;const vis=e=>e.checkVisibility()&&e.getBoundingClientRect().width>1;const W=document.documentElement.clientWidth;const o={};

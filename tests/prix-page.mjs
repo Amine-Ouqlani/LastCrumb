@@ -1,5 +1,5 @@
 // « Où l'acheter ? » dans un vrai navigateur : LC_PORT=8811 node tests/page.mjs
-import assert from 'assert';import {browser,page,B,wait,PORT} from './lib.mjs';setTimeout(()=>{console.log('LONG');process.exit(1)},75e3);
+import assert from 'assert';import {browser,page,B,wait,PORT} from './lib.mjs';setTimeout(()=>{console.log('LONG');process.exit(1)},(75e3)*(process.env.CI?4:1));
 const p=await browser(),shop=[{k:'rice',q:[320,'g']},{k:'egg',q:[6,'']},{k:'tomato',q:[2,'can']},{k:'onion',q:[3,'']},{k:'garlic',q:[2,'clove']},{k:'couscous',q:[70,'g'],ok:true}];
 const g=await page(p,{w:375,seed:{lang:'fr',shop},url:B+'#/cook/list'}),T=s=>g.js(`return document.querySelector(${JSON.stringify(s)})?.innerText.replace(/\\u00a0/g,' ')??null`),cl=async s=>{await g.js(`const e=document.querySelector(${JSON.stringify(s)});if(!e)throw new Error('absent '+${JSON.stringify(s)});e.click()`);await wait(250)},get=k=>g.js(`return JSON.parse(localStorage.getItem('lc.${k}'))`),type=async v=>{await g.js(`const e=document.querySelector('#wq');e.value=${JSON.stringify(v)};e.dispatchEvent(new Event('input',{bubbles:true}))`);await wait(150)};
 await wait(700);
