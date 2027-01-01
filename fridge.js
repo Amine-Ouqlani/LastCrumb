@@ -1,12 +1,13 @@
 // The LastCrumb – my fridge: what is in it, until when, where to put it, and what to finish before leaving.
 import { Z, I, R, REC } from './data.js';
 import { kindOf } from './portion.js';
-import { $, store, lang, L, esc, norm, t, col, srcLine, rule, toast, snap, land, seg, field, art, loc, sheet, head, hhmm, page, calendar } from './ui.js';
+import { $, store, lang, L, esc, norm, t, col, srcLine, rule, toast, snap, land, seg, field, art, loc, sheet, head, hhmm, page, calendar, both } from './ui.js';
 import { ART } from './art.js';
 import { D } from './food.js';
 import { ymd, addDays, daysBetween, parse } from './nutri.js';
 
 const X = {
+  tapT: ['Cooked today? One tap is enough:', 'Cuit aujourd’hui ? Un appui suffit :'], monT: ['Your leftovers, month by month', 'Tes restes, mois par mois'], monM: ['Month', 'Mois'], monTop: ['What you throw away most: {n}. Cook a little less of it, or freeze it the same evening in a ★★★★ freezer.', 'Ce que tu jettes le plus : {n}. Cuisines-en un peu moins, ou congèle-le le soir même dans un congélateur ★★★★.'], monL: ['Counted on this phone only, from what you tap in the list.', 'Compté seulement sur ce téléphone, à partir de ce que tu touches dans la liste.'],
   addT: ['Add something', 'Ajouter quelque chose'], until: ['To eat by', 'À manger au plus tard'], thawed: ['In the fridge now', 'Passé au frigo'], goneD: ['Removed', 'Retiré'],
   tripT: ['Going away?', 'Tu pars ?'], tripL: ['Give the day you come back: the app lists what will not wait for you.', 'Donne ton jour de retour : l’appli liste ce qui ne t’attendra pas.'],
   back: ['I’m back on', 'Je reviens le'], eat: ['Finish before you leave', 'À finir avant de partir'],
@@ -42,21 +43,21 @@ function trip(rows) {
 export const TYPES = { left: [3, 'tLeft'], starch: [2, 'tStarch'], egg: [1, 'tEgg'], open: [0, 'tOpen'] };
 export const guess = name => {
   const ws = norm(name).split(/[^a-z]+/).filter(w => w.length > 2);
-  const hit = list => list.find(x => ws.some(w => norm(x.n.join(' ') + ' ' + x.k).split(/[^a-z]+/).includes(w)));
+  const hit = list => list.find(x => ws.some(w => norm(both(x.n) + ' ' + x.k).split(/[^a-z]+/).includes(w)));
   return (hit(I) || hit(Object.values(D)) || { a: 'pot' }).a;
 };
 // What a name says about the time it keeps. One source: the answers of « Still good? » (I). 48 h, 24 h or 3 days there is the same here;
 // a date on the pack, or no number of days at all, is « see the label »: no date is made up. When a name fits several answers, the strictest wins.
 const SAYS = { '48 h': 'starch', '24 h': 'egg', '3 days': 'left', 'In the fridge within 2 h': 'left' };
-const LINK = /^(les|des|aux|une|sur|avec|pour|dans|and|the|with|from|for|reste|restant|leftover|part|portion|maison|homemade|fait|faite|made|half|demi|moitie|cuit|cuite|cooked)$/;
+const LINK = /^(les|des|aux|une|sur|avec|pour|dans|and|the|with|from|for|reste|restant|leftover|part|portion|maison|homemade|fait|faite|sobra|resto|casero|casera|con|del|los|las|para|una|made|half|demi|moitie|cuit|cuite|cooked)$/;
 const one = w => /^(pates?|couscous)$/.test(w) ? w : w.replace(/oes$/, 'o').replace(/(?<=..)[sx]$/, '');   // « pate » is not « pates »
 const raw = s => norm(s).replace(/pommes? de terre/g, 'potato').split(/[^a-z]+/).filter(w => w.length > 2).map(one);
 const GUIDE = I.map(it => ({ it, w: new Set(raw(it.n.join(' ') + ' ' + it.k).filter(w => !LINK.test(w))), kind: SAYS[it.b[0]] || 'open' }));
-const EGGY = /^(mayo|mayonnaise|aioli|mousse|tiramisu)$/, RAW = /^(cru|crue|raw|sec|seche|dry|uncooked|sushi|sashimi|maki|ceviche|carpaccio|tartare)$/;
-const STARCHY = /^(riz|rice|risotto|paella|pilaf|biryani|pates|pasta|spaghetti|macaroni|mac|penne|tagliatelle|coquillette|farfalle|fusilli|nouille|noodle|ramen|vermicelle|lasagne|lasagna|ravioli|gnocchi|cannelloni|carbo|carbonara|bolo|bolognaise|bolognese|soupe|soup|veloute|potage|bouillon|broth|minestrone|gaspacho|gazpacho|puree|mash|mashed|potato|parmentier|polenta|semoule|couscous|boulgour|bulgur|taboule|tabbouleh|quinoa)$/;
+const EGGY = /^(mayonesa|mayo|mayonnaise|aioli|mousse|tiramisu)$/, RAW = /^(crudo|cruda|seco|seca|cru|crue|raw|sec|seche|dry|uncooked|sushi|sashimi|maki|ceviche|carpaccio|tartare)$/;
+const STARCHY = /^(arroz|fideo|tallarine|macarrone|espagueti|noqui|cuscu|sopa|caldo|pure|patata|riz|rice|risotto|paella|pilaf|biryani|pates|pasta|spaghetti|macaroni|mac|penne|tagliatelle|coquillette|farfalle|fusilli|nouille|noodle|ramen|vermicelle|lasagne|lasagna|ravioli|gnocchi|cannelloni|carbo|carbonara|bolo|bolognaise|bolognese|soupe|soup|veloute|potage|bouillon|broth|minestrone|gaspacho|gazpacho|puree|mash|mashed|potato|parmentier|polenta|semoule|couscous|boulgour|bulgur|taboule|tabbouleh|quinoa)$/;
 // Bought as it is, or cooked by you: these words settle it. « Poulet au curry » is a dish, « saumon fumé » and « yaourt aux fruits » are not.
-const PACK = /^(surgelee?|congelee?|frozen|conserve|bocal|jar|pesto|brique|bouteille|sachet|bagged|entamee?|ouverte?|opened|preparee?|traiteur|ready|pate)$/, HEAT = /^(cuit|cuite|cooked|roti|rotie|roast|roasted|grille|grillee|grilled|saute|sautee|poele|poelee|fried|braise|braisee|bouilli|boiled)$/;
-const DISH = /^(curry|chili|chilli|ragout|stew|gratin|quiche|tarte|pie|pizza|kebab|taco|takeaway|ratatouille|bourguignon|blanquette|cassoulet|tajine|tagine|yassa|mafe|colombo|rougail|dahl|dal|moussaka|tartiflette|hachi|aligot|omelette|frittata|crepe|pancake|croque|wok|casserole|cocotte|fajita|burrito|quesadilla|enchilada|goulash|keema|tikka|masala|teriyaki|satay|basquaise|piperade|shakshuka|chakchouka|menemen|kefta|keftas|boulette|meatball|gateau|cake|crumble|clafouti|farci|farcie|stuffed|frite|frie|brouille|scrambled|loubia|harira|feijoada|jollof)$/, BATTER = /pate a (crepe|pancake|gaufre)|batter/, TILE = /plat cuit|cooked dish/;
+const PACK = /^(congelado|congelada|abierto|abierta|envasado|envasada|lata|surgelee?|congelee?|frozen|conserve|bocal|jar|pesto|brique|bouteille|sachet|bagged|entamee?|ouverte?|opened|preparee?|traiteur|ready|pate)$/, HEAT = /^(cocido|cocida|asado|asada|frito|frita|cuit|cuite|cooked|roti|rotie|roast|roasted|grille|grillee|grilled|saute|sautee|poele|poelee|fried|braise|braisee|bouilli|boiled)$/;
+const DISH = /^(guiso|estofado|albondiga|curry|chili|chilli|ragout|stew|gratin|quiche|tarte|pie|pizza|kebab|taco|takeaway|ratatouille|bourguignon|blanquette|cassoulet|tajine|tagine|yassa|mafe|colombo|rougail|dahl|dal|moussaka|tartiflette|hachi|aligot|omelette|frittata|crepe|pancake|croque|wok|casserole|cocotte|fajita|burrito|quesadilla|enchilada|goulash|keema|tikka|masala|teriyaki|satay|basquaise|piperade|shakshuka|chakchouka|menemen|kefta|keftas|boulette|meatball|gateau|cake|crumble|clafouti|farci|farcie|stuffed|frite|frie|brouille|scrambled|loubia|harira|feijoada|jollof)$/, BATTER = /pate a (crepe|pancake|gaufre)|batter/, TILE = /plat cuit|cooked dish/;
 // A double letter left out or added is the same word: « mayonaise », « carrote ». No other spelling is guessed.
 const list = rx => rx.source.slice(2, -2).split('|').flatMap(w => w.includes('?') ? [w.replace(/.\?/, ''), w.replace('?', '')] : w), flat = w => w.replace(/(.)\1/g, '$1');
 const KNOWN = new Set([...[EGGY, RAW, STARCHY, PACK, HEAT, DISH, LINK].flatMap(list), ...GUIDE.flatMap(g => [...g.w])]), FLAT = new Map([...KNOWN].filter(w => w.length > 3).map(w => [flat(w), w]));
@@ -64,7 +65,7 @@ const words = s => raw(s).map(w => KNOWN.has(w) ? w : w.length > 3 && FLAT.get(f
 // A question of several words, or one no answer has in full (« pâtes d’hier », « sauce tomate ouverte »): the answers with the most of its words, then only those of the right kind. No other food.
 export const lookup = q => {
   const ws = [...new Set(norm(q).split(/[^a-z]+/).filter(w => w.length > 3 || w === 'riz').map(w => w.replace(/s$/, '')))], kd = kindName(q);
-  const l = GUIDE.map((g, i) => ({ i, kind: g.kind, s: ws.filter(w => norm(`${g.it.n.join(' ')} ${g.it.k} ${g.it.q || ''}`).split(/[^a-z]+/).some(z => z.startsWith(w))).length })).filter(o => o.s), near = l.some(o => o.kind === kd) ? l.filter(o => o.kind === kd) : l, top = Math.max(...near.map(o => o.s));
+  const l = GUIDE.map((g, i) => ({ i, kind: g.kind, s: ws.filter(w => norm(`${both(g.it.n)} ${g.it.k} ${g.it.q || ''}`).split(/[^a-z]+/).some(z => z.startsWith(w))).length })).filter(o => o.s), near = l.some(o => o.kind === kd) ? l.filter(o => o.kind === kd) : l, top = Math.max(...near.map(o => o.s));
   return near.filter(o => o.s === top).map(o => o.i);
 };
 export const answerKind = i => GUIDE[i].kind;
@@ -181,8 +182,24 @@ const find = (l, r) => { const same = z => JSON.stringify(z) === r.id; return l[
 export const frozen = () => store.get('frz', []).map((r, i) => ({ ...r, i, id: JSON.stringify(r) }));
 export const thaw = z => { const l = store.get('frz', []), i = find(l, z); if (i < 0) return false; const [r] = l.splice(i, 1); store.set('frz', l); const d = ymd(new Date()); track(r.t, 'left', d, 1, r.a, { rec: r.rec, box: 1, on: addDays(d, 1), eve: r.eve }); return true; };
 const unfreeze = z => { const l = store.get('frz', []), i = find(l, z); if (i < 0) return false; l.splice(i, 1); store.set('frz', l); return true; };
+// What became of each leftover, with its day: for « your month » and for the names offered in one tap. It starts on the day of version 11: nothing is made up for before.
+export const told = (o, name, n = 1) => { const l = store.get('hist', []), d = ymd(new Date()); for (let i = 0; i < n; i++) l.push({ d, o, t: name }); store.set('hist', l.slice(-600)); };
+// The names you write most often, then ordinary ones. Only what is cooked at home and known for sure: the time it keeps must not be a guess.
+const OFTEN = [['Rice', 'Riz'], ['Pasta', 'Pâtes'], ['Soup', 'Soupe'], ['Curry', 'Curry']];
+const usual = () => {
+  const c = new Map(); [...store.get('hist', []), ...store.get('track', [])].forEach(z => { const k = norm(z.t).trim(), o = c.get(k) || [0, z.t]; o[0]++; c.set(k, o); });
+  const names = [...[...c.values()].filter(z => z[0] > 1).sort((a, b) => b[0] - a[0]).map(z => z[1]), ...OFTEN.map(L)];
+  return names.filter((n, i) => ['left', 'starch', 'egg'].includes(kindName(n)) && names.findIndex(z => norm(z).trim() === norm(n).trim()) === i).slice(0, 4);
+};
+// One month of leftovers, in two numbers and one useful line. Never a reproach.
+const month = () => {
+  const l = store.get('hist', []); if (!l.length) return ''; const m = ymd(new Date()).slice(0, 7), name = k => parse(k + '-01').toLocaleDateString(loc(), { month: 'long', year: 'numeric' });
+  const rows = [...new Set([m, ...l.map(z => z.d.slice(0, 7))])].sort().reverse().slice(0, 3).map(k => { const z = l.filter(h => h.d.startsWith(k)), e = z.filter(h => h.o === 'e').length; return [k, e, z.length - e]; }).filter(r => r[1] + r[2]);
+  const bin = new Map(); l.filter(z => z.o === 't' && z.d >= addDays(ymd(new Date()), -62)).forEach(z => { const k = norm(z.t).trim(), o = bin.get(k) || [0, z.t]; o[0]++; bin.set(k, o); }); const top = [...bin.values()].sort((a, b) => b[0] - a[0])[0];
+  return `<h2>${x('monT')}</h2><table class="ntab mon"><thead><tr><th scope="col">${x('monM')}</th><th scope="col">${t('ate')}</th><th scope="col">${t('threw')}</th></tr></thead><tbody>${rows.map(r => `<tr><th scope="row">${name(r[0])}</th><td>${r[1]}</td><td>${r[2]}</td></tr>`).join('')}</tbody></table>${top?.[0] > 1 ? `<p class="tip">${x('monTop', esc(top[1]))}</p>` : ''}<p class="fine">${x('monL')}</p>`;
+};
 // « Eaten » is checked again at the very moment of the tap: the page may have been open since yesterday.
-export const out = (r, key) => { const l = store.get('track', []), i = find(l, r); if (i < 0 || key === 'e' && left(tracked().find(z => z.i === i))[3] < 0) return false; l.splice(i, 1); store.set('track', l); const s = store.get('saved', { e: 0, t: 0 }); s[key]++; store.set('saved', s); return true; };
+export const out = (r, key) => { const l = store.get('track', []), i = find(l, r); if (i < 0 || key === 'e' && left(tracked().find(z => z.i === i))[3] < 0) return false; l.splice(i, 1); store.set('track', l); told(key, r.t); const s = store.get('saved', { e: 0, t: 0 }); s[key]++; store.set('saved', s); return true; };
 // A dish with meat, fish or egg goes in the coldest zone. In doubt, there too.
 const chill = r => { const i = r.rec ?? NAMES.get(norm(r.t).trim()); if (i !== undefined) return !REC[i].veg || REC[i].i.includes('egg'); const h = hits(words(r.t)); return !h.length || h.some(g => g.it.z === 'cold'); };
 const fmt = s => parse(s).toLocaleDateString(loc(), daysBetween(ymd(new Date()), s) > 180 ? { day: 'numeric', month: 'short', year: 'numeric' } : { weekday: 'short', day: 'numeric', month: 'short' });
@@ -191,7 +208,7 @@ const pill = s => Math.min(68, 16 + s.length * 7);
 const at = (k, x, y, s) => `<svg x="${x}" y="${y}" width="${s}" height="${s}" viewBox="0 0 64 64">${ART[k]}</svg>`;
 export function fridge(view, zoneArg) {
   let cold = store.get('cold', '?'), zone = Z[zoneArg] ? zoneArg : 'cold';
-  const top = `<h2 id="listT">${t('trackT')}</h2><div id="rows"></div><section class="trip plain" id="trip"></section>`;
+  const top = `<h2 id="listT">${t('trackT')}</h2><div id="rows"></div><section class="trip plain" id="trip"></section><div class="tap1" role="group" aria-labelledby="tapT"><h3 id="tapT">${x('tapT')}</h3><div class="row" id="tap"></div></div>`;
   // `again`: only the list, the map and « Going away? » are drawn again. What is being typed in the form stays there.
   const render = again => {
     const today = ymd(new Date());
@@ -217,12 +234,15 @@ export function fridge(view, zoneArg) {
           <label>${t('type')}<select id="tt">${Object.entries(TYPES).map(([k, v]) => `<option value="${k}">${t(v[1])}</option>`).join('')}</select></label>
           ${packFields('t')}<label><span id="tdn">${t('made')}</span><input type="date" id="td" value="${today}" max="${today}" required></label>
           <button class="btn">${t('add')}</button><p class="keepd" id="th" aria-live="polite"></p></form></div>
-      <div id="map"></div><div class="in"><h2>${t('care')}</h2><ul class="care">${['care1', 'care2', 'care3', 'care4'].map(k => `<li>${t(k)}</li>`).join('')}</ul>${srcLine(['guide', 'fridge'])}</div>`;
+      <div id="map"></div><div class="in" id="mon"></div><div class="in"><h2>${t('care')}</h2><ul class="care">${['care1', 'care2', 'care3', 'care4'].map(k => `<li>${t(k)}</li>`).join('')}</ul>${srcLine(['guide', 'fridge'])}</div>`;
     $('#rows').innerHTML = `${rows.length ? `<ul class="items">${rows.map(r => { const [s, k] = left(r); return `<li>${art(r.a)}<span class="nm"><b>${esc(r.t)}</b>${r.ask ? `<button class="link askb" data-ask="${r.i}">${x(r.ask > 1 ? 'overB' : 'askG')}</button>` : `<span class="muted">${until(r)}</span>`}</span>
           <span class="left ${k}">${r.ask ? left(r)[2] : s}</span><span class="two-b">${left(r)[3] < 0 ? '' : `<button class="btn sm" data-e="${r.i}">${t('ate')}</button>`}<button class="btn sm ghost" data-t="${r.i}">${t('threw')}</button></span></li>`; }).join('')}</ul>` : `<p class="empty bare">${t('emptyTrack')}</p>`}
         ${fz.length ? `<h2>${x('frzT')}</h2><p>${x('frzL')}</p><ul class="items">${fz.map(r => `<li>${art(r.a || 'pot')}<span class="nm"><b>${esc(r.t)}</b><span class="muted">${x('since')} ${fmt(r.d)}</span></span><span class="two-b"><button class="btn sm" data-thaw="${r.i}">${x('thaw')}</button><button class="btn sm ghost" data-gone="${r.i}">${x('gone')}</button></span></li>`).join('')}</ul>${srcLine(['guide'])}` : ''}`;
     $('#map').innerHTML = map + (zone === 'frz' ? `<div class="in"><div class="rules">${rule('freeze')}</div></div>` : '');
     trip(rows); live(() => render(true));
+    const names = usual(); $('#tap').innerHTML = names.map((n, i) => `<button type="button" class="chip" data-tap="${i}">${esc(n)}</button>`).join(''); $('#mon').innerHTML = month(); $('#mon').hidden = !$('#mon').innerHTML;
+    // « Cooked today », and nothing else: for yesterday's dish there is the form. Without the hour, the day is counted from noon, the strict side.
+    $('#tap').onclick = e => { const b = e.target.closest('[data-tap]'); if (!b) return; const n = names[b.dataset.tap], k = kindName(n), c = cookedOn(k, 0), undo = snap('track'); track(n, k, c.d, 0, '', { ok: 1, ...(c.at && { at: c.at }) }); render(true); land('#listT'); toast(`${n}${col()} ${until(c)}`, undo, !e.detail, bell()); };
     if (again) { if ($('#td').value === $('#td').max) $('#td').value = today; $('#td').max = today; } else form();
     list(rows, fz);
   };
@@ -275,7 +295,7 @@ export function fridge(view, zoneArg) {
       $('#a3').onclick = () => set({ k: 'left', n: 3, ok: 1 }, addDays(r.d, 3));
     });
     // Every tap that removes something can be undone for a few seconds.
-    const act = (key, f, msg) => view.querySelectorAll(`[data-${key}]`).forEach(b => b.onclick = e => { const r = (key === 'thaw' || key === 'gone' ? fz : rows).find(r => r.i === +b.dataset[key]), undo = snap('track', 'saved', 'frz'), done = f(r); render(true); land('#listT'); done ? toast(`${msg}${col()} ${r.t}`, undo, !e.detail) : toast(x('stale')); });
+    const act = (key, f, msg) => view.querySelectorAll(`[data-${key}]`).forEach(b => b.onclick = e => { const r = (key === 'thaw' || key === 'gone' ? fz : rows).find(r => r.i === +b.dataset[key]), undo = snap('track', 'saved', 'frz', 'hist'), done = f(r); render(true); land('#listT'); done ? toast(`${msg}${col()} ${r.t}`, undo, !e.detail) : toast(x('stale')); });
     act('e', r => out(r, 'e'), t('ate')); act('t', r => out(r, 't'), t('threw')); act('thaw', thaw, x('thawed')); act('gone', unfreeze, x('goneD'));
     $('[data-seg=cold]').onclick = e => { const b = e.target.closest('button'); if (b) { cold = b.dataset.v; store.set('cold', cold); render(true); land(`[data-seg=cold] [data-v="${cold}"]`); } };
     const fr = $('.fr'), pick = e => { const g = e.target.closest('.z'); if (g) { const i = [...fr.querySelectorAll('.z')].indexOf(g); zone = g.dataset.z; render(true); view.querySelectorAll('.fr .z')[i].focus({ preventScroll: true }); } };

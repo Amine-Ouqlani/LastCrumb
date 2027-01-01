@@ -1,0 +1,25 @@
+// L'espagnol dit la même chose que l'anglais : rien d'oublié, mêmes nombres, mêmes minutes, mêmes quantités. node tests/langues.mjs
+import assert from 'assert'; import fs from 'fs'; import path from 'path';
+const R = path.resolve(import.meta.dirname, '..'), ES = (await import('../es.js')).default, { REC, ING } = await import('../data.js'), { F, D, UP } = await import('../food.js');
+const str = `'(?:[^'\\\\\\n]|\\\\.)*'|"(?:[^"\\\\\\n]|\\\\.)*"`, rx = new RegExp(`\\[\\s*(${str})\\s*,\\s*(${str})\\s*[\\],]`, 'g'), ev = s => (0, eval)(s), need = new Set();
+// every pair [English, French] written in the code
+for (const f of fs.readdirSync(R).filter(f => f.endsWith('.js') && !['sw.js', 'es.js', 'recipes.js', 'dish.js', 'art.js', 'nutri.js', 'cook.js'].includes(f))) for (const [a, b] of pairs(f)) need.add(a + '\n' + b);
+for (const [a, b] of pairs('cook.js')) if (/[A-Z ]/.test(a[0] + a)) need.add(a + '\n' + b);
+function pairs(f) { const s = fs.readFileSync(path.join(R, f), 'utf8'), l = []; let m; rx.lastIndex = 0; while (m = rx.exec(s)) { l.push([ev(m[1]), ev(m[2])]); rx.lastIndex = m.index + 1 + m[1].length; } return l; }
+for (const m of fs.readFileSync(path.join(R, 'help.js'), 'utf8').matchAll(new RegExp(`\\bN\\((${str}), (${str})\\)`, 'g'))) { need.add(ev(m[1]) + '\n' + ev(m[2])); assert.ok(ES[ev(m[1])], m[1]); }
+for (const r of REC) { need.add(r.n.join('\n')); r.s.forEach(s => need.add(s.join('\n'))); } for (const k in ING) need.add(ING[k].slice(0, 2).join('\n')); for (const d of Object.values(D)) { need.add(d.n.join('\n')); if (d.w) need.add(d.w.join('\n')); }
+const code = (a, b) => !/[ A-ZÀ-ÿ]/.test(a) && !/[ À-ÿ’]/.test(b) || a === b && !/ /.test(a) || /^https?:|VCALENDAR|^Toulouse,|^[\d%]+$|^#|^(whyF|spoon|teaspoon|porción congelada|huevo frito|App Store|HopHopFood|Cop1|Linkee|CIDJ.*|Supermarchés Match)$/.test(a) || /^(pomme|œuf|boîte|cuillère|c\. à s\.|potato|egg|stock cube|fried egg|frozen spinach portion|vegetable stock cube|beaten egg|grated carrot)/.test(a);
+const miss = [...need].map(z => z.split('\n')).filter(([a, b]) => a && !ES[a] && !code(a, b)).map(z => z[0]); if (process.argv[2] === 'voir') console.log([...need].map(z => z.split('\n')).filter(([a, b]) => a && !ES[a] && code(a, b)).map(z => z.join(' = ')).join('\n')); assert.deepEqual(miss, [], miss.length + ' textes sans espagnol');
+const num = s => (s.replace(/(\d)[,.](\d)/g, '$1$2').match(/\d+|½|★+|\{\w\}/g) || []).sort().join(' '), mins = s => (s.match(/\d min\b/g) || []).length; let n = 0;
+for (const [a, b] of Object.entries(ES)) { n++; if (/9 am to 5 pm/.test(a)) continue; const s = b.replace(/de (\d+) en \1 segundos/, '$1 segundos'); assert.equal(num(s), num(a), `nombres : ${a} → ${b}`); assert.equal(mins(b), mins(a), `minutes : ${a} → ${b}`); assert.equal(b.split('|').length, a.split('|').length, a); }
+// the sentence the kitchen clock looks for
+for (const r of REC) r.s.forEach(([a]) => { if (/Go straight to the next step/.test(a)) assert.match(ES[a], /Pasa enseguida al siguiente paso/); if (/no pink is left|No pink|no pink/.test(a)) assert.match(ES[a], /rosa/, a); if (/48 h/.test(a)) assert.match(ES[a], /48 h/); });
+// The same amounts for 2, 3 and 4 people: « ½ lata » must grow like « ½ can ». « A » and « one » are not numbers in either language.
+globalThis.localStorage ??= { getItem: () => null, setItem() {}, removeItem() {} }; globalThis.location ??= { hash: '', origin: '', pathname: '' }; globalThis.addEventListener ??= () => {}; globalThis.document ??= { addEventListener() {}, querySelector: () => null, querySelectorAll: () => [] }; globalThis.matchMedia ??= () => ({ matches: false });
+const ui = await import('../ui.js'), { scale, amount, aloud } = await import('../cook.js'), out = {}, clean = s => num(s.replace(/(\d)[\u202f ](\d{3})/g, '$1$2').replace(/de (\d+) en \1 segundos/, '$1 segundos').replace(/^1[.,]/, m => m));
+for (const l of ['en', 'fr', 'es']) { await ui.setLang(l); REC.forEach((r, i) => r.s.forEach((s, j) => { for (const p of [2, 3, 4]) (out[`${i}/${j} ×${p}`] ||= {})[l] = scale(ui.L(s), p); })); }
+const diff = Object.entries(out).filter(([, o]) => new Set(Object.values(o).map(clean)).size > 1); if (process.argv[2] === 'voir') console.log(diff.filter(([k]) => /×2/.test(k)).map(([k, o]) => k + '\n  ' + Object.values(o).join('\n  ')).join('\n')); assert.equal(diff.length, 0, diff.length + ' étapes dont les quantités diffèrent pour plusieurs : node tests/langues.mjs voir');
+assert.equal(amount([2, 'slice'], 1, 'bread'), '2 rebanadas'); assert.equal(amount([2, 'slice'], 1, 'ham'), '2 lonchas'); assert.equal(amount([1, 'slice'], 1, 'bread'), '1 rebanada');
+assert.equal(aloud('Añade ½ lata y ½ cubito, 5–6 min'), 'Añade media lata y medio cubito, 5 a 6 min');
+await ui.setLang('fr'); assert.equal(aloud('Ajoute ½ boîte et ½ cube, 5–6 min'), 'Ajoute une demi-boîte et un demi-cube, 5 à 6 min'); await ui.setLang('en'); assert.equal(aloud('Add ½ can, 5–6 min'), 'Add half can, 5 to 6 min');
+console.log(need.size, 'textes du code,', n, 'en espagnol. LANGUES OK'); process.exit(0);

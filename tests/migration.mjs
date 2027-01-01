@@ -1,0 +1,29 @@
+// Mise à jour réelle de la version 10.1 (celle en ligne) vers celle du dossier. La v10.1 est lue dans git (06205a3), sans rien modifier : node tests/lancer.mjs migration
+import {execFileSync} from 'child_process';import path from 'path';import http from 'http';import fs from 'fs';import assert from 'assert';import {browser,page,B,wait,PORT} from './lib.mjs';
+const NEW=path.resolve(import.meta.dirname,'..')+'/';let v8=true;const read=(f,cb)=>{if(!v8)return fs.readFile(NEW+f,cb);try{cb(null,execFileSync('git',['show','06205a3:'+f.slice(1)],{cwd:NEW,maxBuffer:1e8,stdio:['ignore','pipe','ignore']}))}catch(e){cb(e)}};const M={js:'text/javascript',css:'text/css',html:'text/html',svg:'image/svg+xml',json:'application/json',woff2:'font/woff2',png:'image/png',webmanifest:'application/manifest+json'};
+http.createServer((q,r)=>{let f=q.url.split('?')[0];if(f==='/')f='/index.html';read(f,(e,b)=>{if(e){r.writeHead(404);return r.end()}r.writeHead(200,{'content-type':M[f.split('.').pop()]||'text/plain'});r.end(b)})}).listen(PORT);
+setTimeout(()=>{console.log('LONG');process.exit(1)},55e3);const p=await browser();const g=await page(p,{w:375,h:760,seed:{lang:'fr'},url:B});
+const go=async h=>{await g.js(`document.querySelector('dialog')?.close();location.hash='#/${h}'`);await wait(450)},cl=async s=>{await g.js(`const e=document.querySelector(${JSON.stringify(s)});if(!e)throw new Error('absent '+${JSON.stringify(s)});e.click()`);await wait(300)},get=k=>g.js(`return JSON.parse(localStorage.getItem('lc.${k}'))`);
+// --- la version en ligne écrit
+const add=async n=>{await g.js(`document.querySelector('#tn').value='${n}';document.querySelector('#tn').dispatchEvent(new Event('input',{bubbles:true}));document.querySelector('#add').requestSubmit()`);await wait(250)};
+await go('fridge');for(const n of ['Riz','Mayo maison','Chili','Couscous'])await add(n);await g.js(`document.querySelector('#tn').value='Jambon';document.querySelector('#tn').dispatchEvent(new Event('input',{bubbles:true}));const z=document.querySelector('#tx');z.value=4;z.dispatchEvent(new Event('input',{bubbles:true}));document.querySelector('#add').requestSubmit()`);await wait(250);
+const t8=await get('track');assert.equal(t8.length,5);
+await go('cook/12');await cl('#rs');await cl('#fav');await go('cook');await g.js(`localStorage.setItem('lc.f','{"veg":true}');localStorage.setItem('lc.ing','["egg","rice","onion"]');localStorage.setItem('lc.saved','{"e":7,"t":1}')`);
+await go('cook/prep');await cl('[data-start="0"]');const pot8=await get('pot'),prep8=await get('prep');await go('cook/plan');const plan8=await get('plan');await go('cook/75');await cl('#go');await cl('#gn');const go8=await get('go');await wait(1200);
+const KEEP=['lang','track','saved','shop','ing','f','fav','plan','pot','prep','go'],was={};for(const k of KEEP)was[k]=JSON.stringify(await get(k));
+console.log('v10.1 : boîtes',pot8.boxes.length,'| ck',prep8.ck,'| cache',await g.js(`await navigator.serviceWorker.ready;return caches.keys()`));
+// --- la version 11 est publiée
+v8=false;await g.js(`navigator.serviceWorker.getRegistration().then(r=>r.update());return 1`);for(let i=0;i<40;i++){await wait(300);const k=await g.js('return caches.keys()').catch(()=>[]);if(k.join()==='lastcrumb-v11')break}await wait(1500);
+assert.equal((await g.js('return caches.keys()')).join(),'lastcrumb-v11');assert(await g.js(`return !!performance.getEntriesByType('resource').length&&!!document.querySelector('#view h1')`));
+for(const k of KEEP)assert.equal(JSON.stringify(await get(k)),was[k],'changé par la mise à jour : '+k);
+await go('fridge');const li=await g.js(`return [...document.querySelectorAll('.items li')].map(e=>e.innerText.replace(/\\s+/g,' '))`),D=k=>{const d=new Date();d.setDate(d.getDate()+k);return String(d.getDate())},of=n=>li.find(t=>t.includes(n));console.log('   ',li.join(' | '));
+for(const [n,k] of [['Riz',2],['Couscous',2],['Mayo',1],['Chili',3]])assert.match(of(n),new RegExp('jusqu’au \\S+ '+D(k)+' .*midi'));assert.match(of('Jambon'),new RegExp('jusqu’au \\S+ '+D(4)+' '));assert(!/midi/.test(of('Jambon')));
+await go('now');assert.equal(await g.js(`return document.querySelectorAll('.boxl li').length`),pot8.boxes.length);await cl('[data-pot=in]');const t9=await get('track');assert.equal(t9.length,5+pot8.boxes.length);assert(t9.slice(5).every(z=>z.at&&z.on));
+await go('cook/prep');assert.equal((await get('prep')).list.join(),prep8.list.join());assert(await g.js(`return !!document.querySelector('.hint')`));await go('cook/list');assert.equal(await g.js(`return document.querySelectorAll('.ticks li').length`),(await get('shop')).length);await go('cook/75');assert.match(await g.js(`return document.querySelector('#go').innerText`),/étape 2/);
+// le comparateur marche avec la liste venue de la v9, et prix.json suit le réseau
+await go('cook/list');await wait(500);await g.js(`const e=document.querySelector('#wq');e.value='lyon';e.dispatchEvent(new Event('input',{bubbles:true}));document.querySelector('[data-city="69123"]').click()`);await wait(600);assert(await g.js(`return !!document.querySelector('.lv .pr')`));
+const rf=fs.readFile;fs.readFile=(f,cb)=>rf(f,(e,b)=>cb(e,!e&&String(f).endsWith('prix.json')?Buffer.from(String(b).replace(/"date":"[^"]+"/,'"date":"2026-12-28"')):b));
+assert.equal(await g.js(`return (await (await fetch('prix.json')).json()).date`),'2026-12-28');
+// hors ligne : la v10 entière est en cache
+await g.send('Network.emulateNetworkConditions',{offline:true,latency:0,downloadThroughput:0,uploadThroughput:0});await g.go(B+'#/fridge');assert.match(await g.js(`return document.querySelector('.items').innerText`),/Riz/);await g.go(B+'?z#/cook/list');await wait(600);assert(await g.js(`return !!document.querySelector('.lv .pr')`));assert.equal(await g.js(`return (await (await fetch('prix.json')).json()).date`),'2026-12-28');
+assert.equal(g.errs().length,0,g.errs().join());console.log('MISE À JOUR v10.1 → v11 OK');process.exit(0);

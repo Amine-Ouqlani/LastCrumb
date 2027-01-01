@@ -1,7 +1,7 @@
 // The LastCrumb – « Where to buy it? », under the shopping list: the shops of your town, and what the list costs there.
 // Every price on screen says where and when it was read. What we do not know is said, never filled in.
 import { ING, ingName } from './data.js';
-import { $, store, lang, L, esc, norm, col, seg, euro, num, land } from './ui.js';
+import { $, store, lang, L, esc, norm, col, seg, euro, num, land, loc } from './ui.js';
 import { ymd } from './nutri.js';
 import { CHAIN, level, basket, needs, oldest } from './prices.js';
 
@@ -17,6 +17,7 @@ const X = {
   listAt: ['Your list at {n}', 'Ta liste chez {n}'], list: ['Your list', 'Ta liste'], one: ['One shop', 'Un magasin'], best: ['Two shops', 'Deux magasins'], shop: ['Shop', 'Magasin'], empty: ['Everything is ticked: nothing left to buy.', 'Tout est coché : plus rien à acheter.'],
   kn: ['{n} of {m} prices', '{n} prix sur {m}'], kn1: ['1 of {m} prices', '1 prix sur {m}'], range: ['Whole packs, as at the till. Not always the same range (organic, budget brand): compare the names.', 'Paquets entiers, comme en caisse. Pas toujours la même gamme (bio, premier prix) : compare les noms.'],
   less: ['{d} less than buying it all at {c}: go to {l}.', '{d} de moins que tout chez {c} : va chez {l}.'], eq: ['Only {d} less than buying it all at {c}: not worth the detour.', 'Seulement {d} de moins que tout chez {c} : le détour n’en vaut pas la peine.'], eq0: ['No lower price seen elsewhere: buy it all at {c}.', 'Pas de prix plus bas vu ailleurs : prends tout chez {c}.'],
+  up: ['France: +{n}% in a year, on {m} identical products.', 'En France : +{n} % en un an, sur {m} produits identiques.'], down: ['France: −{n}% in a year, on {m} identical products.', 'En France : −{n} % en un an, sur {m} produits identiques.'],
   rest: ['{n} more, seen in other chains: {a}', '{n} de plus, vus dans d’autres enseignes : {a}'], rest1: ['1 more, seen in another chain: {a}', '1 de plus, vu dans une autre enseigne : {a}'], and: [' and ', ' et '],
   big: ['you need {n}', 'il t’en faut {n}'],
   help: ['Too dear?', 'Trop cher ?'], ru: ['€1 meal', 'Repas à 1 €'], aid: ['Food aid', 'Les aides'],
@@ -28,7 +29,7 @@ const X = {
 // « à Le Mans » is « au Mans », « à Les Ulis » is « aux Ulis ».
 const au = s => lang === 'fr' ? s.replace(/([Àà]) Le(s?) (?=\p{Lu})/gu, (_, a, s) => (a === 'À' ? 'Au' : 'au') + (s && 'x') + ' ') : s;
 const x = (k, o = {}) => au(Object.entries(typeof o === 'object' ? o : { n: o }).reduce((s, [a, b]) => s.replace(`{${a}}`, () => b), L(X[k])));
-const day = s => new Date(s + 'T12:00').toLocaleDateString(lang === 'fr' ? 'fr-FR' : 'en-GB');
+const day = s => new Date(s + 'T12:00').toLocaleDateString(loc());
 const ext = (u, txt, cls = '') => `<a ${cls && `class="${cls}"`} href="${esc(u)}" target="_blank" rel="noopener">${txt}</a>`;
 const foodName = k => L(ingName(k === 'clentils' || k === 'redlentils' ? 'lentils' : k, k === 'clentils' ? 'can' : k === 'redlentils' ? 'g' : undefined));
 const size = (n, u) => u === 'pc' ? '' : n >= 1000 ? `${num(n / 1000, 2)}\u00a0${u === 'ml' ? 'l' : 'kg'}` : `${num(n, 0)}\u00a0${u}`;
@@ -39,15 +40,27 @@ const street = s => (s[1][0] === '~' ? `${L(['near', 'près de'])} ${s[1].slice(
 
 let D, mode = 'one', allC = false, open = new Set(), full = new Map();
 const read = async f => { const r = await fetch(f); if (!r.ok) throw 0; return r.json(); };
-const load = async () => D ||= await Promise.all([read('prix.json'), read('magasins.json')]);
+// The prices, the names of the towns, and only the shops of yours (one small file, kept by the service worker for the days without network).
+export const load = async () => D ||= await Promise.all([read('prix.json'), read('villes.json')]);
+const T1 = new Map(), shopsOf = async code => { if (!T1.has(code)) T1.set(code, await read(`villes/${code}.json`)); return T1.get(code); };
+// What a list costs at the till, all of it: whole packs in one shop, the packs only seen elsewhere, and fruit and vegetables at the high end of what was read. Foods without any price are named.
+export async function till(list) {
+  const [P] = await load(), today = ymd(new Date()), city = store.get('city', ''), old = P.date < oldest(today); if (old) return null;
+  let C = Object.keys(P.chains); if (city) try { const s = await shopsOf(city), l = C.filter(c => s[c]); if (l.length) C = l; } catch { /* no network: all the chains */ }
+  const pick = store.get('chain', ''), chain = C.includes(pick) ? pick : C.sort((a, b) => P.chains[a][0] - P.chains[b][0])[0];
+  return { chain: CHAIN[chain], cost: l => {
+    const b = basket(P, l, chain, C, city, today), N = new Map(needs(l).map(o => [o.k, o])), lost = b.none.filter(z => !z.other).map(z => z.k); let sum = b.total + b.none.reduce((t, z) => t + (z.other?.cost || 0), 0);
+    for (const k of b.veg) { const v = P.veg[k], o = N.get(k); if (v[4] < oldest(today)) lost.push(k); else sum += v[2] * (v[0] === 'pc' ? o.by === 'pc' ? Math.max(1, o.n) : 1 : o.by === 'pc' ? .2 * o.n : Math.max(.1, o.n / 1000)); }
+    return { sum, lost: lost.map(k => foodName(k)) }; } };
+}
 
 export async function where(el) {
-  let P, M;
-  try { [P, M] = await load(); } catch { if (el.isConnected) el.innerHTML = `<h2>${x('h')}</h2><p class="empty">${x('err')}</p>`; return; }
+  let P, M, shops; const code = store.get('city', '');
+  try { [P, M] = await load(); if (M.v[code]) shops = await shopsOf(code); } catch { if (el.isConnected) el.innerHTML = `<h2>${x('h')}</h2><p class="empty">${x('err')}</p>`; return; }
   if (!el.isConnected) return;
-  const code = store.get('city', ''), town = M.v[code], today = ymd(new Date());
-  if (!town) return choose(el, M);
-  const [name, shops] = town, T = esc(name), list = store.get('shop', []).filter(z => !z.ok && ING[z.k]);
+  const name = M.v[code], today = ymd(new Date());
+  if (!name) return choose(el, M);
+  const T = esc(name), own = store.get('shop', []).filter(z => !z.ok && z.t).map(z => z.t), list = store.get('shop', []).filter(z => !z.ok && ING[z.k]);
   const old = P.date < oldest(today), lv = old ? [] : level(P, shops), C = lv.map(z => z.c), other = Object.keys(shops).filter(c => !C.includes(c) && CHAIN[c]);
 
   // ---------- 1. the chains of the town ----------
@@ -71,8 +84,9 @@ export async function where(el) {
     const pick = store.get('chain', ''), c = C.includes(pick) ? pick : good[0], b = all.find(z => z[0] === c)[1], n = CHAIN[c];
     const when = z => ext(`https://prices.openfoodfacts.org/prices/${z.id}`, `${z.local ? x('here', { n: T, d: day(z.date) }) : z.city ? x('there', { n: esc(z.city), d: day(z.date) }) : x('nowhere', { d: day(z.date) })}<span class="vh">. ${x('proof')}</span>`);
     const fold = (k, h, body) => `<details class="fold" data-c="${k}" ${open.has(k) ? 'open' : ''}><summary>${h}</summary>${body}</details>`;
+    const move = k => { const v = P.trend?.[k]; return v && Math.abs(v[0]) > 2 ? `<br>${x(v[0] > 0 ? 'up' : 'down', { n: Math.abs(v[0]), m: v[1] })}` : ''; };
     const N = new Map(needs(list).map(o => [o.k, o])), big = z => { const o = N.get(z.k); return o?.by === 'g' && o.n && z.n * z.size >= 2 * o.n ? ` (${x('big', size(Math.round(o.n), z.unit))})` : ''; };
-    const line = (z, who) => `<li><span class="pn"><b>${esc(foodName(z.k))}</b><span><span lang="fr">${z.n > 1 ? `${z.n} × ` : ''}${esc(z.name)}</span>${z.unit === 'pc' ? '' : `, ${size(z.size, z.unit)}`}${big(z)}</span><small>${who ? `${CHAIN[z.chain]}, ` : ''}${when(z)}</small></span><span class="pc"><b>${euro(z.cost)}</b><small>${per(z)}</small></span></li>`;
+    const line = (z, who) => `<li><span class="pn"><b>${esc(foodName(z.k))}</b><span><span lang="fr">${z.n > 1 ? `${z.n} × ` : ''}${esc(z.name)}</span>${z.unit === 'pc' ? '' : `, ${size(z.size, z.unit)}`}${big(z)}</span><small>${who ? `${CHAIN[z.chain]}, ` : ''}${when(z)}${move(z.k)}</small></span><span class="pc"><b>${euro(z.cost)}</b><small>${per(z)}</small></span></li>`;
     const veg = b.veg.map(k => [k, P.veg[k]]).filter(([, v]) => v[4] >= oldest(today)), lost = b.veg.filter(k => !veg.some(v => v[0] === k));
     // Both ways of shopping are about the SAME foods: those with a price in the shop chosen. The rest is counted apart, in both.
     const sev = mode === 'best' && C.length > 1, rows = sev ? b.best : b.one, rest = b.none.filter(z => z.other).map(z => z.other), gone = [...b.none.filter(z => !z.other).map(z => z.k), ...lost], of = b.of + lost.length;
@@ -81,7 +95,7 @@ export async function where(el) {
       ${rows.length ? `<p class="wtot" aria-live="polite"><b>${euro(sum(rows))}</b> <b>${known(b)}</b></p>` : ''}${sev && rows.length ? `<p>${d < .005 ? x('eq0', { c: n }) : x(d <= b.total * .05 ? 'eq' : 'less', { d: `<b>${euro(d)}</b>`, c: n, l: names([...new Set(b.best.map(z => z.chain))].map(k => CHAIN[k])) })}</p>` : ''}
       ${rows.length && rows.some(z => !z.local) ? `<p>${x(rows.some(z => z.local) ? 'away1' : 'away', T)}</p>` : ''}${rows.length && b.veg.length ? `<p>${x('noVeg', b.veg.map(k => esc(foodName(k).toLowerCase())).join(', '))}</p>` : ''}
       ${rows.length * 2 < of ? `<p>${x('little')}</p>` : ''}
-      ${rows.length ? `<ul class="wp">${rows.map(z => line(z, sev)).join('')}</ul>` : ''}${rest.length ? fold('rest', x(rest.length > 1 ? 'rest' : 'rest1', { n: rest.length, a: euro(sum(rest)) }), `<ul class="wp">${rest.map(z => line(z, true)).join('')}</ul>`) : ''}${gone.length ? `<p class="gone"><b>${x('noneB')}${col()}</b> ${gone.map(k => esc(foodName(k))).join(', ')}</p>` : ''}
+      ${rows.length ? `<ul class="wp">${rows.map(z => line(z, sev)).join('')}</ul>` : ''}${rest.length ? fold('rest', x(rest.length > 1 ? 'rest' : 'rest1', { n: rest.length, a: euro(sum(rest)) }), `<ul class="wp">${rest.map(z => line(z, true)).join('')}</ul>`) : ''}${gone.length + own.length ? `<p class="gone"><b>${x('noneB')}${col()}</b> ${[...gone.map(k => esc(foodName(k))), ...own.map(esc)].join(', ')}</p>` : ''}
       ${veg.length ? fold('veg', x('vegT', veg.length), `<p>${x('vegL')}</p><ul class="wp">${veg.map(([k, v]) => `<li><span class="pn"><b>${esc(foodName(k))}</b><small>${x('rd', v[3])}</small></span><span class="pc"><b>${v[1] === v[2] ? euro(v[1]) : x('btw', { a: euro(v[1]), b: euro(v[2]) })}</b><small>${v[0] === 'pc' ? L(['each', 'l’unité']) : L(['a kilo', 'le kilo'])}</small></span></li>`).join('')}</ul>`) : ''}${rows.length || rest.length ? `<p class="fine">${x('range')}</p>` : ''}${help}</div>`;
   } else if (C.length) mid = `<div class="wlist"><h3>${x('list')}</h3><p>${x('empty')}</p></div>`;
 
@@ -101,7 +115,7 @@ const shopsNear = (shops, at) => Object.values(shops).flat().some(s => far(at, [
 
 function choose(el, M, again) {
   el.innerHTML = `<h2>${x('h')}</h2><p>${x('l')}</p><form class="wpick"><label class="lab">${x('town')}<input type="search" id="wq" placeholder="${x('ph')}" autocomplete="off" spellcheck="false"></label><div id="wout" aria-live="polite"></div>${again ? `<button type="button" class="link" id="wback">${L(['Cancel', 'Annuler'])}</button>` : ''}</form>`;
-  const all = Object.entries(M.v).map(([c, [n]]) => [c, n, norm(n).replace(/[^a-z]+/g, ' ')]), out = $('#wout');
+  const all = Object.entries(M.v).map(([c, n]) => [c, n, norm(n).replace(/[^a-z]+/g, ' ')]), out = $('#wout');
   const find = () => { const w = norm($('#wq').value).replace(/[^a-z]+/g, ' ').trim().replace(/\bst\b/g, 'saint').replace(/\bste\b/g, 'sainte'); return w ? all.filter(z => (' ' + z[2]).includes(' ' + w)).sort((a, b) => a[2].indexOf(w) - b[2].indexOf(w) || a[2].length - b[2].length) : []; };
   const go = c => { store.set('city', c); allC = false; open.clear(); full.clear(); where(el).then(() => land('#where h2')); };
   const draw = () => { const f = find(), l = f.slice(0, 6), m = f.length - l.length; out.innerHTML = l.length ? `<div class="row">${l.map(z => `<button type="button" class="chip" data-city="${z[0]}">${esc(z[1])}${all.some(o => o !== z && o[1] === z[1]) ? ` (${z[0].slice(0, 2)})` : ''}</button>`).join('')}</div>${m ? `<p class="fine">${x(m > 1 ? 'moreT' : 'moreT1', m)}</p>` : ''}` : $('#wq').value.trim() ? `<p class="empty">${x('noT')}</p>` : ''; out.querySelectorAll('[data-city]').forEach(b => b.onclick = () => go(b.dataset.city)); };

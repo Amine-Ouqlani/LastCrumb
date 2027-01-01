@@ -4,7 +4,7 @@ import { F, D, DC } from './food.js';
 import { parts, macro } from './portion.js';
 import { live } from './fridge.js';
 import { SIZE, SLOTS, ymd, addDays, weekOf, parse, meals, daySum, count, plate, isVeg, week as results, ideas, similar } from './nutri.js';
-import { $, store, lang, L, esc, norm, num, t, col, srcLine, toast, seg, field, art, dish, plateSvg, PLATE, sheet, head, loc } from './ui.js';
+import { $, store, lang, L, esc, norm, num, t, col, srcLine, toast, seg, field, art, dish, plateSvg, PLATE, sheet, head, loc, both } from './ui.js';
 
 // Recipes can be logged like any dish: one portion, with the real amounts of the recipe.
 const RP = REC.map((r, i) => ({ ...r, p: parts(i), k: '' }));
@@ -75,7 +75,7 @@ function picker(slot, done) {
     <div class="grid" id="dg" aria-live="polite"></div><button class="btn ghost" id="dn">${t('compose')}</button>`);
   const draw = () => {
     const q = norm($('#dq').value.trim()).split(/\s+/).filter(Boolean);
-    const ids = q.length ? Object.keys(all).filter(k => { const s = norm([].concat(all[k].n).join(' ') + ' ' + (all[k].k || '')); return q.every(w => s.includes(w)); }) : c === 'recent' ? rec : c === 'mine' ? Object.keys(mine) : Object.keys(all).filter(k => all[k].c === c);
+    const ids = q.length ? Object.keys(all).filter(k => { const s = norm((Array.isArray(all[k].n) ? both(all[k].n) : all[k].n) + ' ' + (all[k].k || '')); return q.every(w => s.includes(w)); }) : c === 'recent' ? rec : c === 'mine' ? Object.keys(mine) : Object.keys(all).filter(k => all[k].c === c);
     const list = me.veg ? [...ids.filter(k => isVeg(all[k])), ...ids.filter(k => !isVeg(all[k]))] : ids;
     $('#dg').innerHTML = list.length ? list.map(k => `<button class="tile c-${all[k].c}" data-id="${k}">${pic(k, all[k])}<b>${esc(L(all[k].n))}</b></button>`).join('') : `<p class="empty">${t('noDish')}</p>`;
     $('#dc').querySelectorAll('.chip').forEach(b => b.setAttribute('aria-pressed', !q.length && b.dataset.c === c));
@@ -92,7 +92,7 @@ function composer(slot, name, done) {
   const sel = new Set();
   const d = sheet(`${head(t('compose'))}<p class="muted">${t('composeL')}</p>
     <form id="cf"><label class="lab">${t('dishName')}<input id="cn" maxlength="40" value="${esc(name)}" autocomplete="off"></label>
-    ${GR.map(([k, g]) => `<h3>${t(k)}</h3><div class="row wrap">${Object.entries(F).filter(([id, f]) => f[5] && (id === 'shrimp' ? k === 'gpr' : g.includes(f[3]))).map(([id, f]) => `<button type="button" class="chip" data-f="${id}" aria-pressed="false">${esc(f[lang === 'fr' ? 6 : 5])}</button>`).join('')}</div>`).join('')}
+    ${GR.map(([k, g]) => `<h3>${t(k)}</h3><div class="row wrap">${Object.entries(F).filter(([id, f]) => f[5] && (id === 'shrimp' ? k === 'gpr' : g.includes(f[3]))).map(([id, f]) => `<button type="button" class="chip" data-f="${id}" aria-pressed="false">${esc(L([f[5], f[6]]))}</button>`).join('')}</div>`).join('')}
     <button class="btn stick">${t('save')}</button></form>`);
   $('#cf').onclick = e => { const b = e.target.closest('[data-f]'); if (!b) return; const f = b.dataset.f; sel.has(f) ? sel.delete(f) : sel.add(f); b.setAttribute('aria-pressed', sel.has(f)); };
   $('#cf').onsubmit = e => {
@@ -180,8 +180,8 @@ function me(view) {
     <div class="form"><label>${t('age')}<input id="pa" type="number" inputmode="numeric" min="12" max="99" value="${m.age ?? ''}"></label>
     <label>${t('cm')}<input id="pc" type="number" inputmode="numeric" min="120" max="220" value="${m.cm ?? ''}"></label>
     <label>${t('kg')}<input id="pk" type="number" inputmode="decimal" step="0.5" min="30" max="250" value="${m.kg ?? ''}"></label></div>
-    <h3>${t('sex')}</h3>${seg('sex', [['f', t('sexf')], ['m', t('sexm')], ['x', t('sexx')]], m.sex || 'x', t('sex'))}<p class="fine">${t('sexL')}</p>
-    <h3>${t('act')}</h3>${seg('act', [['l', t('actl')], ['m', t('actm')], ['h', t('acth')]], m.act || 'l', t('act'))}<p class="fine">${t('actL')}</p>
+    <h2 class="h3">${t('sex')}</h2>${seg('sex', [['f', t('sexf')], ['m', t('sexm')], ['x', t('sexx')]], m.sex || 'x', t('sex'))}<p class="fine">${t('sexL')}</p>
+    <h2 class="h3">${t('act')}</h2>${seg('act', [['l', t('actl')], ['m', t('actm')], ['h', t('acth')]], m.act || 'l', t('act'))}<p class="fine">${t('actL')}</p>
     <label class="toggle"><input type="checkbox" id="pv" ${m.veg ? 'checked' : ''}>${t('vegMe')}</label>
     <button class="btn">${t('saveMe')}</button></form>
     <p class="muted read">${t('method4')}</p><button class="btn ghost" id="er">${t('erase')}</button></div>`;

@@ -49,11 +49,22 @@ export const kindOf = i => { const r = REC[i]; return CANNED(r) || r.wet || r.sw
 
 // ---------- who can eat it ----------
 const ALG = {
-  gluten: [['Gluten', 'Gluten'], ['pasta', 'bread', 'couscous', 'bulgur', 'noodles', 'tortilla', 'pita', 'flour', 'gnocchi', 'oats', 'sausage', 'soy', 'powder'], /soy sauce|baking powder|\b(bread|toast|tortillas?|pita|wrap|flour|breadcrumbs)\b/i], milk: [['Milk', 'Lait'], ['cheese', 'milk', 'yogurt', 'cream', 'feta', 'mozza', 'goat', 'butter', 'pesto', 'choc', 'sausage', 'ham'], /\b(yogurt|cheese|chocolate|cream)\b/i], egg: [['Egg', 'Œuf'], ['egg'], /\bmayo/i],
+  gluten: [['Gluten', 'Gluten'], ['pasta', 'bread', 'couscous', 'bulgur', 'noodles', 'tortilla', 'pita', 'flour', 'gnocchi', 'oats', 'sausage', 'soy', 'powder'], /stock|½ sachet|soy sauce|baking powder|\b(bread|toast|tortillas?|pita|wrap|flour|breadcrumbs)\b/i], milk: [['Milk', 'Lait'], ['cheese', 'milk', 'yogurt', 'cream', 'feta', 'mozza', 'goat', 'butter', 'pesto', 'choc', 'sausage', 'ham', 'gnocchi'], /\b(yogurt|cheese|chocolate|cream)\b/i], egg: [['Egg', 'Œuf'], ['egg', 'gnocchi'], /\bmayo/i],
   fish: [['Fish', 'Poisson'], ['tuna', 'sardine', 'mackerel', 'fish', 'salmon']], shrimp: [['Shellfish', 'Crustacés'], ['shrimp']], peanut: [['Peanut', 'Arachide'], ['peanut']], nuts: [['Nuts', 'Fruits à coque'], ['nuts', 'pesto'], /\bnuts\b/i],
-  soy: [['Soya', 'Soja'], ['tofu', 'noodles', 'choc', 'sausage', 'soy'], /soy sauce/i], sesame: [['Sesame', 'Sésame'], ['houmous']], mustard: [['Mustard', 'Moutarde'], ['mackerel', 'sausage', 'mustard'], /mustard/i], celery: [['Celery', 'Céleri'], ['sausage'], /stock/i],
+  soy: [['Soya', 'Soja'], ['tofu', 'noodles', 'choc', 'sausage', 'soy'], /soy sauce|chocolate/i], sesame: [['Sesame', 'Sésame'], ['houmous']], mustard: [['Mustard', 'Moutarde'], ['mackerel', 'sausage', 'mustard'], /mustard|mayo|curry|colombo/i], celery: [['Celery', 'Céleri'], ['sausage'], /stock|½ sachet/i],
+  sulph: [['Sulphites', 'Sulfites'], ['shrimp', 'raisin', 'mustard'], /mustard/i],
 };
-export const allergens = i => { const r = REC[i], s = r.s.map(z => z[0]).join(' '); return Object.values(ALG).filter(([, l, rx]) => r.i.some(k => l.includes(k)) || rx?.test(s)).map(a => a[0]); };
+// Read on real labels (Open Food Facts, 100 stock cubes sold in France, 1 January 2027): besides celery and gluten, some brands contain or may contain these.
+const CUBE = ['milk', 'egg', 'soy', 'mustard'], cube = r => r.s.some(z => /stock|½ sachet/i.test(z[0]));
+export const ALGS = Object.fromEntries(Object.entries(ALG).map(([k, a]) => [k, a[0]]));
+const keysOf = i => { const r = REC[i], s = r.s.map(z => z[0]).join(' '); return Object.keys(ALG).filter(k => { const [, l, rx] = ALG[k]; return r.i.some(z => l.includes(z)) || rx?.test(s); }); };
+export const allergens = i => keysOf(i).map(k => ALG[k][0]);
+// What the stock cube alone may add, depending on the brand.
+export const cubes = i => cube(REC[i]) ? CUBE.filter(k => !keysOf(i).includes(k)).map(k => ALG[k][0]) : [];
+// « I avoid… »: the allergens of that list this recipe has, or may have. In doubt it counts as having them. Never the same thing as « safe ».
+export const holdsAny = (i, no) => no?.length ? [...keysOf(i), ...(cube(REC[i]) ? CUBE : [])].filter((k, j, l) => no.includes(k) && l.indexOf(k) === j) : [];
+export const foodHas = (k, no) => !!no?.some(a => ALG[a]?.[1].includes(k));
+export const MEAT = new Set(['tuna', 'sardine', 'mackerel', 'fish', 'salmon', 'shrimp', 'ham', 'lardons', 'sausage', 'chicken', 'mince']);
 const ANIMAL = new Set(['egg', 'cheese', 'milk', 'yogurt', 'cream', 'feta', 'mozza', 'goat', 'butter', 'pesto', 'honey', 'choc', 'tuna', 'sardine', 'mackerel', 'fish', 'salmon', 'shrimp', 'ham', 'lardons', 'sausage', 'chicken', 'mince']);
 export const vegan = r => !r.i.some(k => ANIMAL.has(k));
 export const pork = r => r.i.some(k => ['ham', 'lardons', 'sausage'].includes(k));

@@ -1,0 +1,15 @@
+import {browser,page,seed,B,wait} from './lib.mjs';const p=await browser();setTimeout(()=>{console.log('LONG');process.exit(1)},56e3);
+const D=k=>{const x=new Date();x.setDate(x.getDate()-k);return x.toLocaleDateString('sv')};const day=(a,b,c)=>({b:[{d:a,q:'n'}],l:[{d:b,q:'n'}],d:[{d:c,q:'n'}],ok:1});
+const log={};[0,1,2,3].forEach(i=>log[D(i)]=day('r36','r'+(i+1),'r14'));
+const probe=`await document.fonts.ready;const vis=e=>e.checkVisibility()&&e.getBoundingClientRect().width>1;const W=document.documentElement.clientWidth;const o={};
+const lines=e=>{const r=document.createRange();r.selectNodeContents(e);const ys=[];for(const q of r.getClientRects()){if(q.width>1&&!ys.some(y=>Math.abs(y-q.bottom)<9))ys.push(q.bottom)}return ys.length};
+o.btn2=[...document.querySelectorAll('.btn,.chip,.seg>*,.jump a,.seas>*,.link,.tabs a span')].filter(e=>vis(e)&&lines(e)>1).map(e=>e.innerText.slice(0,60));
+o.grp=[...document.querySelectorAll('.seg,.acts')].filter(e=>vis(e)&&!e.matches('.col')&&new Set([...e.children].map(c=>Math.round(c.getBoundingClientRect().top/12))).size>1).map(e=>[...e.children].map(c=>c.innerText).join('|').slice(0,110));
+o.side=[...document.querySelectorAll('#view *,dialog *')].filter(e=>vis(e)&&/auto|scroll/.test(getComputedStyle(e).overflowX)&&e.scrollWidth>e.clientWidth+1).map(e=>e.className);
+if(document.documentElement.scrollWidth>W)o.page=document.documentElement.scrollWidth;
+const th={},xs={};for(const e of document.querySelectorAll('#view *,header *,nav *')){if(e.closest('svg'))continue;const n=[...e.childNodes].find(n=>n.nodeType===3&&n.textContent.trim());if(!n||!vis(e))continue;const c=getComputedStyle(e),f=parseFloat(c.fontSize);if((f<16&&+c.fontWeight<500||f<12.9)&&!/Bagel/.test(c.fontFamily))th[(e.className||e.tagName)+' '+f+'/'+c.fontWeight]=1;const r=document.createRange();r.selectNode(n);const b=r.getClientRects()[0];if(b&&c.textAlign!=='center'&&!e.closest('.btn,.chip,.seg,.tabs,.stub,.seas,.jump,.lit,.strip'))xs[Math.round(b.left/3)*3]=(xs[Math.round(b.left/3)*3]||0)+1}
+o.thin=Object.keys(th);o.left=Object.keys(xs).length;
+o.wid=[];const tw=document.createTreeWalker(document.querySelector('#view'),4);let n;while(n=tw.nextNode()){const m=n.textContent.match(/\\S* [?!:;»%€](?=\\s|$|\\.|,)|« \\S*/);if(m&&n.parentElement.checkVisibility())o.wid.push(m[0])}o.wid=[...new Set(o.wid)].length;
+for(const k in o)if(Array.isArray(o[k])&&!o[k].length)delete o[k];return o`;
+const R=['cook/prep','cook/food','cook/world','cook/box','now','cook','cook/14','cook/plan','fridge','deals','more','check','check/10','wash','week','week/result','week/me'];const K=process.argv.slice(2);
+await Promise.all((K.length?K:['fr360','en360','fr1280']).map(async k=>{const lang=k.slice(0,2),w=+k.slice(2);const g=await page(p,{w,seed:{...seed,lang,log,me:{age:20,cm:178,kg:70,sex:'m',act:'l'}},url:B});for(const h of R){await g.js(`location.hash='#/${h}'`);await wait(500);console.log(k,h,JSON.stringify(await g.js(probe)))}if(g.errs().length)console.log(g.errs())}));process.exit(0);

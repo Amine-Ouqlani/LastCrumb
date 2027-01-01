@@ -11,15 +11,17 @@ export const store = {
   del: k => { try { localStorage.removeItem('lc.' + k); } catch {} },
 };
 export let lang = store.get('lang', (navigator.language || 'fr').toLowerCase().startsWith('fr') ? 'fr' : 'en');
-export const setLang = v => { lang = v; store.set('lang', v); };
+// Spanish is a file of its own, by the English text, read only by those who choose it.
+const spanish = async () => (await import('./es.js').catch(() => ({}))).default || {}; let ES = lang === 'es' ? await spanish() : null;
+export const setLang = async v => { if (v === 'es') ES ||= await spanish(); lang = v; store.set('lang', v); };
 // French puts a non-breaking space inside « » and before : ; ? ! %. English uses “ ”. Done here once for every text.
 export const french = s => s.replace(/«[ \u00a0]?/g, '«\u00a0').replace(/ ([»:;?!%€])/g, '\u00a0$1');
 // A number never leaves its unit at the end of a line: « 12 min », « 4 °C ».
 export const tie = s => s.replace(/(\d|½) (min|h|s|g|kg|ml|cl|l|cm|W|kcal|°C|€|%)(?![\p{L}’'])/gu, '$1\u00a0$2').replace(/½ (?=\p{L})|(\d) (?=c\. )/gu, (m, n) => (n || '½') + '\u00a0');
-export const L = x => !Array.isArray(x) ? x : tie(lang === 'fr' ? french(x[1]) : x[0].replace(/«[ \u00a0]?/g, '“').replace(/[ \u00a0]?»/g, '”'));
+export const L = x => !Array.isArray(x) ? x : tie(lang === 'fr' ? french(x[1]) : (lang === 'es' && ES[x[0]] || x[0]).replace(/«[ \u00a0]?/g, '“').replace(/[ \u00a0]?»/g, '”'));
 export const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 export const norm = s => s.toLowerCase().replace(/œ/g, 'oe').normalize('NFD').replace(/[\u0300-\u036f]/g, '');
-export const num = (v, d = 1) => (+v.toFixed(d)).toLocaleString(lang === 'fr' ? 'fr-FR' : 'en-GB');
+export const num = (v, d = 1) => (+v.toFixed(d)).toLocaleString(loc());
 
 const T = {
   now: ['Today', 'Ce soir'], deals: ['Deals', 'Bons plans'], check: ['Still good?', 'Encore bon ?'], cook: ['Cook', 'Cuisiner'], fridge: ['Fridge', 'Frigo'], more: ['More', 'Plus'],
@@ -38,7 +40,7 @@ const T = {
   why: ['Why', 'Pourquoi'], doubt: ['When in doubt, throw it out. This guide does not replace the label.', 'Dans le doute, on jette. Ce guide ne remplace pas l’étiquette.'],
   src: ['Source', 'Source'], official: ['official', 'officiel'], consumer: ['consumer group', 'association de consommateurs'], toCheck: ['to re-check', 'à revérifier'],
   cookT: ['What’s cooking?', 'On cuisine quoi ?'],
-  pantry: ['We assume you have oil, vinegar, salt, pepper, a little sugar, spices (paprika, cumin, curry, chilli), dried herbs and a stock cube.', 'On suppose que tu as de l’huile, du vinaigre, du sel, du poivre, un peu de sucre, des épices (paprika, cumin, curry, piment), des herbes sèches et un cube de bouillon.'],
+  pantry: ['We assume you have oil, vinegar, salt, pepper, a little sugar, spices (paprika, cumin, curry, chilli), dried herbs and a vegetable stock cube.', 'On suppose que tu as de l’huile, du vinaigre, du sel, du poivre, un peu de sucre, des épices (paprika, cumin, curry, piment), des herbes sèches et un cube de bouillon de légumes.'],
   veg: ['Vegetarian', 'Végétarien'], quick: ['10 min max', '10 min max'], reset: ['Clear', 'Effacer'],
   have: ['You have', 'Tu as'], missing: ['missing', 'manque'], perPortion: ['per portion', 'la portion'],
   gs: ['Starch', 'Féculents'], gp: ['Protein', 'Protéines'], gv: ['Veg and fruit', 'Légumes et fruits'], gd: ['Dairy', 'Produits laitiers'], gx: ['Cupboard', 'Placard'],
@@ -156,7 +158,7 @@ export const cart = () => { const a = $('#cart'), n = store.get('shop', []).filt
 export const seg = (name, opts, cur, label) => `<div class="seg" role="group" aria-label="${esc(label)}" data-seg="${name}">${opts.map(([v, txt]) => `<button type="button" data-v="${v}" aria-pressed="${v === cur}">${esc(txt)}</button>`).join('')}</div>`;
 // Every page opens on a full-width colour field with one large drawing.
 export const field = (h1, lead, pic, more = '', cls = '') => `<section class="field ${cls}"><div class="in hero"><div class="txt"><h1>${h1}</h1>${lead ? `<p class="lead">${lead}</p>` : ''}${more}</div><div class="pic">${pic}</div></div></section>`;
-export const euro = (c, d = 2) => lang === 'fr' ? `${c.toFixed(d).replace('.', ',')}\u00a0€` : `€${c.toFixed(d)}`;
+export const euro = (c, d = 2) => lang !== 'en' ? `${c.toFixed(d).replace('.', ',')}\u00a0€` : `€${c.toFixed(d)}`;
 // The only photographs: people and real things, never a dish. Each one says it is an illustration, and who took it.
 const PHOTO = {
   atelier: [840, 560, 'Maarten van den Heuvel', 'Unsplash', 'https://unsplash.com/photos/EzH46XCDQRY', ['Two people chopping vegetables on a large board, seen from above.', 'Deux personnes coupent des légumes sur une grande planche, vues du dessus.'], ['Illustration photo, not our workshop: ', 'Photo d’illustration, pas notre atelier : ']],
@@ -164,7 +166,9 @@ const PHOTO = {
   aides: [960, 640, 'Julia M Cameron', 'Pexels', 'https://www.pexels.com/photo/a-person-handing-over-a-box-with-food-6995221/', ['Hands passing a box of tinned food.', 'Des mains se passent une caisse de conserves.']],
 };
 export const photo = k => { const [w, h, by, site, u, alt, cap = ['Illustration photo: ', 'Photo d’illustration : ']] = PHOTO[k]; return `<figure class="shot"><img src="img/${k}.webp" width="${w}" height="${h}" alt="${esc(L(alt))}" loading="lazy" decoding="async"><figcaption>${L(cap)}<a href="${u}" target="_blank" rel="noopener">${by}, ${site}</a></figcaption></figure>`; };
-export const loc = () => lang === 'fr' ? 'fr-FR' : 'en-GB';
+export const loc = () => ({ fr: 'fr-FR', en: 'en-GB', es: 'es-ES' })[lang];
+// The names to search in: both, and the Spanish one for those who read Spanish.
+export const both = n => n.slice(0, 2).join(' ') + (lang === 'es' ? ' ' + L(n) : '');
 export const hhmm = ms => new Date(ms).toLocaleTimeString(loc(), { hour: '2-digit', minute: '2-digit' });
 export function sheet(html, cls = '') {
   $('dialog')?.remove();

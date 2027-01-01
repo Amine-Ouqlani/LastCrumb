@@ -342,6 +342,16 @@ def gaps(seen):
     return {e: [round((math.exp(f[e]) - 1) * 100), len(g[e])] for e in sorted(E, key=f.get)}
 
 
+def trend(l, today):
+    """Dearer or cheaper than last winter? l: {(product, chain): [(day, price)]}. The same bar code in the same chain, read in the last three months
+    and read 8 to 16 months ago. The middle of these changes, in %, and how many products say it. Fewer than five: nothing is said."""
+    day = lambda n: (today - datetime.timedelta(n)).isoformat(); out = []
+    for v in l.values():
+        new, old = [p for d, p in v if d >= day(92)], [p for d, p in v if day(490) <= d <= day(240)]
+        if new and old: out.append(statistics.median(new) / statistics.median(old))
+    return [round((statistics.median(out) - 1) * 100), len(out)] if len(out) >= 5 else None
+
+
 plain = lambda s: re.sub(r'[^a-z]+', ' ', unicodedata.normalize('NFD', s or '').encode('ascii', 'ignore').decode().lower()).strip()
 
 
@@ -411,6 +421,14 @@ def main():
         if kept: foods[k] = [FOODS[k][0], {e: [z[1] for z in kept[e]] for e in chains if e in kept}]
         shown += [(k, e, z) for e in kept for z in kept[e]]
 
+    moves = collections.defaultdict(lambda: collections.defaultdict(list))                # a year of readings of the products kept above
+    for o in full:
+        e, p = chain(place[o['location_id']]), product.get(o['product_id'])
+        if o['type'] != 'PRODUCT' or not e or not p or odd(float(o['price']), code[p['id']]): continue
+        for k, q in memo.get(p['id'], []):
+            if k in foods and not denied(o, p, k, q): moves[k][p['id'], e].append((o['date'] or '', float(o['price'])))
+    move = {k: z for k in FOODS if k in foods and (z := trend(moves[k], today))}
+
     veg = {}
     for k, (tags, unit) in VEG.items():
         t = set(tags.split())
@@ -421,9 +439,9 @@ def main():
     # A broken export must never replace a good file.
     if len(foods) < 25 or not {'leclerc', 'carrefour', 'auchan', 'u', 'inter'} <= set(chains) or any(g > 90 for g, _ in chains.values()):
         sys.exit(f'Not written, the export looks wrong: {len(foods)} foods, {chains}')
-    out = {'source': 'Open Prices, Open Food Facts, https://prices.openfoodfacts.org', 'licence': 'ODbL 1.0, https://opendatacommons.org/licenses/odbl/1-0/', 'date': max(o['date'] for o in price), 'since': since, 'chains': chains, 'foods': {k: foods[k] for k in FOODS if k in foods}, 'veg': veg}
+    out = {'source': 'Open Prices, Open Food Facts, https://prices.openfoodfacts.org', 'licence': 'ODbL 1.0, https://opendatacommons.org/licenses/odbl/1-0/', 'date': max(o['date'] for o in price), 'since': since, 'chains': chains, 'foods': {k: foods[k] for k in FOODS if k in foods}, 'veg': veg, 'trend': move}
     with open(os.path.join(HERE, 'prix.json'), 'w', encoding='utf8', newline='\n') as f: json.dump(out, f, ensure_ascii=False, separators=(',', ':'))
-    print(f'{len(price)} prices read, {len(foods)} foods, {len(shown)} products, {len(veg)} vegetables and fruit, until {out["date"]}\n{chains}')
+    print(f'{len(price)} prices read, {len(foods)} foods, {len(shown)} products, {len(veg)} vegetables and fruit, {len(move)} trends, until {out["date"]}\n{chains}')
     if '--list' in sys.argv:
         for k, e, (u, z) in shown: print(f'{k:11}{e:10}{u * (1 if FOODS[k][0] == "pc" else 1000):7.2f}  {z[2]:6.2f} € {z[1]:>5} {z[0]}  {z[3]} {z[4]}{" +" + str(len(z[6])) if z[6] else ""}')
         for k, v in veg.items(): print(k, v)

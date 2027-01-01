@@ -2,7 +2,7 @@
 import { $, store, page, L, esc, norm, t, col, toast, snap, land, noUndo, art, stand, dish, sheet, head, hhmm, calendar, euro } from './ui.js';
 import { REC, ING } from './data.js';
 import { boxDish } from './dish.js';
-import { TYPES, NAME, tracked, left, level, track, out, frozen, thaw, pots, setPots, strict, lastMeal, nowOr, until, live, remind, bell } from './fridge.js';
+import { TYPES, NAME, tracked, left, level, track, out, frozen, thaw, pots, setPots, strict, lastMeal, nowOr, until, live, remind, bell, told } from './fridge.js';
 import { ymd, addDays } from './nutri.js';
 import { pool, bigCard, rank, rankCard } from './cook.js';
 import { prepCard, coldBox, toCook } from './prep.js';
@@ -144,7 +144,7 @@ export function today(view) {
   };
   if (res) { draw(); view.querySelectorAll('.pick').forEach(b => { b.onclick = () => { const s = new Set(store.get('ing', [])), k = b.dataset.k; s.has(k) ? s.delete(k) : s.add(k); store.set('ing', [...s]); b.setAttribute('aria-pressed', s.has(k)); draw(); }; }); }
   // Every tap that removes something can be undone for a few seconds.
-  const gone = (e, f, msg, stay, ring) => { const undo = snap('track', 'saved', 'pot', 'frz'), done = f(); redo(); land('h1'); done === false ? toast(x('stale')) : toast(msg, undo, !stay && !e.detail, ring && bell()); }, rowOf = i => rows.find(r => r.i === i);
+  const gone = (e, f, msg, stay, ring) => { const undo = snap('track', 'saved', 'pot', 'frz', 'hist'), done = f(); redo(); land('h1'); done === false ? toast(x('stale')) : toast(msg, undo, !stay && !e.detail, ring && bell()); }, rowOf = i => rows.find(r => r.i === i);
   view.querySelectorAll('[data-thaw]').forEach(b => { b.onclick = e => gone(e, () => thaw(cold.find(r => r.i === +b.dataset.thaw)), x('bxDone')); });
   view.querySelectorAll('[data-out]').forEach(b => { b.onclick = e => { const k = b.dataset.out; gone(e, () => out(b.dataset.n ? rowOf(+b.dataset.n) : first, k), k === 'e' ? x('ate') : t('threw')); }; });
   view.querySelectorAll('.on-shelf[data-i]').forEach(b => b.onclick = () => {
@@ -159,7 +159,7 @@ export function today(view) {
     gone(e, () => {
       if (o === 'in' && pot.boxes) pot.boxes.forEach(b => { const a = REC[b.i]?.a || 'pot'; if (b.fz) store.set('frz', [...store.get('frz', []), { t: b.t.slice(0, NAME), a, rec: b.i, d, on: b.on, eve: b.eve }]); else { const w = b.at || at, day = ymd(new Date(w)), [by, m] = lastMeal(w + TYPES[b.k][0] * 864e5); track(b.t, b.k, day, 0, a, { rec: b.i, box: 1, at: w, ...(b.on && (b.on < by || b.on === by && b.eve <= m) && { on: b.on, eve: b.eve }) }); } });
       else if (o === 'in') track(pot.t, K, d, 0, pot.a, { ok: 1, at });
-      if (o === 'bin') { const s = store.get('saved', { e: 0, t: 0 }); s.t += pot.boxes?.length || 1; store.set('saved', s); }
+      if (o === 'bin') { const s = store.get('saved', { e: 0, t: 0 }); s.t += pot.boxes?.length || 1; store.set('saved', s); if (pot.boxes?.length) pot.boxes.forEach(b => told('t', b.t)); else told('t', pot.t); }
       setPots(l.filter(p => p !== pot));
     }, o === 'in' ? pot.boxes ? x('bxAdd') : x('added', (([by, m]) => x(m ? 'eve' : 'noon', dayName(by)))(lastMeal(at + TYPES[K][0] * 864e5))) : msg, o === 'in', o === 'in' && !pot.boxes);
   }; });

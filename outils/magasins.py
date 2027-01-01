@@ -97,6 +97,15 @@ def near(out):
             if z.get('result_name') and z.get('result_distance') and float(z['result_distance']) < 150: part[int(z['n'])][1] = '~' + z['result_name'][:60]
 
 
+def split():
+    """One small file per town, and the list of towns: a phone only downloads its own. `python outils/magasins.py --split` does it without the network."""
+    m = json.load(open(os.path.join(HERE, 'magasins.json'), encoding='utf8')); folder = os.path.join(HERE, 'villes'); os.makedirs(folder, exist_ok=True)
+    write = lambda p, o: open(p, 'w', encoding='utf8', newline='\n').write(json.dumps(o, ensure_ascii=False, separators=(',', ':')))
+    for f in set(os.listdir(folder)) - {k + '.json' for k in m['v']}: os.remove(os.path.join(folder, f))
+    for k, (_, by) in m['v'].items(): write(os.path.join(folder, k + '.json'), by)
+    write(os.path.join(HERE, 'villes.json'), {**{k: m[k] for k in ('source', 'licence', 'date')}, 'v': {k: n for k, (n, _) in m['v'].items()}})
+
+
 def main():
     points = {(r[5], r[6]) for r in json.load(open(os.path.join(HERE, 'ru.json'), encoding='utf8'))['r'] if r[5] and 41 < r[5] < 52 and -6 < r[6] < 10}
     T = towns(points); print(len(points), 'Crous places in', len(T), 'towns', flush=True)
@@ -119,7 +128,8 @@ def main():
     v = {k: [T[k]['nom'], {b: sorted(l, key=lambda s: (s[1][:1] in ('', '~'), s[1])) for b, l in sorted(out[k].items())}] for k in sorted(order, key=lambda k: plain(T[k]['nom'])) if out[k]}
     if len(v) < 200 or len(seen) < 2500: sys.exit(f'Not written, too few shops: {len(v)} towns, {len(seen)} shops')
     with open(os.path.join(HERE, 'magasins.json'), 'w', encoding='utf8', newline='\n') as f: json.dump({'source': '© OpenStreetMap contributors, https://www.openstreetmap.org/copyright', 'licence': 'ODbL 1.0, https://opendatacommons.org/licenses/odbl/1-0/', 'date': day, 'v': v}, f, ensure_ascii=False, separators=(',', ':'))
+    split()
     print(len(v), 'towns,', len(seen), 'shops, OpenStreetMap of', day)
 
 
-if __name__ == '__main__': main()
+if __name__ == '__main__': split() if '--split' in sys.argv else main()

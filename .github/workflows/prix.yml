@@ -2,15 +2,20 @@ name: Prices
 on:
   schedule: [{ cron: '17 5 * * 1' }]
   workflow_dispatch:
-  push: { branches: [main], paths: ['outils/prix.py', '.github/workflows/prix.yml'] }
+  push: { branches: [main], paths: ['outils/prix.py', 'outils/garde.py', '.github/workflows/prix.yml'] }
 permissions: { contents: write, pages: write }
 jobs:
   prices:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 12
     steps:
       - uses: actions/checkout@v4
-      - run: python3 outils/prix.py
+      - uses: actions/setup-node@v4
+        with: { node-version: 24 }
+      - run: cp prix.json /tmp/old.json; python3 outils/prix.py
+      # One step that fails stops here: nothing is committed, the prices online stay, and GitHub writes to the person in charge.
+      - run: python3 outils/garde.py /tmp/old.json prix.json
+      - run: node tests/prix.mjs && python3 tests/regles.py && python3 tests/garde.py
       - run: |
           git diff --quiet prix.json && exit 0
           git config user.name "$(git log -1 --format=%an)"; git config user.email "$(git log -1 --format=%ae)"

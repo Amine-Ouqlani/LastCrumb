@@ -5,8 +5,8 @@
 | | |
 |---|---|
 | Projet | Projet d'engagement citoyen : fait par trois étudiants, pour les étudiants |
-| Application | <https://amine-ouqlani.github.io/LastCrumb/>, version 10.1 en ligne depuis le 31 décembre 2026 |
-| Date du document | 28 décembre 2026 |
+| Application | <https://amine-ouqlani.github.io/LastCrumb/>, version 11 en ligne depuis le 1er janvier 2027 |
+| Date du document | 1er janvier 2027 |
 | Porteur | Ahmed Amine Ouqlani ; équipe de trois étudiants, noms et rôles des deux autres : *à remplir, avec leur accord* |
 | Structure qui porte le projet (association, école) | *à remplir* |
 | Encadrant, barème, date de rendu | *à remplir* |
@@ -40,12 +40,12 @@ Ces nombres ne viennent d'aucune norme. L'application ne collecte rien : toutes 
 ## 3. Public
 
 - **Principal :** étudiants qui cuisinent peu, avec un petit budget et un petit frigo.
-- **Aussi :** étudiants qui reçoivent un panier solidaire, participants aux ateliers, étudiants étrangers (tout existe en anglais).
+- **Aussi :** étudiants qui reçoivent un panier solidaire, participants aux ateliers, étudiants étrangers (tout existe en anglais et en espagnol ; les fiches à imprimer, en français et en anglais).
 - **Usage :** téléphone à la main, dans la cuisine ou au supermarché, parfois sans réseau.
 
 ## 4. Périmètre
 
-**Compris :** une application web gratuite, en français et en anglais, avec les prix réels et les magasins de 225 villes ; des ateliers d'une heure, « Cuisine étudiante à 1,50 € » ; des collectes solidaires, avec une carte de recettes dans chaque panier.
+**Compris :** une application web gratuite, en français, en anglais et en espagnol, avec les prix réels et les magasins de 225 villes ; des ateliers d'une heure, « Cuisine étudiante à 1,50 € » ; des collectes solidaires, avec une carte de recettes dans chaque panier.
 
 **Exclu volontairement :**
 
@@ -57,7 +57,7 @@ Ces nombres ne viennent d'aucune norme. L'application ne collecte rien : toutes 
 
 ## 5. Exigences fonctionnelles
 
-Version 9 : 209 recettes, 39 aliments dans le guide, 141 aliments dans la table nutritionnelle (version 8 : 190, 38 et 141). F48 à F51 datent de la version 10. Les états ci-dessous sont ceux de la version 10.1.
+Version 9 : 209 recettes, 39 aliments dans le guide, 141 aliments dans la table nutritionnelle (version 8 : 190, 38 et 141). F48 à F51 datent de la version 10, F52 à F69 de la version 11. Les états ci-dessous sont ceux de la version 11 : elle a les mêmes 209 recettes, toutes relues une par une comme en cuisine.
 
 ### 5.1 Ce soir et « Encore bon ? »
 
@@ -83,6 +83,17 @@ Version 9 : 209 recettes, 39 aliments dans le guide, 141 aliments dans la table 
 | F9, F30 | Une page par recette, portions de 1 à 4 ; tout ce qu'une étape demande est listé | ✅ |
 | F29 | Pas à pas avec minuteurs, retrouvé après fermeture | ✅ |
 | F10 | Liste de courses avec quantités et rayons | ✅ |
+| F52 | Ajouter un article libre à la liste (lessive, café…) ; il n'entre pas dans le calcul du prix, et la page le dit | ✅ |
+| F53 | Envoyer sa liste par un lien : tout est dans l'adresse, rien ne passe par un serveur ; celui qui l'ouvre choisit de l'ajouter ou non | ✅ |
+| F54 | « J'évite… » : écarter les recettes qui contiennent, ou peuvent contenir, un allergène choisi. Dans le doute, la recette est écartée ; l'application ne dit jamais qu'un plat est sans danger et renvoie aux étiquettes | ✅ |
+| F55 | « Il te manque quelque chose ? » : par quoi remplacer un ingrédient, sans contredire le régime ou les allergènes choisis | ✅ idées de l'équipe, pas cuisinées |
+| F56 | Filtres « un seul feu » et « peu de vaisselle » | ✅ |
+| F57 | Dîners prévus avec un budget : le coût est recalculé en paquets entiers ; si c'est impossible, la page le dit | ✅ |
+| F58 | Une note personnelle par recette ; lecture des étapes à voix haute par le téléphone | ✅ voix à essayer sur téléphone |
+| F59 | « Premiers pas » : dix fiches pour qui n'a jamais cuisiné | ✅ |
+| F60 | « Le placard de départ » : quoi acheter en arrivant, avec les prix relevés | ✅ |
+| F61 | « Recettes du panier » : cocher ce qu'un colis contient, voir les plats possibles et ce qu'il en restera | ✅ |
+| F62 | Prix qui monte ou qui baisse, sur les mêmes produits, quand l'écart dépasse 2 % | ✅ |
 | F48 | « Où l'acheter ? » : l'étudiant choisit sa ville ; seuls les magasins situés dans les limites de la commune apparaissent (225 villes ayant un lieu Crous, 11 enseignes ou formats comparés, plus Aldi et Lidl sans classement) | ✅ |
 | F49 | Comparer les enseignes sur des produits au même code-barres, puis le coût de la liste dans un magasin ou dans deux, en paquets entiers, prix au kilo affiché | ✅ |
 | F50 | Chaque prix est un relevé réel : produit, lieu, date, lien vers le relevé. Un prix absent est dit, jamais estimé ; un prix de plus de six mois disparaît ; aucune promotion sans date de fin | ✅ |
@@ -111,6 +122,8 @@ Version 9 : 209 recettes, 39 aliments dans le guide, 141 aliments dans la table 
 | F20 | Suivi des restes et produits ouverts. Plat cuit : la durée du guide. Produit acheté : la date de l'emballage ou les jours après ouverture, la plus proche gagne. Nom inconnu : aucune durée inventée | ✅ |
 | F21 | Compteurs « Mangé » et « Jeté » | ✅ |
 | F32 | « Tu pars ? » : la liste de ce qui n'attendra pas | ✅ |
+| F63 | Ajouter un reste courant en un appui | ✅ |
+| F64 | Bilan du mois : ce qui a été mangé et jeté, sur ce téléphone seulement ; aucun total d'argent inventé | ✅ |
 
 ### 5.5 Bons plans et projet
 
@@ -118,6 +131,11 @@ Version 9 : 209 recettes, 39 aliments dans le guide, 141 aliments dans la table 
 |---|---|---|
 | F33, F34 | Repas à 1 € (conditions, source) ; lieux Crous par nom ou distance, la position reste dans le téléphone | ✅ |
 | F35 | Invendus, aides et remises : conditions, source et date de vérification ; une offre finie disparaît ; liens vers les promos officielles d'Aldi, Lidl et Auchan | ✅ relu le 31 décembre 2026 |
+| F65 | Affiche A4 avec QR code, étiquettes de frigo et règles d'hygiène en dessins, à imprimer | ✅ français et anglais |
+| F66 | Espagnol, avec les mêmes nombres et les mêmes durées que l'anglais (contrôlé par un test) | 🟡 à relire par une personne hispanophone ; l'application le dit |
+| F67 | « Ce que l'appli sait de toi » : la liste de tout ce qui est gardé, et un bouton pour tout effacer | ✅ |
+| F68 | Contrôle de tous les liens chaque semaine | 🟡 prêt, tournera après la publication |
+| F69 | Garde-fou des prix : le fichier du lundi est refusé s'il change trop d'un coup | ✅ testé avec de faux fichiers abîmés |
 | F36 | Produits de saison (ADEME) | ✅ |
 | F23 | Orienter vers une aide : service social du Crous d'abord, puis les associations | ✅ Crous en premier (aide ponctuelle, téléphone, source lue le 27 décembre 2026), puis Cop1, Linkee, AGORAé |
 | F22 | Ateliers et collectes : date, lieu, inscription | 🟡 aucune date, et l'appli le dit : « Rien n'est encore fixé » ; les trois fiches du `kit/` sont reliées |
@@ -166,12 +184,12 @@ Version 9 : 209 recettes, 39 aliments dans le guide, 141 aliments dans la table 
 | N° | Exigence | Critère | État |
 |---|---|---|---|
 | N1 | Gratuité | Site statique, hébergé gratuitement | ✅ |
-| N2 | Vie privée | Ni compte ni suivi ; tout reste dans le navigateur | ✅ |
+| N2 | Vie privée | Ni compte ni suivi ; tout reste dans le navigateur ; la page n'a le droit de charger que ses propres fichiers (règle CSP) | ✅ |
 | N3 | Hors ligne | S'ouvre sans réseau après une première visite | ✅ |
-| N4 | Légèreté | Objectif de départ : moins de 50 Ko. À l'équipe de choisir : relever l'objectif ou réduire le contenu | 🟡 version 10 : environ 1 300 Ko, 570 Ko compressés, dont 140 Ko pour les trois photos (version 9 : environ 950 Ko, 460 Ko compressés) |
+| N4 | Légèreté | Objectif de départ : moins de 50 Ko. À l'équipe de choisir : relever l'objectif ou réduire le contenu | 🟡 version 11 : environ 1 400 Ko, 600 Ko compressés, dont 145 Ko pour les trois photos et 65 Ko pour l'espagnol (version 10 : environ 1 300 Ko, 570 Ko compressés). Les magasins ne sont plus chargés que pour la ville choisie : 5 à 45 Ko |
 | N5 | Téléphone d'abord | Aucun débordement à 360 px | ✅ |
-| N6, N7 | Bilingue et lisible | Tout en français et en anglais ; rien sous 13 px ; clair et sombre | ✅ |
-| N8 | Accessibilité | Contrastes, clavier, lecteur d'écran | 🟡 lecteur d'écran à faire |
+| N6, N7 | Trois langues, lisible | Tout en français, en anglais et en espagnol ; rien sous 13 px ; clair et sombre | ✅ |
+| N8 | Accessibilité | Contrastes, noms des boutons, titres, tailles des cibles, clavier, texte deux fois plus grand | 🟡 contrôlé par un test sur 24 pages, dans les trois langues ; essai avec un vrai lecteur d'écran à faire, aucune conformité déclarée |
 | N9 | Vrais téléphones | Essai sur Android et iPhone | ⬜ |
 
 ## 8. Contenus et sources
@@ -187,7 +205,7 @@ Contrôle complet le 28 décembre 2026 : les règles ont été comparées aux pa
 
 **Offres et aides, relues le 31 décembre 2026 :** la remise d'Intermarché est retirée, car aucune page officielle lisible n'en donne le montant ; celle des Supermarchés Match est confirmée par son site jusqu'au 30 septembre 2027. Le repas à 1 € et l'aide ponctuelle renvoient à etudiant.gouv.fr. Le site lescrous.fr était en maintenance, retour annoncé le 4 janvier 2027.
 
-**Prix et magasins :** Open Prices (Open Food Facts) et OpenStreetMap, licence ODbL ; contours des communes et adresses manquantes : services publics, Licence Ouverte. Les sites des enseignes et les comparateurs ne sont jamais copiés : leurs règles l'interdisent. **Contrôle du 28 décembre 2026 :** les 644 prix de la version 10 ont été relus un par un ; 14 étaient faux (mauvais produit ou mauvaise taille) et sont retirés. Le script refuse maintenant un relevé quand le texte de l'étiquette ou du ticket contredit le produit, ou quand le prix s'écarte trop du prix habituel du même code-barres. Au 31 décembre 2026, le fichier compte 743 prix, tirés en partie de 199 relevés nouveaux : ceux-là ont été relus seulement par leur nom, leur taille et leur prix. Ces nombres changent chaque lundi. **Limites :** ce contrôle prouve la copie, pas le prix du jour ; les relevés viennent surtout de Lyon, Nancy et Grenoble ; le 28 décembre 2026, 22 villes sur 225 ont au moins un prix relevé sur place, pas Toulouse ; presque rien pour Aldi et Lidl ; entre deux enseignes à moins de 5 % d'écart, l'ordre n'est pas sûr.
+**Prix et magasins :** Open Prices (Open Food Facts) et OpenStreetMap, licence ODbL ; contours des communes et adresses manquantes : services publics, Licence Ouverte. Les sites des enseignes et les comparateurs ne sont jamais copiés : leurs règles l'interdisent. **Contrôle du 28 décembre 2026 :** les 644 prix de la version 10 ont été relus un par un ; 14 étaient faux (mauvais produit ou mauvaise taille) et sont retirés. Le script refuse maintenant un relevé quand le texte de l'étiquette ou du ticket contredit le produit, ou quand le prix s'écarte trop du prix habituel du même code-barres. Au 1er janvier 2027, le fichier compte 737 prix pour 58 aliments ; les relevés arrivés depuis le contrôle ont été relus seulement par leur nom, leur taille et leur prix. Ces nombres changent chaque lundi. **Limites :** ce contrôle prouve la copie, pas le prix du jour ; les relevés viennent surtout de Lyon, Nancy et Grenoble ; le 28 décembre 2026, 22 villes sur 225 ont au moins un prix relevé sur place, pas Toulouse ; presque rien pour Aldi et Lidl ; entre deux enseignes à moins de 5 % d'écart, l'ordre n'est pas sûr.
 
 ## 9. Design
 
@@ -195,7 +213,7 @@ Contrôle complet le 28 décembre 2026 : les règles ont été comparées aux pa
 - **Couleurs :** aubergine `#2B1238`, beurre `#FFCB3D`, tomate `#D23411`, glace `#BDE4F1`, rose radis `#FFB0C4`, vert `#17693F`. **Lettres :** Bagel Fat One et Figtree, licences libres.
 - **Images :** chaque recette a son dessin, fait par le code à partir de ses ingrédients. **Exception, trois photos :** des gens ou des choses vraies, jamais un plat ; une pour l'atelier et une pour les dons dans « Le projet », une dans « Les aides ». Licences libres (Unsplash, Pexels) ; l'auteur et « Photo d'illustration » sont écrits dessous. Aucune autre ailleurs.
 - **Règles :** phrases courtes, tutoiement, jamais culpabilisant ; boutons sur une ligne ; urgence écrite en mots ; rien ne bouge si le téléphone demande moins d'animations.
-- **Fiches imprimées (`kit/`) :** même style, noir sur blanc, une page A4 par langue.
+- **Fiches imprimées (`kit/`) :** même style, une page A4 par langue ; noir sur blanc, sauf l'affiche et les règles en dessins.
 
 ## 10. Architecture technique
 
@@ -208,7 +226,7 @@ HTML, CSS et JavaScript, sans framework ni dépendance extérieure. Le `README.m
 | N° | Action | Prêt | Manque | Faite |
 |---|---|---|---|---|
 | A1 | Atelier « Cuisine étudiante à 1,50 € », 1 heure, 8 personnes | [Fiche d'une page](https://amine-ouqlani.github.io/LastCrumb/kit/atelier.html), modèle jamais essayé | salle, date, équipe, assurance, accord de l'établissement, essai à blanc | ⬜ |
-| A2 | Collecte de produits fermés et non périssables | liste « Quoi donner » dans l'appli | association qui reçoit, lieu, date | ⬜ |
+| A2 | Collecte de produits fermés et non périssables | liste « Quoi donner » dans l'appli, [affiche](https://amine-ouqlani.github.io/LastCrumb/kit/affiche.html) de l'application | association qui reçoit, lieu, date | ⬜ |
 | A3 | Carte de recettes pour les paniers, avec QR code et adresse écrite | [Carte d'une page](https://amine-ouqlani.github.io/LastCrumb/kit/panier.html), 5 recettes de placard, modèle ; QR code vérifié sur l'impression | recettes à cuisiner par l'équipe, à accorder aux produits donnés | ⬜ |
 | A4 | Enquête auprès des étudiants | [Questionnaire](https://amine-ouqlani.github.io/LastCrumb/kit/questionnaire.html), 6 questions, jamais distribué | essai sur 3 personnes, puis une promo | ⬜ |
 
@@ -267,7 +285,7 @@ Responsable après l'équipe actuelle : *à remplir*. Accès à lui transmettre 
 
 1. conditions et téléphone des aides, repas à 1 €, remises, puis la date de vérification dans `deals.js` ;
 2. données : lieux Crous (`ru.json`, CNOUS) ; magasins (`outils/magasins.py`, une ou deux fois par an) ; prix (`prix.json`, refait chaque lundi par une tâche GitHub : regarder dans l'onglet Actions qu'elle passe) ;
-3. sources du § 8 et tous les liens ;
+3. sources du § 8 et tous les liens (`outils/liens.py`, lancé aussi chaque mercredi ; une dizaine de sites refusent les robots : les ouvrir à la main) ;
 4. dates des ateliers et collectes (`EV` dans `data.js`), fiches du `kit/` ;
 5. un parcours complet sur un téléphone, avec et sans réseau.
 
@@ -275,8 +293,9 @@ Responsable après l'équipe actuelle : *à remplir*. Accès à lui transmettre 
 
 ## 12. Vérifications
 
-**Sur ordinateur seulement :**
+**Sur ordinateur seulement.** Depuis la version 11, tous les tests sont dans le dépôt (`tests/`, une seule commande : `node tests/lancer.mjs`) ; GitHub les relancera à chaque changement, une fois la version publiée.
 
+- version 11 : 209 recettes relues comme en cuisine et corrigées ; allergènes, remplacements, budget, liens de liste et panier sur des cas fixes ; espagnol comparé à l'anglais phrase par phrase ; accessibilité (N8) ; mise à jour depuis la version 10.1 sans perte ; 66 liens, 56 vérifiés par le script, 10 à ouvrir à la main, aucun mort ;
 - version 10.1 : règles d'hygiène comparées aux pages officielles et prix relus (détail au § 8), mêmes tests que la version 10, 743 relevés et 3 816 magasins ;
 - version 10 : calculs du comparateur sur des cas fixes, 644 relevés et 3 871 magasins contrôlés, parcours cliqué, prix périmés, hors ligne, mise à jour depuis la version 9 sans perte ;
 - version 9 : tests de données, parcours cliqués, mise à jour depuis la version 8 sans perte, 209 recettes imprimées sur une page, écrans de 320 à 1280 px, clair et sombre, dans les deux langues ;
@@ -297,6 +316,8 @@ Responsable après l'équipe actuelle : *à remplir*. Accès à lui transmettre 
 | Recette ratée, prix faux | Recettes à cuisiner par l'équipe, prix annoncés comme estimés |
 | Offre ou aide périmée | Date de vérification affichée, contrôle à chaque rentrée |
 | Prix d'une autre ville pris pour celui du magasin | « Vu à… le… » sous chaque prix, « à titre indicatif » ; relevé de la ville utilisé en priorité |
+| Allergène oublié par le filtre | Le doute écarte la recette ; « lis toujours les étiquettes » ; jamais le mot « sans danger » |
+| Espagnol mal traduit | Nombres et durées contrôlés par un test ; avertissement affiché ; relecture à prévoir |
 | Produits confondus | Règles par aliment (nom, catégorie, taille du paquet), liste relue à la main le 28 décembre 2026 ; à relire après chaque changement de règle |
 | Peu de participants | Commencer avec une association existante |
 | Personne pour reprendre | § 11.3 |
@@ -305,11 +326,14 @@ Responsable après l'équipe actuelle : *à remplir*. Accès à lui transmettre 
 
 | Livrable | État |
 |---|---|
-| Application web | ✅ version 10 en ligne |
+| Application web | ✅ version 11 en ligne |
 | README et cahier des charges | ✅ |
 | Fiche d'atelier | 🟡 modèle écrit, atelier jamais animé |
 | Questionnaire | 🟡 modèle écrit, jamais distribué |
 | Carte de recettes pour les paniers | 🟡 modèle écrit, recettes pas encore cuisinées |
+| Affiche, étiquettes de frigo, règles en dessins | ✅ prêtes à imprimer |
+| Poster, diapositives, oral de 3 minutes, résumé de 2 pages | ✅ préparés, hors du dépôt ; noms et résultats à compléter par l'équipe |
+| Tableur des mesures | ✅ vide, prêt à remplir |
 | Bilan des actions et des mesures | ⬜ |
 
 ## 15. Reste à faire

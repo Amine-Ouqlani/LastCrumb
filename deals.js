@@ -1,7 +1,7 @@
 // The LastCrumb – deals: the €1 meal and Crous places nearby, unsold food, food aid, shops, seasonal produce.
 // An offer is shown only with its conditions, its source and the day we checked it. After `end` it disappears by itself.
 import { REC } from './data.js';
-import { $, store, lang, L, esc, norm, col, field, art, photo, seg, toast, euro } from './ui.js';
+import { $, store, lang, L, esc, norm, col, field, art, photo, seg, toast, euro, loc } from './ui.js';
 import { ymd } from './nutri.js';
 import { card } from './cook.js';
 import { PROMO } from './where.js';
@@ -45,7 +45,7 @@ const X = {
   j_ru: ['€1 meal', 'Repas à 1 €'], j_waste: ['Unsold food', 'Invendus'], j_aid: ['Food aid', 'Aides'], j_shop: ['Discounts', 'Remises'], j_season: ['In season', 'De saison'],
 };
 const x = (k, n) => L(X[k]).replace('{n}', n);
-const date = s => new Date(s + 'T12:00').toLocaleDateString(lang === 'fr' ? 'fr-FR' : 'en-GB');
+const date = s => new Date(s + 'T12:00').toLocaleDateString(loc());
 const ext = (u, txt, cls = '') => `<a ${cls && `class="${cls}"`} href="${esc(u)}" target="_blank" rel="noopener">${esc(txt)}</a>`;
 export const live = (list, today = ymd(new Date())) => list.filter(o => !o.end || o.end >= today);
 const offer = o => `<article class="offer ticket"><span class="stub">${esc(L(o.p))}</span><div><h3>${esc(o.n)}${o.sure ? '' : ` <span class="tag warn">${x('toChk')}</span>`}</h3><p>${esc(L(o.o))}</p><p class="muted">${esc(L(o.w))}${o.h ? ' ' + esc(L(o.h)) : ''}</p>${ext(o.u, x('go'), 'btn sm ghost')}<span class="src">${x('srcW')}${col()} ${ext(o.s[1], o.s[0])}, ${x(o.sure ? 'chk' : 'seen', date(CHECKED))}</span></div></article>`;
@@ -67,7 +67,7 @@ function ruBox() {
     const l = findRu(RU, rq, geo, scope); el.innerHTML = l.length ? li(l) : `<p class="empty">${x('none')}</p>`; wire(l);
   };
   const same = r => { const z = myRu(); return z && z[0] === r[0] && z[2] === r[2]; };
-  const li = l => `<ul class="rus">${l.map(({ r, d }, i) => `<li><div><b lang="fr">${esc(r[0])}</b><span class="muted" lang="fr">${esc(r[1])}${d === null ? '' : `, ${d < 1 ? Math.round(d * 100) * 10 + ' m' : d.toFixed(1).replace('.', lang === 'fr' ? ',' : '.') + ' km'}`}</span><span lang="fr">${esc(r[3] || r[2])}</span>${r[4] ? `<span class="muted" lang="fr">${esc(r[4])}</span>` : ''}</div><div class="rub"><button class="btn sm ${same(r) ? '' : 'ghost'}" data-k="${i}" aria-pressed="${!!same(r)}">${x(same(r) ? 'kept' : 'keep')}</button>${ext(`https://www.openstreetmap.org/?mlat=${r[5]}&mlon=${r[6]}#map=17/${r[5]}/${r[6]}`, x('map'), 'link')}</div></li>`).join('')}</ul><p class="fine">${x('hours')} ${ext('https://croustillant.menu/', x('menu'))}</p>`;
+  const li = l => `<ul class="rus">${l.map(({ r, d }, i) => `<li><div><b lang="fr">${esc(r[0])}</b><span class="muted" lang="fr">${esc(r[1])}${d === null ? '' : `, ${d < 1 ? Math.round(d * 100) * 10 + ' m' : d.toFixed(1).replace('.', lang === 'en' ? '.' : ',') + ' km'}`}</span><span lang="fr">${esc(r[3] || r[2])}</span>${r[4] ? `<span class="muted" lang="fr">${esc(r[4])}</span>` : ''}</div><div class="rub"><button class="btn sm ${same(r) ? '' : 'ghost'}" data-k="${i}" aria-pressed="${!!same(r)}">${x(same(r) ? 'kept' : 'keep')}</button>${ext(`https://www.openstreetmap.org/?mlat=${r[5]}&mlon=${r[6]}#map=17/${r[5]}/${r[6]}`, x('map'), 'link')}</div></li>`).join('')}</ul><p class="fine">${x('hours')} ${ext('https://croustillant.menu/', x('menu'))}</p>`;
   const wire = l => el.querySelectorAll('[data-k]').forEach(b => b.onclick = () => { const r = l[+b.dataset.k].r; same(r) ? store.del('ru') : store.set('ru', r); draw(); });
   $('#rq').oninput = e => { rq = e.target.value; draw(); };
   $('#ruf').onsubmit = e => e.preventDefault();
@@ -79,7 +79,7 @@ function ruBox() {
 let mo = 0;
 function seasonBox() {
   const el = $('#seasonb'), cur = mo || month(), l = SEASON.filter(s => s.m.includes(cur));
-  const name = i => new Date(2026, i - 1, 1).toLocaleDateString(lang === 'fr' ? 'fr-FR' : 'en-GB', { month: 'long' });
+  const name = i => new Date(2026, i - 1, 1).toLocaleDateString(loc(), { month: 'long' });
   const keys = l.map(s => s.k).filter(Boolean), rec = REC.map((r, i) => ({ r, i, n: r.i.filter(k => keys.includes(k)).length })).filter(o => o.n).sort((a, b) => b.n - a.n || (a.i * 7 + cur * 5) % 13 - (b.i * 7 + cur * 5) % 13).slice(0, 6);
   const box = (k, v) => `<div><h3>${x(k)}</h3><p class="seas">${l.filter(s => !!s.v === v).map(s => `<span>${esc(L(s.n))}</span>`).join('')}</p></div>`;
   el.innerHTML = `<label class="lab mon">${x('other')}<select id="mo">${Array.from({ length: 12 }, (_, i) => `<option value="${i + 1}" ${i + 1 === cur ? 'selected' : ''}>${name(i + 1)}</option>`).join('')}</select></label>

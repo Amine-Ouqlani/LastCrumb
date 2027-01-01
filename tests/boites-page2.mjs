@@ -1,0 +1,11 @@
+import {browser,page,B,wait} from './lib.mjs';import assert from 'assert';const p=await browser();setTimeout(()=>{console.log('LONG');process.exit(1)},57e3);
+const D=k=>{const x=new Date();x.setDate(x.getDate()+k);return x.toLocaleDateString('sv')};
+const run=async(name,seed,fn)=>{const g=await page(p,{w:375,seed:{lang:'fr',...seed},url:B});try{await fn(g,async h=>{await g.js(`location.hash='#/${h}'`);await wait(500)},k=>g.js(`return JSON.parse(localStorage.getItem('lc.${k}'))`),async s=>{await g.js(`document.querySelector(${JSON.stringify(s)}).click()`);await wait(350)});const e=g.errs();console.log(e.length?'ERR':'ok ',name,e.join().slice(0,300))}catch(e){console.log('KO ',name,e.message.slice(0,300))}g.close()};
+for(const off of[-2,-1,0,1,2])await run('2e session décalée de '+off+' j',{},async(g,go,get,click)=>{await go('cook/prep');for(const m of[5,10]){if(!await g.js(`return !!document.querySelector("[data-seg=n]")`))await click("#again");await click(`[data-seg=n] [data-v="${m}"]`);
+ const now4=new Date(Date.now()-4*36e5),dd=k=>{const x=new Date(now4);x.setDate(x.getDate()+k);return x.toLocaleDateString('sv')};
+ await g.js(`const p=JSON.parse(localStorage.getItem('lc.prep'));p.d='${dd(-3-off)}';p.did=[0];localStorage.setItem('lc.prep',JSON.stringify(p));localStorage.removeItem('lc.pot');localStorage.removeItem('lc.track')`);await go('now');await go('cook/prep');assert(await g.js(`return !document.querySelector('#pday')`));
+ for(let i=0;i<9&&await g.js(`return !!document.querySelector('.session:nth-child(2) [data-start]')`);i++){await click('.session:nth-child(2) [data-start]');await go('cook/prep')}await go('now');const pot=await get('pot');assert(pot.boxes.length);for(const b of pot.boxes){const n=b.k==='starch'?2:3;assert(b.on<=dd(n)&&b.on>dd(-1),b.t+' '+b.on)}
+ await click('[data-pot=in]');const tr=await get('track');assert(tr.every(r=>r.on),'boîte sans jour');await go('cook/prep');
+ const shown=await g.js(`return [...document.querySelectorAll('.days li')].map(l=>[l.querySelector('h3').innerText.toLowerCase(),[...l.querySelectorAll('.meal b')].map(b=>b.innerText)])`);
+ for(const b of pot.boxes){const w=new Date(b.on+'T12:00').toLocaleDateString('fr-FR',{weekday:'long'});assert(shown.some(([h,l])=>h===w&&l.includes(b.t)),'page ≠ boîte '+b.t)}}});
+process.exit(0)

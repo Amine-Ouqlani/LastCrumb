@@ -1,0 +1,14 @@
+name: Links
+# Every Wednesday. A dead link makes this fail, and GitHub writes to the person in charge. Nothing is changed by itself.
+on:
+  schedule: [{ cron: '23 6 * * 3' }]
+  workflow_dispatch:
+  push: { branches: [main], paths: ['outils/liens.py', '.github/workflows/liens.yml'] }
+permissions: { contents: read }
+jobs:
+  links:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 outils/liens.py

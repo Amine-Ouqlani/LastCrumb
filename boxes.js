@@ -1,7 +1,7 @@
 // The LastCrumb – the week in boxes: which dish, for which meal, in the fridge or in the freezer. Pure functions, testable with Node.
 // The rule comes first: starch 48 hours, other cooked dishes 3 days (Santé.fr, ANSES); past that, only a frozen box is accepted.
 import { REC, COND } from './data.js';
-import { nut, parts, kindOf, vegan, pork } from './portion.js';
+import { nut, parts, kindOf, vegan, pork, holdsAny } from './portion.js';
 import { count } from './nutri.js';
 
 export const DAYS = { starch: 2, left: 3 };
@@ -22,7 +22,7 @@ const PLANS = {
 export const layout = (n, fz) => PLANS[(fz === 'mi' ? 'mi' : fz ? 'fz' : 'no') + n];
 export const place = (i, cooked, slot, fz) => slot === cooked ? 'now' : inFridge(kindOf(i), cooked, slot) ? 'fridge' : fz && fz !== 'mi' && REC[i].ice ? 'freezer' : null;
 const fits = (i, cooked, slots, fz) => slots.every(s => place(i, cooked, s, fz));
-export const candidates = (cooked, slots, fz, f = {}) => REC.map((_, i) => i).filter(i => { const r = REC[i]; return r.box && !r.cooked && r.k <= (f.k ?? 2) && (!f.veg || r.veg) && (!f.vegan || vegan(r)) && (!f.pork || !pork(r)) && fits(i, cooked, slots, fz); });
+export const candidates = (cooked, slots, fz, f = {}) => REC.map((_, i) => i).filter(i => { const r = REC[i]; return r.box && !r.cooked && r.k <= (f.k ?? 2) && (!f.veg || r.veg) && (!f.vegan || vegan(r)) && (!f.pork || !pork(r)) && !holdsAny(i, f.no).length && fits(i, cooked, slots, fz); });
 
 const LEAD = ['chicken', 'mince', 'sausage', 'lardons', 'ham', 'fish', 'tuna', 'sardine', 'mackerel', 'tofu', 'egg', 'lentils', 'chickpeas', 'beans', 'wbeans'];
 const lead = i => REC[i].i.find(k => LEAD.includes(k)) || REC[i].i[0];
